@@ -20,3 +20,6 @@ create policy "goals_state own insert" on public.goals_state
   for insert with check (auth.uid() = user_id);
 create policy "goals_state own update" on public.goals_state
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Доступ для увійдених користувачів (рядки все одно обмежені політиками вище).
+grant select, insert, update on table public.goals_state to authenticated;
