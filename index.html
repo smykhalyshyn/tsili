@@ -87,7 +87,7 @@ nav#tabs button.on{color:var(--t)}
 #sheet.on{display:flex}
 #sheet .pane{background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 22px)}
 #sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-#toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;display:none;z-index:30;white-space:nowrap}
+#toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;background:var(--dark);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;display:none;z-index:30}
 #toast.on{display:block}
 .rcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scroll-padding:0 18px;scrollbar-width:none}.rcar::-webkit-scrollbar{display:none}
 .rslide{flex:0 0 100%;scroll-snap-align:start}
@@ -97,12 +97,20 @@ nav#tabs button.on{color:var(--t)}
 #auth{position:absolute;inset:0;background:var(--bg);display:none;z-index:40;align-items:center;justify-content:center;padding:24px}
 #auth.on{display:flex}#auth .box{max-width:360px;width:100%;text-align:center}
 .msgx{font-size:14px;border-radius:12px;padding:10px 12px;margin:0 0 14px}.msgx.err{background:#FDE8E6;color:#8C1D18}.msgx.ok{background:var(--tl);color:var(--td)}
+
+.fab{position:absolute;right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:29px;border:0;background:var(--t);color:var(--on);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:5}
+.fab svg.i{width:26px;height:26px}.fab[hidden]{display:none}
+.said{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:16px;margin:12px 0}
+.think{display:flex;align-items:center;gap:12px;padding:16px;color:var(--mut)}.think i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--t);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.act{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-size:15px;line-height:1.4}.act svg.i{color:var(--t);margin-top:1px}
 @media (min-width:600px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style>
 </head>
 <body>
 <div id="app">
   <main id="view"></main>
+  <button class="fab" id="fab" data-act="voice" aria-label="Голосовий помічник"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <nav id="tabs" aria-label="Основна навігація"></nav>
   <div id="sheet" role="dialog" aria-modal="true"><div class="pane" id="pane"></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -118,8 +126,9 @@ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx
 layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 check:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
 left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
-trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+chart:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>'
 };
 const ic=(n,w=2)=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const $=s=>document.querySelector(s);
@@ -272,7 +281,7 @@ function goalCard(c){const g=c.g,p=prgOf(g),T=today();const cr=critsOf(g);const 
  ${doneNow&&g.hill?hillBlock(g,hd):''}
  </article>`}
 function vToday(){const T=today();const cards=todayCards();const rem=dueReminders();const nDay=cards.filter(c=>c.kind==='day').length;
- return `${demoNote()}<div class="row between"><div><p class="sub">${esc(dayLong(T))}</p><h1>Сьогодні</h1></div><button class="ib" data-act="settings" aria-label="Налаштування">${ic('gear')}</button></div>
+ return `${demoNote()}<div class="row between"><div><p class="sub">${esc(dayLong(T))}</p><h1>Сьогодні</h1></div><button class="ib" data-act="settings" aria-label="Налаштування й акаунт">${ic('gear')}</button></div>
  ${rem.length&&rem.every(checkedToday)&&!ui.remOpen?`<button class="card row between" data-act="remopen" style="border:0;width:100%;margin-top:14px;text-align:left;color:inherit"><span style="font-size:14px;font-weight:700">${ic('check')} Заміри зроблено: ${rem.length} з ${rem.length}</span><span class="link" style="min-height:0">Показати</span></button>`:
  rem.length?`<div class="row" style="margin:12px 0 4px;justify-content:flex-end;min-height:44px">${rem.every(checkedToday)?`<button class="link" data-act="remclose" style="margin-right:auto">Сховати</button>`:''}${rem.length>1?`<span class="sub" aria-live="polite"><span id="rsl">${Math.min(ui.rs,rem.length-1)+1}</span> / ${rem.length}</span><div class="row" style="gap:2px"><button class="ib" data-act="rs" data-d="-1" aria-label="Попередній замір">${ic('left')}</button><button class="ib" data-act="rs" data-d="1" aria-label="Наступний замір">${ic('right')}</button></div>`:''}</div>
  <div class="rcar" id="rcar">${rem.map(c=>{const p=get('programs',c.programId);const m=checkedToday(c);return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${m?'var(--line)':'var(--am)'}"><div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:''}<div style="font-size:17px;font-weight:800;margin-top:2px">${esc(c.name)}${m?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div></div><button class="btn sm ${ui.rch[c.id]?'soft':'ghost'}" data-act="rch" data-c="${c.id}" aria-pressed="${!!ui.rch[c.id]}">${ui.rch[c.id]?'Сховати графік':'Графік'}</button></div>
@@ -291,7 +300,7 @@ function goalTile(g,opt={}){const p=prgOf(g);const pr=prog(g);const h=lastHill(g
  <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><span class="chip c-m">${pr.d} з ${pr.n} задач</span>${critsOf(g).map(c=>`<span class="chip c-t">${esc(c.name)}</span>`).join('')}</div></button>`}
 function vGoals(){if(ui.goal)return vGoal();const gs=L('goals');const ps=L('programs');
  const groups=[...ps.map(p=>[p,gs.filter(g=>g.programId===p.id)]),[null,gs.filter(g=>!prgOf(g))]].filter(x=>x[1].length);
- return `${demoNote()}<div class="row between"><h1>Цілі</h1><button class="btn" data-act="newgoal">${ic('plus')}Ціль</button></div>
+ return `${demoNote()}<div class="row between"><h1>Цілі</h1><div class="row" style="gap:4px"><button class="ib" data-act="settings" aria-label="Налаштування й акаунт">${ic('gear')}</button><button class="btn" data-act="newgoal">${ic('plus')}Ціль</button></div></div>
  ${groups.length?groups.map(([p,list])=>{const id=p?p.id:'none';const shut=!!ui.pgc[id]; return `<section style="margin-top:18px" aria-label="${esc(p?p.name:'Без програми')}"><button class="row between" data-act="pgc" data-p="${id}" aria-expanded="${!shut}" style="width:100%;border:0;border-radius:12px;padding:10px 14px;min-height:44px;background:${p?'var(--tl)':'var(--soft)'};color:${p?'var(--td)':'var(--mut)'};text-align:left"><span style="flex:1;font-size:15px;font-weight:800">${esc(p?p.name:'Без програми')}</span><span style="display:flex;transform:rotate(${shut?90:-90}deg);transition:transform .2s">${ic('right')}</span></button>
  ${shut?'':`<div class="stack" style="margin-top:10px">${list.map(g=>goalTile(g,{noprog:true})).join('')}</div>`}</section>`}).join(''):'<div class="empty">Цілей ще немає.<br><button class="btn" style="margin-top:12px" data-act="newgoal">Створити першу ціль</button></div>'}`}
 function vGoal(){const g=get('goals',ui.goal);if(!g){ui.goal=null;return vGoals()}const p=prgOf(g);const pr=prog(g);const hs=L('hills').filter(h=>h.goalId===g.id).sort((a,b)=>b.ts-a.ts);
@@ -317,7 +326,7 @@ const remText=c=>{const d=c.remind.days||[];return (d.length===7?'щодня':d.
 
 /* ---------- programs ---------- */
 function vPrograms(){const ps=L('programs');
- return `${demoNote()}<div class="row between"><h1>Програми</h1><button class="btn" data-act="newprog">${ic('plus')}Програма</button></div>
+ return `${demoNote()}<div class="row between"><h1>Програми</h1><div class="row" style="gap:4px"><button class="ib" data-act="settings" aria-label="Налаштування й акаунт">${ic('gear')}</button><button class="btn" data-act="newprog">${ic('plus')}Програма</button></div></div>
  ${ps.length?ps.map(p=>{const gs=goalsOf(p);const cs=critsOfP(p);return `<section class="card" style="margin-top:16px" aria-label="${esc(p.name)}">
  <div class="row between" style="align-items:flex-start"><div><h2>${esc(p.name)}</h2>${p.start||p.end?`<p class="sub" style="margin-top:2px">${p.start?esc(dShort(p.start)):'…'} — ${p.end?esc(dShort(p.end)):'…'}</p>`:''}</div><button class="ib" data-act="editprog" data-id="${p.id}" aria-label="Редагувати програму">${ic('edit')}</button></div>
  ${p.desc?`<p style="font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--mut)">${esc(p.desc)}</p>`:''}
@@ -401,10 +410,93 @@ task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);
 list:gid=>`${hdr('Новий список задач')}<form data-form="list" data-g="${gid}"><label class="f">Назва*<input class="in" id="l_name" required placeholder="Напр.: Документи"></label><button class="btn wide" type="submit">Створити</button></form>`,
 settings:()=>`${hdr('Налаштування')}
  ${DEMO?'<p class="demo">Це демо. Справжня версія працює на окремому сайті з входом через Google і зберігає дані в хмарі.</p><button class="btn ghost wide" data-act="resetdemo">Повернути приклади</button>':`<p class="sub">Ти увійшла як <b>${esc(user?user.email:'')}</b>. Дані в хмарі, доступні з будь-якого пристрою.</p><button class="btn ghost wide" data-act="logout" style="margin:12px 0 4px">Вийти з акаунта</button>`}
+ <label class="f" style="margin-top:16px">Модель помічника<select class="in" id="s_model"><option value="claude-haiku-5-5"${getModel()==='claude-haiku-5-5'?' selected':''}>Haiku — швидко й дешево</option><option value="claude-sonnet-5-5"${getModel()==='claude-sonnet-5-5'?' selected':''}>Sonnet — розумніше, дорожче</option></select></label>
  <div class="sec">Резервна копія</div><div class="two"><button class="btn ghost" data-act="export">${ic('doc')}Зберегти копію</button><label class="btn ghost" style="cursor:pointer">Відновити<input type="file" id="s_import" accept="application/json,.json" hidden></label></div>
  <p class="sub" style="margin-top:14px">Нагадування про заміри зʼявляються на екрані «Сьогодні» в заданий день і час.</p>`
 };
 const goalCritsHtml=(pid,sel)=>{const cs=pid?L('criteria').filter(c=>c.programId===pid):[];return cs.length?`<div class="f" style="margin-bottom:4px">Критерії програми, повʼязані з ціллю</div>${cs.map(c=>`<label class="cb"><input type="checkbox" data-gc="${c.id}"${sel.includes(c.id)?' checked':''}>${esc(c.name)}</label>`).join('')}`:pid?'<p class="sub" style="margin-bottom:10px">У цієї програми ще немає критеріїв.</p>':''};
+
+/* ---------- voice assistant (as in Кухня) ---------- */
+const BUILD='2026-12-08v';const MS='tsili-model';
+const getModel=()=>{try{return localStorage.getItem(MS)||'claude-haiku-5-5'}catch(e){return 'claude-haiku-5-5'}};
+async function askClaude(prompt,signal){const {data:{session}}=await sb.auth.getSession();if(!session)throw {code:'auth'};
+ const res=await fetch(SB_URL+'/functions/v1/claude',{method:'POST',signal,headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+session.access_token},body:JSON.stringify({prompt,model:getModel()})});
+ if(!res.ok){let t='',er='';try{const j=await res.json();t=(j.error&&j.error.message)||'';er=typeof j.error==='string'?j.error:''}catch(x){}
+  throw {code:er==='no_key'?'nokey':res.status===401&&er==='auth'?'auth':res.status===429?'rate':/credit|balance|billing/i.test(t)?'money':res.status===529||res.status>=500?'busy':'other',message:t}}
+ const j=await res.json();const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<a)throw {code:'json'};
+ try{return JSON.parse(txt.slice(a,b+1))}catch(x){throw {code:'json'}}}
+const VERR={auth:'Сесія завершилась. Вийди й увійди знову.',nokey:'Помічник ще не налаштований: на сервері немає ключа Claude.',rate:'Забагато запитів. Спробуй за хвилину.',money:'На балансі API закінчилися кошти.',busy:'Помічник зараз перевантажений. Спробуй трохи пізніше.',json:'Не вдалося зрозуміти відповідь. Спробуй сказати інакше.',other:'Не вийшло. Спробуй ще раз.'};
+const norm=t=>String(t||'').toLowerCase().replace(/[’ʼ']/g,'').trim();
+const byName=(arr,n)=>{n=norm(n);if(!n)return null;return arr.find(x=>norm(x.name)===n)||arr.find(x=>norm(x.name).includes(n)||n.includes(norm(x.name)))||null};
+const VDESC={
+ add_program:a=>['layers','Нова програма: '+a.name],
+ add_criterion:a=>['chart','Критерій «'+a.name+'»'+(a.program?' у програму '+a.program:'')+(a.min!=null&&a.max!=null?' ('+a.min+'–'+a.max+')':'')],
+ add_goal:a=>['target','Нова ціль: '+a.name+(a.program?' · '+a.program:'')+(a.due?' · до '+dShort(a.due):'')],
+ add_task:a=>['plus','Задача «'+a.name+'»'+(a.goal?' → '+a.goal:'')+(a.list?' · '+a.list:'')+(a.due?' · '+dShort(a.due):'')],
+ complete_task:a=>['check','Виконано: '+a.name],
+ move_task:a=>['clock','Перенести «'+a.name+'» на '+(a.due?dShort(a.due):'без дати')],
+ measure:a=>['chart',a.name+': '+a.value+({before:' (до)',after:' (після)'}[a.kind]||'')+(a.goal?' · '+a.goal:'')],
+ hill_status:a=>['flag','Статус «'+a.name+'»: '+(a.note||'')+(a.pos!=null?' · '+(a.pos<50?'зʼясовую':'виконую'):'')],
+ feedback:a=>['msg',(a.kind==='problem'?'Проблема':'Побажання')+' для розробника: '+a.name]};
+function vPrompt(text){const t=today();const lst=(arr,f)=>arr.slice(0,80).map(f).join('; ')||'порожньо';
+ return `Ти помічник у застосунку «Цілі» (програми → цілі → списки задач → задачі; у програм є критерії зі шкалою, у цілей — хіл-чарт статусу). Розбери фразу користувачки на дії й відповідай ЛИШЕ JSON-обʼєктом: {"reply":"одне коротке речення українською про те, що буде зроблено","actions":[...]}.
+Сьогодні ${t}, ${WDL[pd(t).getDay()]}. Дати пиши як YYYY-MM-DD («у пʼятницю» — найближча пʼятниця від сьогодні включно); без дати — null.
+Дії (назви існуючих обʼєктів бери ТОЧНО зі списків нижче):
+{"type":"add_program","name":"...","desc":"..."}
+{"type":"add_criterion","program":"назва програми","name":"...","min":1,"max":10}
+{"type":"add_goal","name":"...","program":"назва програми або null","due":null,"desc":""}
+{"type":"add_task","name":"...","goal":"назва цілі","list":"назва списку або null","due":"YYYY-MM-DD або null"} — нову ціль для задачі створюй окремою дією add_goal перед нею.
+{"type":"complete_task","name":"назва задачі","goal":"назва цілі або null"}
+{"type":"move_task","name":"назва задачі","due":"YYYY-MM-DD або null"}
+{"type":"measure","name":"назва критерію","value":число в межах шкали,"kind":"check"|"before"|"after","goal":"назва цілі для before/after, інакше null"}
+{"type":"hill_status","name":"назва цілі","note":"коментар статусу","pos":0-100 або null (0–49 зʼясовую, 50–100 виконую)}
+{"type":"feedback","kind":"problem" або "idea","name":"суть одним реченням, до 80 символів","details":"повний опис лише зі слів користувачки: для проблеми — що робила, що сталося, що очікувала, на якому екрані; для побажання — що змінити чи додати і навіщо","screen":"today"|"goals"|"programs"|"voice"|"other","quote":"дослівно її слова про це"} — відгук, побажання чи запит до розробника щодо самого застосунку (не про її цілі). Кожна окрема проблема чи ідея — окрема дія. У reply подякуй і скажи, що передаси розробнику.
+Роби тільки те, про що просять. Назви з великої літери.
+Програми: ${lst(L('programs'),p=>p.name)}
+Критерії: ${lst(L('criteria'),c=>c.name+' ['+rng(c).join('–')+'] ('+((get('programs',c.programId)||{}).name||'')+')')}
+Цілі: ${lst(L('goals'),g=>g.name+(prgOf(g)?' ('+prgOf(g).name+')':'')+(listsOf(g).length?' списки: '+listsOf(g).map(l=>l.name).join('/'):''))}
+Незроблені задачі: ${lst(L('tasks').filter(x=>!x.done),x=>x.name+' → '+((get('goals',x.goalId)||{}).name||'')+(x.due?' ('+x.due+')':''))}
+Екран зараз: ${ui.tab}
+Фраза: «${text}»`}
+let vctl=null;
+async function vRun(){const ta=$('#vtext');const text=(ta?ta.value:'').trim();if(!text){ta&&ta.focus();return}
+ ui.v={phase:'think',text};drawSheet();vctl=new AbortController();
+ try{const r=await askClaude(vPrompt(text),vctl.signal);vctl=null;
+  const acts=(Array.isArray(r&&r.actions)?r.actions:[]).filter(a=>a&&VDESC[a.type]&&a.name).map(a=>{a.name=String(a.name).trim();if(a.due&&!isDate(a.due))a.due=null;
+   if(a.type==='feedback'){a.kind=a.kind==='problem'?'problem':'idea';a.details=String(a.details||a.name);a.said=text}
+   const d=VDESC[a.type](a);a._ic=d[0];a._t=d[1];return a});
+  ui.v={phase:'preview',text,reply:r&&typeof r.reply==='string'?r.reply:'',actions:acts};if(ui.sheet&&ui.sheet.type==='voice')drawSheet()}
+ catch(e){vctl=null;if(e&&(e.name==='AbortError'))return;ui.v={phase:'input',text,err:VERR[e&&e.code]||VERR.other};if(ui.sheet&&ui.sheet.type==='voice')drawSheet()}}
+function vApply(){const all=ui.v.actions;closeSheet();ui.v=null;const fb=all.filter(a=>a.type==='feedback'),acts=all.filter(a=>a.type!=='feedback');
+ if(fb.length)sendFeedback(fb);if(!acts.length)return;let n=0,miss=[];
+ acts.forEach(a=>{const T=today();
+  if(a.type==='add_program'){if(!byName(L('programs'),a.name)){add('programs',{name:a.name,desc:a.desc||''});n++}}
+  else if(a.type==='add_criterion'){const p=byName(L('programs'),a.program);if(!p){miss.push(a.name);return}let mn=+a.min,mx=+a.max;if(!(mx>mn)||mn<0||mx>10){mn=1;mx=10}add('criteria',{programId:p.id,name:a.name,min:mn,max:mx,low:'',high:'',ba:true,remind:{on:false,days:[0,1,2,3,4,5,6],time:'20:00'}});n++}
+  else if(a.type==='add_goal'){if(byName(L('goals'),a.name))return;const p=byName(L('programs'),a.program);add('goals',{name:a.name,desc:a.desc||'',due:a.due||'',programId:p?p.id:'',critIds:p?critsOfP(p).map(c=>c.id):[],hill:true});n++}
+  else if(a.type==='add_task'){const g=byName(L('goals'),a.goal);if(!g){miss.push(a.name);return}const l=a.list?byName(listsOf(g),a.list):null;add('tasks',{goalId:g.id,listId:l?l.id:'',name:a.name,due:a.due||'',done:false});n++}
+  else if(a.type==='complete_task'){const g=a.goal?byName(L('goals'),a.goal):null;const t=byName(L('tasks').filter(x=>!x.done&&(!g||x.goalId===g.id)),a.name);if(!t){miss.push(a.name);return}t.done=true;t.doneAt=T;touch(t);n++}
+  else if(a.type==='move_task'){const t=byName(L('tasks').filter(x=>!x.done),a.name);if(!t){miss.push(a.name);return}t.due=a.due||'';touch(t);n++}
+  else if(a.type==='measure'){const c=byName(L('criteria'),a.name);if(!c){miss.push(a.name);return}const [lo,hi]=rng(c);const v=Math.max(lo,Math.min(hi,Math.round(+a.value)));if(isNaN(v)){miss.push(a.name);return}
+   const kind=['before','after'].includes(a.kind)?a.kind:'check';const g=kind==='check'?null:byName(L('goals'),a.goal);if(kind!=='check'&&!g){miss.push(a.name);return}
+   L('measures').forEach(m=>{if(m.critId===c.id&&m.kind===kind&&m.date===T&&(m.goalId||null)===(g?g.id:null)){m.del=true;touch(m)}});measure(c.id,v,kind,g&&g.id);n++}
+  else if(a.type==='hill_status'){const g=byName(L('goals'),a.name);if(!g){miss.push(a.name);return}const last=lastHill(g);const pos=a.pos!=null&&!isNaN(+a.pos)?Math.max(0,Math.min(100,+a.pos)):(last?last.pos:25);
+   const th=L('hills').filter(h=>h.goalId===g.id&&h.date===T).pop();if(th){th.pos=pos;th.note=a.note||th.note;touch(th)}else add('hills',{goalId:g.id,pos,note:a.note||'',date:T,ts:now()});if(!g.hill){g.hill=true;touch(g)}n++}});
+ if(n){persist();render()}toast(n?'Зроблено: '+plural(n,'дія','дії','дій')+(miss.length?'. Не знайшла: '+miss.join(', '):''):'Не знайшла: '+miss.join(', '))}
+SHEETS.voice=()=>{const v=ui.v||{phase:'input'};
+ if(DEMO)return `${hdr('Помічник')}<p class="demo">Голосовий помічник працює на справжньому сайті, після входу через Google.</p><p class="sub">Там можна сказати, наприклад: «Додай задачу купити штори в ціль Лягати спати до 23:00 на суботу» або «Хочу, щоб графік можна було збільшити — передай розробнику».</p>`;
+ if(v.phase==='think')return `${hdr('Помічник')}<div class="said">«${esc(v.text)}»</div><div class="think"><i></i>Думаю… це може тривати до хвилини</div><button class="btn ghost wide" data-act="vstop">Зупинити</button>`;
+ if(v.phase==='preview')return `${hdr('Що буде зроблено')}<div class="said">«${esc(v.text)}»</div>${v.reply?`<p class="sub" style="margin:0 0 10px">${esc(v.reply)}</p>`:''}${v.actions.length?v.actions.map(a=>`<div class="act">${ic(a._ic)}<div>${esc(a._t)}${a.type==='feedback'&&a.details?`<small style="display:block;color:var(--mut);font-weight:500;margin-top:4px">${esc(a.details)}</small>`:''}</div></div>`).join(''):'<div class="empty">Не знайшла, що зробити. Спробуй сказати інакше.</div>'}<div class="two" style="margin-top:12px"><button class="btn ghost" data-act="vagain">Сказати ще раз</button><button class="btn" data-act="vapply"${v.actions.length?'':' disabled'}>Готово</button></div>`;
+ return `${hdr('Помічник')}<p class="sub">Скажи або напиши, що зробити: додати ціль чи задачу, відмітити виконане, поставити оцінку, записати статус — або передати розробнику відгук, побажання чи запит. Щоб говорити, торкнись мікрофона на клавіатурі iPhone.</p><label class="f" style="margin-top:14px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Що зробити</span><textarea class="in" id="vtext" style="min-height:110px" placeholder="Додай у ціль «Лягати спати до 23:00» задачу купити штори на суботу. Енергія вдень сьогодні 7.">${esc(v.text||'')}</textarea></label>${v.err?`<p class="sub" style="color:var(--r);margin:-4px 0 12px">${esc(v.err)}</p>`:''}<button class="btn wide" data-act="vrun">Виконати</button>`};
+/* feedback to developer: same table and notification as Кухня, marked with app "tsili" */
+const FBQ='tsili-fbq';
+function fbRow(a){return {kind:a.kind,title:a.name.slice(0,200),details:a.details.slice(0,4000),quote:(a.quote||'').slice(0,2000),said:(a.said||'').slice(0,4000),screen:'tsili:'+(a.screen||ui.tab),email:user?user.email:null,
+ context:{app:'tsili',build:BUILD,tab:ui.tab,standalone:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),ua:navigator.userAgent.slice(0,300),w:innerWidth,h:innerHeight,counts:{programs:L('programs').length,goals:L('goals').length,tasks:L('tasks').length},at:new Date().toISOString()}}}
+async function sendFeedback(list){let q=[];try{q=JSON.parse(localStorage.getItem(FBQ)||'[]')}catch(e){}q=q.concat(list.map(fbRow));try{localStorage.setItem(FBQ,JSON.stringify(q))}catch(e){}
+ const ok=await flushFeedback();toast(ok?(list.length>1?'Дякую! Передала розробнику: '+list.length:'Дякую! Передала розробнику'):'Збережено. Передам розробнику, щойно буде інтернет')}
+async function flushFeedback(){let q=[];try{q=JSON.parse(localStorage.getItem(FBQ)||'[]')}catch(e){}if(!q.length)return true;if(!sb||!user)return false;
+ try{const {error}=await sb.from('feedback').insert(q);if(error)return false;localStorage.removeItem(FBQ);notifyDev(q);return true}catch(e){return false}}
+async function notifyDev(items){try{const {data:{session}}=await sb.auth.getSession();if(!session)return;await fetch(SB_URL+'/functions/v1/feedback-notify',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+session.access_token},body:JSON.stringify({items})})}catch(e){}}
+window.addEventListener('online',()=>flushFeedback());
 
 /* ---------- actions ---------- */
 let ft=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>el.classList.remove('on'),2200)}
@@ -417,6 +509,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'close':closeSheet();break;
  case 'askok':{const f=ui.ask&&ui.ask.fn;ui.ask=null;closeSheet();f&&f();break}
  case 'settings':showSheet('settings');break;
+ case 'voice':{ui.v={phase:'input'};showSheet('voice');const t=$('#vtext');if(t){try{t.focus({preventScroll:true})}catch(x){t.focus()}}break}
+ case 'vrun':vRun();break;
+ case 'vstop':if(vctl)vctl.abort();ui.v={phase:'input',text:ui.v&&ui.v.text};drawSheet();break;
+ case 'vagain':{ui.v={phase:'input',text:ui.v&&ui.v.text};drawSheet();const t=$('#vtext');t&&t.focus();break}
+ case 'vapply':vApply();break;
  case 'toggle':{const t=get('tasks',ds.id);if(!t)break;t.done=!t.done;t.doneAt=t.done?today():'';touch(t);persist();if(t.done){ui.just=t.id;const g0=get('goals',t.goalId);const k=g0&&todayCards().find(c=>c.g.id===g0.id&&c.tasks.some(x=>x.id===t.id));if(k&&k.tasks.every(x=>x.done)&&scoresDone(g0)&&!calm()){const key=g0.id+':'+k.kind;ui.cexp[key]='hold';render();setTimeout(()=>{ui.cexp[key]=false;render()},650)}else render()}else render();if(t.done){const g=get('goals',t.goalId);toast(g&&(g.hill||critsOf(g).some(c=>c.ba))?'Готово! Відміть, як ти після':'Готово!')}break}
  case 'meas':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.goalId===ds.g&&m.kind===ds.k&&m.date===T){m.del=true;touch(m)}});
   const task=ds.k==='after'?tasksOf(get('goals',ds.g)).find(t=>t.done&&t.doneAt===T):null;measure(ds.c,+ds.v,ds.k,ds.g,task&&task.id);persist();render();toast((ds.k==='before'?'До: ':'Після: ')+ds.v+' з 10');break}
@@ -456,7 +553,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'logout':closeSheet();(async()=>{if(pending)await pushCloud();await sb.auth.signOut();user=null;S=EMPTY();ver=null;authView('Ти вийшла з акаунта.','ok')})();break;
  case 'google':if(!sb)return;b.disabled=true;sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}}).then(r=>{if(r.error){b.disabled=false;authView('Не вийшло: '+r.error.message,'err')}});break;
  }});
-document.addEventListener('change',e=>{if(e.target.id==='g_prog'){const sel=[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc);$('#g_crits').innerHTML=goalCritsHtml(e.target.value,sel)}
+document.addEventListener('change',e=>{if(e.target.id==='s_model'){try{localStorage.setItem(MS,e.target.value)}catch(x){}toast('Модель збережено')}
+ if(e.target.id==='g_prog'){const sel=[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc);$('#g_crits').innerHTML=goalCritsHtml(e.target.value,sel)}
  if(e.target.id==='s_import'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.goals))throw 0;S=merge(S,Object.assign(EMPTY(),d));persist();closeSheet();render();toast('Копію відновлено')}catch(x){toast('Це не схоже на копію Цілей')}})}});
 document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;if(!k)return;e.preventDefault();const v=s=>($(s)?$(s).value.trim():'');
  if(k==='prog'){const name=v('#p_name');if(!name)return;let p=f.dataset.id?get('programs',f.dataset.id):null;const o={name,desc:v('#p_desc'),start:v('#p_start'),end:v('#p_end')};if(p)Object.assign(p,o),touch(p);else p=add('programs',o);
@@ -562,7 +660,7 @@ function authView(msg,cls){const el=$('#auth');
  el.innerHTML=`<div class="box"><div style="width:64px;height:64px;border-radius:18px;background:var(--tl);color:var(--t);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">${ic('target')}</div><h1>Цілі</h1><p class="sub" style="margin:6px 0 22px">Програми, цілі й задачі — і видно, що вони змінюють.</p>${msg?`<p class="msgx ${cls||''}">${esc(msg)}</p>`:''}<button class="btn wide" data-act="google" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Увійти через Google</button></div>`;
  el.classList.add('on')}
 function onUser(u){user=u;if(!u){authView();return}$('#auth').classList.remove('on');
- try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):EMPTY()}catch(e){S=EMPTY()}render();pullCloud()}
+ try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):EMPTY()}catch(e){S=EMPTY()}render();pullCloud();flushFeedback()}
 if(DEMO){try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):seed()}catch(e){S=seed()}local();render()}
 else if(!sb){$('#view').innerHTML='<div class="empty">Не вдалося завантажити бібліотеку входу. Перевір інтернет і онови сторінку.</div>'}
 else{sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{if((s&&s.user&&s.user.id)!==(user&&user.id))onUser(s?s.user:null)},0)});
