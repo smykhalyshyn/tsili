@@ -128,7 +128,7 @@ check:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path 
 left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
-chart:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>'
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',chart:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>'
 };
 const ic=(n,w=2)=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const $=s=>document.querySelector(s);
@@ -154,13 +154,30 @@ const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measure
 let S=EMPTY();
 const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=8; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=9; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
 const ui={pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
 const get=(k,id)=>S[k].find(x=>x.id===id&&!x.del);
 const touch=o=>{o.upd=now();return o};
-const add=(k,o)=>{const x=touch(Object.assign({id:uid()},o));S[k].push(x);return x};
+const add=(k,o)=>{const x=touch(Object.assign({id:uid()},o));if(x.sp==null)x.sp=spFor(k,x);S[k].push(x);return x};
+/* ---------- sharing: a shared program (or standalone goal) and everything under it live in one "space" ---------- */
+let SPM={};const SPK=()=>LSK()+':sp';
+const me=()=>DEMO?'я@демо':(user&&user.email?user.email.toLowerCase():'');
+const anyGet=(k,id)=>id?S[k].find(x=>x.id===id):null;
+function spFor(k,o){const pg=id=>(anyGet('programs',id)||{}).sp||'',gs=id=>(anyGet('goals',id)||{}).sp||'';
+ if(k==='goals')return o.programId?pg(o.programId):'';if(k==='criteria')return pg(o.programId);
+ if(k==='lists'||k==='tasks'||k==='hills')return gs(o.goalId);if(k==='measures')return o.goalId?gs(o.goalId):((anyGet('criteria',o.critId)||{}).sp||'');return ''}
+function subtree(top){const isP=!!S.programs.includes(top);const out=[['programs',isP?[top]:[]]];
+ const gids=new Set(isP?S.goals.filter(g=>g.programId===top.id).map(g=>g.id):[top.id]);const cids=new Set(isP?S.criteria.filter(c=>c.programId===top.id).map(c=>c.id):[]);
+ out.push(['goals',S.goals.filter(g=>gids.has(g.id))],['criteria',S.criteria.filter(c=>cids.has(c.id))]);
+ ['lists','tasks','hills'].forEach(k=>out.push([k,S[k].filter(x=>gids.has(x.goalId))]));out.push(['measures',S.measures.filter(m=>gids.has(m.goalId)||(!m.goalId&&cids.has(m.critId)))]);return out}
+function setSp(top,sp){subtree(top).forEach(([k,a])=>a.forEach(o=>{if((o.sp||'')!==sp){o.sp=sp;touch(o)}}))}
+const spMeta=o=>o&&o.sp?SPM[o.sp]:null;
+const isOwner=m=>m&&(DEMO||m.owner===(user&&user.id));
+function saveSPM(){try{localStorage.setItem(SPK(),JSON.stringify(SPM))}catch(e){}}
+function loadSPM(){try{SPM=JSON.parse(localStorage.getItem(SPK())||'{}')||{}}catch(e){SPM={}}}
+const sharedChip=o=>{const m=spMeta(o);return m?`<span class="chip c-t" style="gap:4px">${ic('users').replace('class="i"','class="i" style="width:13px;height:13px"')}Спільна</span>`:''};
 const prgOf=g=>g&&g.programId?get('programs',g.programId):null;
 const critsOf=g=>(g.critIds||[]).map(id=>get('criteria',id)).filter(c=>c&&c.programId===g.programId);
 const tasksOf=g=>L('tasks').filter(t=>t.goalId===g.id);
@@ -168,7 +185,7 @@ const listsOf=g=>L('lists').filter(l=>l.goalId===g.id);
 const goalsOf=p=>L('goals').filter(g=>g.programId===p.id);
 const critsOfP=p=>L('criteria').filter(c=>c.programId===p.id);
 const lastHill=g=>L('hills').filter(h=>h.goalId===g.id).sort((a,b)=>a.ts-b.ts).pop();
-const meas=(cid,f)=>L('measures').filter(m=>m.critId===cid&&(!f||f(m))).sort((a,b)=>a.ts-b.ts);
+const meas=(cid,f)=>L('measures').filter(m=>m.critId===cid&&(!m.by||m.by===me())&&(!f||f(m))).sort((a,b)=>a.ts-b.ts);
 const rng=c=>{let a=c.min??1,b=c.max??10;if(!(b>a)){a=1;b=10}return [a,b]};
 const nums=c=>{const [a,b]=rng(c);return [...Array(b-a+1)].map((_,i)=>a+i)};
 const SER=['var(--t)','var(--s2)','var(--s3)','var(--s4)'];
@@ -179,20 +196,36 @@ const prog=g=>{const t=tasksOf(g);const d=t.filter(x=>x.done).length;return {d,n
 const SB_URL='https://mkltdcurwprlmfdckcwk.supabase.co',SB_KEY='sb_publishable_Xhqx0iDdgbl44VijVNK4Kw_DsmQZ1R0';
 const sb=!DEMO&&window.supabase&&window.supabase.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 let ver=null,saveT=0,pushing=false,pending=false;
-function local(){try{localStorage.setItem(LSK(),JSON.stringify(S))}catch(e){}}
-function persist(){local();if(sb&&user){pending=true;clearTimeout(saveT);saveT=setTimeout(pushCloud,700)}}
+function local(){try{localStorage.setItem(LSK(),JSON.stringify(S))}catch(e){}saveSPM()}
+function persist(){local();if(sb&&user){pending=true;clearTimeout(saveT);saveT=setTimeout(()=>{pushCloud();pushSpaces()},700)}}
+const part=f=>{const o=EMPTY();KEYS.forEach(k=>o[k]=S[k].filter(f));o.settings=S.settings;return o};
+const personal=()=>part(x=>!x.sp);const spaceData=id=>{const o=part(x=>x.sp===id);delete o.settings;return o};
+const sent={};let spPushing=false;
+async function pushSpaces(){if(!sb||!user||spPushing)return;spPushing=true;
+ try{for(const id of Object.keys(SPM)){const m=SPM[id];const d=spaceData(id);const js=JSON.stringify(d);if(sent[id]===js)continue;
+  for(let i=0;i<3;i++){const t=new Date().toISOString();const q=await sb.from('goals_spaces').update({data:d,updated_at:t}).eq('id',id).eq('updated_at',m.ver).select('updated_at');
+   if(!q.error&&q.data&&q.data.length){m.ver=q.data[0].updated_at;sent[id]=js;break}
+   const r=await sb.from('goals_spaces').select('*').eq('id',id).maybeSingle();if(r.error)throw r.error;if(!r.data){dropSpace(id);break}
+   S=merge(S,tagSp(r.data.data,id));m.ver=r.data.updated_at;Object.assign(m,{members:r.data.members});local();render();}}}
+ catch(e){console.warn('spaces',e)}finally{spPushing=false}}
+const tagSp=(d,id)=>{const o=Object.assign(EMPTY(),d||{});KEYS.forEach(k=>(o[k]||[]).forEach(x=>x.sp=id));return o};
+function dropSpace(id){KEYS.forEach(k=>S[k]=S[k].filter(x=>x.sp!==id));delete SPM[id];delete sent[id];local()}
+async function pullSpaces(){if(!sb||!user)return;const r=await sb.from('goals_spaces').select('*');if(r.error){console.warn('spaces',r.error);return}
+ const seen=new Set();(r.data||[]).forEach(row=>{seen.add(row.id);SPM[row.id]={owner:row.owner,owner_email:row.owner_email,members:row.members||[],ver:row.updated_at};S=merge(S,tagSp(row.data,row.id));sent[row.id]=JSON.stringify(spaceData(row.id))});
+ Object.keys(SPM).forEach(id=>{if(!seen.has(id))dropSpace(id)});
+ KEYS.forEach(k=>S[k].forEach(x=>{if(x.sp&&!SPM[x.sp])x.sp=''}));local();render();pushSpaces()}
 function mergeArr(a,b){const m=new Map();[...(a||[]),...(b||[])].forEach(x=>{if(!x||!x.id)return;const o=m.get(x.id);if(!o||(x.upd||0)>(o.upd||0))m.set(x.id,x)});return [...m.values()]}
 function merge(a,b){const o=EMPTY();KEYS.forEach(k=>o[k]=mergeArr(a[k],b[k]));o.settings=Object.assign({},a.settings,b.settings);return o}
 async function pushCloud(){if(!sb||!user||pushing)return;pushing=true;
  try{for(let i=0;i<3;i++){const t=new Date().toISOString();
-  const q=ver?await sb.from('goals_state').update({data:S,updated_at:t}).eq('user_id',user.id).eq('updated_at',ver).select('updated_at')
-             :await sb.from('goals_state').insert({user_id:user.id,data:S,updated_at:t}).select('updated_at');
+  const P=personal();const q=ver?await sb.from('goals_state').update({data:P,updated_at:t}).eq('user_id',user.id).eq('updated_at',ver).select('updated_at')
+             :await sb.from('goals_state').insert({user_id:user.id,data:P,updated_at:t}).select('updated_at');
   if(!q.error&&q.data&&q.data.length){ver=q.data[0].updated_at;pending=false;break}
   const r=await sb.from('goals_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();
   if(r.error)throw r.error;if(r.data){S=merge(r.data.data||EMPTY(),S);ver=r.data.updated_at;local();render()}else ver=null}}
  catch(e){console.warn('sync',e)}finally{pushing=false}}
 async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;
- if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
+ if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 
 /* ---------- pictures ---------- */
@@ -273,7 +306,7 @@ function goalCard(c){const g=c.g,p=prgOf(g),T=today();const cr=critsOf(g);const 
  const lists=listsOf(g).filter(l=>c.tasks.some(t=>t.listId===l.id));
  const hd=ui.hill[g.id];
  return `<article class="card" data-key="${key}" data-fin="0" aria-label="${esc(g.name)}">
- ${ready&&ui.cexp[key]!=='hold'?`<div class="row" style="justify-content:flex-end;margin:-10px -6px 0 0"><button class="link" data-act="ccol" data-k="${key}">Згорнути</button></div>`:''}<div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:'<div class="prog" style="color:var(--mut)">Без програми</div>'}<button class="gl" data-act="opengoal" data-id="${g.id}" style="background:none;padding:0;margin-top:4px"><h2 style="font-size:21px">${esc(g.name)}</h2></button></div>${c.kind==='nodate'?'':g.due?`<span class="chip c-m" style="flex:none">до ${esc(dShort(g.due))}</span>`:''}</div>
+ ${ready&&ui.cexp[key]!=='hold'?`<div class="row" style="justify-content:flex-end;margin:-10px -6px 0 0"><button class="link" data-act="ccol" data-k="${key}">Згорнути</button></div>`:''}<div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:'<div class="prog" style="color:var(--mut)">Без програми</div>'}<button class="gl" data-act="opengoal" data-id="${g.id}" style="background:none;padding:0;margin-top:4px"><h2 style="font-size:21px">${esc(g.name)}</h2></button></div><div class="row" style="gap:6px;flex:none">${sharedChip(g)}${c.kind==='nodate'?'':g.due?`<span class="chip c-m" style="flex:none">до ${esc(dShort(g.due))}</span>`:''}</div></div>
  ${cr.some(k=>k.ba)?`<div style="margin-top:2px">${cr.filter(k=>k.ba).map(k=>measRow(k,g,'before')+(doneNow?measRow(k,g,'after'):'')).join('')}</div>`:''}
  <div style="margin-top:8px;${cr.some(k=>k.ba)?'border-top:1px solid var(--line);padding-top:6px':''}">${lst('')}${lists.map(l=>`<div class="sub" style="margin:10px 0 0">${esc(l.name)}</div>${lst(l.id)}`).join('')}</div>
  ${cr.length?`<div class="crit">${multiChart(cr,14,g)}
@@ -297,7 +330,7 @@ function goalTile(g,opt={}){const p=prgOf(g);const pr=prog(g);const h=lastHill(g
  ${opt.noprog?'':p?`<div class="prog">${esc(p.name)}</div>`:'<div class="prog" style="color:var(--mut)">Без програми</div>'}
  <div class="row between" style="align-items:flex-start;margin-top:4px"><div style="font-size:17px;font-weight:800;line-height:1.3">${esc(g.name)}</div>${g.due?`<span class="sub" style="white-space:nowrap">до ${esc(dShort(g.due))}</span>`:''}</div>
  ${g.hill?`<div style="margin-top:4px">${hill(g)}</div>${h&&h.note?`<div class="sub" style="margin-top:2px;display:flex;gap:8px;align-items:center"><i style="flex:none;width:10px;height:10px;border-radius:5px;background:${hcol(L('hills').filter(x=>x.goalId===g.id).length-1)}"></i>${esc(dShort(h.date))}: ${esc(h.note)}</div>`:''}`:''}
- <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><span class="chip c-m">${pr.d} з ${pr.n} задач</span>${critsOf(g).map(c=>`<span class="chip c-t">${esc(c.name)}</span>`).join('')}</div></button>`}
+ <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">${sharedChip(g)}<span class="chip c-m">${pr.d} з ${pr.n} задач</span>${critsOf(g).map(c=>`<span class="chip c-t">${esc(c.name)}</span>`).join('')}</div></button>`}
 function vGoals(){if(ui.goal)return vGoal();const gs=L('goals');const ps=L('programs');
  const groups=[...ps.map(p=>[p,gs.filter(g=>g.programId===p.id)]),[null,gs.filter(g=>!prgOf(g))]].filter(x=>x[1].length);
  return `${demoNote()}<div class="row between"><h1>Цілі</h1><button class="btn" data-act="newgoal">${ic('plus')}Ціль</button></div>
@@ -308,9 +341,9 @@ function vGoal(){const g=get('goals',ui.goal);if(!g){ui.goal=null;return vGoals(
  return `<div class="row" style="margin:-10px 0 6px -10px"><button class="ib" data-act="back" aria-label="Назад">${ic('left')}</button><span class="sub">${ui.from==='programs'?'Програми':'Цілі'}</span><span style="flex:1"></span><button class="ib" data-act="editgoal" data-id="${g.id}" aria-label="Редагувати ціль">${ic('edit')}</button></div>
  ${p?`<button class="link" data-act="openprog" data-id="${p.id}" style="padding:0;min-height:28px">${esc(p.name)}</button>`:'<div class="prog" style="color:var(--mut)">Без програми</div>'}
  <h1 style="font-size:27px;margin-top:2px">${esc(g.name)}</h1>
- <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${g.due?`<span class="chip c-m">до ${esc(dShort(g.due))}</span>`:''}<span class="chip c-m">${pr.d} з ${pr.n} задач</span></div>
+ <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${sharedChip(g)}${g.due?`<span class="chip c-m">до ${esc(dShort(g.due))}</span>`:''}<span class="chip c-m">${pr.d} з ${pr.n} задач</span></div>
  ${g.desc?`<p style="font-size:15px;line-height:1.5;margin:12px 0 0">${esc(g.desc)}</p>`:''}
- ${g.hill?`<div class="sec">Хіл-чарт</div><div class="card">${hill(g)}${hs.length?`<div class="stack" style="gap:8px;margin-top:6px">${hs.map((h,j)=>`<div class="row" style="align-items:flex-start;gap:10px;font-size:14px"><i style="flex:none;width:12px;height:12px;border-radius:6px;margin-top:4px;background:${hcol(hs.length-1-j)}"></i><span><b>${esc(dShort(h.date))}</b>${h.note?' — '+esc(h.note):''}</span></div>`).join('')}</div>`:'<p class="sub">Статус зʼявиться після першої виконаної задачі.</p>'}</div>`:''}
+ ${g.hill?`<div class="sec">Хіл-чарт</div><div class="card">${hill(g)}${hs.length?`<div class="stack" style="gap:8px;margin-top:6px">${hs.map((h,j)=>`<div class="row" style="align-items:flex-start;gap:10px;font-size:14px"><i style="flex:none;width:12px;height:12px;border-radius:6px;margin-top:4px;background:${hcol(hs.length-1-j)}"></i><span><b>${esc(dShort(h.date))}</b>${h.by&&h.by!==me()?' · '+esc(h.by.split('@')[0]):''}${h.note?' — '+esc(h.note):''}</span></div>`).join('')}</div>`:'<p class="sub">Статус зʼявиться після першої виконаної задачі.</p>'}</div>`:''}
  <div class="sec">Задачі</div><div class="card">
  ${ord(free).map(t=>taskLine(t,{all:true})).join('')||(listsOf(g).length?'':'<p class="sub">Задач ще немає.</p>')}
  ${listsOf(g).map(l=>{const ts=ord(tasksOf(g).filter(t=>t.listId===l.id));return `<div class="row between" style="margin-top:14px"><b style="font-size:14px">${esc(l.name)}</b><span class="sub">${ts.filter(t=>t.done).length}/${ts.length}</span></div>${ts.map(t=>taskLine(t,{all:true})).join('')||'<p class="sub">Порожній список</p>'}`}).join('')}
@@ -328,7 +361,7 @@ const remText=c=>{const d=c.remind.days||[];return (d.length===7?'щодня':d.
 function vPrograms(){const ps=L('programs');
  return `${demoNote()}<div class="row between"><h1>Програми</h1><div class="row" style="gap:4px"><button class="ib" data-act="settings" aria-label="Налаштування й акаунт">${ic('gear')}</button><button class="btn" data-act="newprog">${ic('plus')}Програма</button></div></div>
  ${ps.length?ps.map(p=>{const gs=goalsOf(p);const cs=critsOfP(p);return `<section class="card" style="margin-top:16px" aria-label="${esc(p.name)}">
- <div class="row between" style="align-items:flex-start"><div><h2>${esc(p.name)}</h2>${p.start||p.end?`<p class="sub" style="margin-top:2px">${p.start?esc(dShort(p.start)):'…'} — ${p.end?esc(dShort(p.end)):'…'}</p>`:''}</div><button class="ib" data-act="editprog" data-id="${p.id}" aria-label="Редагувати програму">${ic('edit')}</button></div>
+ <div class="row between" style="align-items:flex-start"><div><h2>${esc(p.name)}</h2>${sharedChip(p)?`<div style="margin-top:6px">${sharedChip(p)}</div>`:''}${p.start||p.end?`<p class="sub" style="margin-top:2px">${p.start?esc(dShort(p.start)):'…'} — ${p.end?esc(dShort(p.end)):'…'}</p>`:''}</div><button class="ib" data-act="editprog" data-id="${p.id}" aria-label="Редагувати програму">${ic('edit')}</button></div>
  ${p.desc?`<p style="font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--mut)">${esc(p.desc)}</p>`:''}
  ${cs.length?`<div class="sec">Критерії</div>${cs.map(c=>`<div style="margin-bottom:10px"><div class="row between"><b style="font-size:14px">${esc(c.name)}</b><span class="sub" style="font-size:11px">${c.remind&&c.remind.on?esc(remText(c)):''}</span></div>${chart(c,28)}</div>`).join('')}`:''}
  <div class="sec">Цілі</div>${gs.length?`<div class="stack">${gs.map(g=>{const h=lastHill(g);const pr=prog(g);return `<button class="gl" data-act="opengoal" data-id="${g.id}" data-from="programs" style="background:var(--soft);border-radius:14px;padding:12px;color:inherit"><div class="row between"><b style="font-size:15px">${esc(g.name)}</b>${ic('right')}</div>${g.hill?hill(g):''}<div class="sub">${pr.d} з ${pr.n} задач${g.due?' · до '+esc(dShort(g.due)):''}${h&&h.note?' · '+esc(h.note):''}</div></button>`}).join('')}</div>`:'<p class="sub">Цілей ще немає.</p>'}
@@ -391,6 +424,7 @@ prog:id=>{const p=id?get('programs',id):{};const cs=id?critsOfP(p):[];
  <div class="two"><label class="f">Початок<input class="in" type="date" id="p_start" value="${esc(p.start||'')}"></label><label class="f">Завершення<input class="in" type="date" id="p_end" value="${esc(p.end||'')}"></label></div>
  <div class="sec">Критерії</div><div id="crits">${cs.map(critForm).join('')}</div>
  <button type="button" class="btn ghost wide" data-act="addcrit">${ic('plus')}Додати критерій</button>
+ ${id?shareBlock(p,'prog'):''}
  <button class="btn wide" style="margin-top:14px" type="submit">Зберегти</button>
  ${id?`<button type="button" class="btn danger wide" style="margin-top:6px" data-act="delprog" data-id="${id}">${ic('trash')}Видалити програму</button>`:''}</form>`},
 goal:(id,pre)=>{const g=id?get('goals',id):{programId:pre||'',hill:true,critIds:[]};const pid=g.programId||'';
@@ -401,6 +435,7 @@ goal:(id,pre)=>{const g=id?get('goals',id):{programId:pre||'',hill:true,critIds:
  <label class="f">Програма<select class="in" id="g_prog" data-act="gprog">${['<option value="">Самостійна ціль</option>',...L('programs').map(p=>`<option value="${p.id}"${pid===p.id?' selected':''}>${esc(p.name)}</option>`)].join('')}</select></label>
  <div id="g_crits">${goalCritsHtml(pid,g.critIds||[])}</div>
  <label class="cb"><input type="checkbox" id="g_hill"${g.hill?' checked':''}>Показувати хіл-чарт</label>
+ ${id?shareBlock(g,'goal'):''}
  <button class="btn wide" style="margin-top:10px" type="submit">Зберегти</button>
  ${id?`<button type="button" class="btn danger wide" style="margin-top:6px" data-act="delgoal" data-id="${id}">${ic('trash')}Видалити ціль</button>`:''}</form>`},
 task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);
@@ -414,6 +449,13 @@ settings:()=>`${hdr('Налаштування')}
  <div class="sec">Резервна копія</div><div class="two"><button class="btn ghost" data-act="export">${ic('doc')}Зберегти копію</button><label class="btn ghost" style="cursor:pointer">Відновити<input type="file" id="s_import" accept="application/json,.json" hidden></label></div>
  <p class="sub" style="margin-top:14px">Нагадування про заміри зʼявляються на екрані «Сьогодні» в заданий день і час.</p>`
 };
+function shareBlock(top,kind){const m=spMeta(top);
+ if(kind==='goal'&&top.programId){const p=get('programs',top.programId);return p&&p.sp?`<div class="sec">Спільний доступ</div><p class="sub">Ціль спільна через програму «${esc(p.name)}».</p>`:''}
+ if(m&&!isOwner(m))return `<div class="sec">Спільний доступ</div><div class="card"><p style="margin:0;font-size:14px">Власник: <b>${esc(m.owner_email)}</b></p>${m.members.map(e=>`<div class="sub" style="margin-top:6px">${esc(e)}${e===me()?' (ти)':''}</div>`).join('')}<button type="button" class="btn danger wide" style="margin-top:10px" data-act="spleave" data-sp="${top.sp}">Вийти зі спільної ${kind==='prog'?'програми':'цілі'}</button></div>`;
+ return `<div class="sec">Спільний доступ</div><div class="card"><p class="sub" style="margin:0 0 8px">${m?'Бачать і змінюють разом із тобою:':'Додай людину за поштою — вона бачитиме й змінюватиме '+(kind==='prog'?'програму з усіма цілями, задачами й критеріями':'ціль з усіма задачами')+'. Свої оцінки кожен ставить окремо.'}</p>
+ ${m?m.members.map(e=>`<div class="row between" style="min-height:44px"><span style="font-size:15px">${esc(e)}</span><button type="button" class="ib" data-act="spdel" data-sp="${top.sp}" data-e="${esc(e)}" aria-label="Прибрати ${esc(e)}">${ic('x')}</button></div>`).join(''):''}
+ <div class="row" style="gap:8px;margin-top:6px"><label for="sh_email" style="position:absolute;left:-9999px">Пошта</label><input class="in" id="sh_email" type="email" inputmode="email" autocomplete="email" placeholder="пошта@gmail.com"><button type="button" class="btn" data-act="spadd" data-k="${kind}" data-id="${top.id}">Додати</button></div>
+ ${m?`<button type="button" class="btn ghost wide" style="margin-top:10px" data-act="spoff" data-k="${kind}" data-id="${top.id}">Зробити приватною</button>`:''}</div>`}
 const goalCritsHtml=(pid,sel)=>{const cs=pid?L('criteria').filter(c=>c.programId===pid):[];return cs.length?`<div class="f" style="margin-bottom:4px">Критерії програми, повʼязані з ціллю</div>${cs.map(c=>`<label class="cb"><input type="checkbox" data-gc="${c.id}"${sel.includes(c.id)?' checked':''}>${esc(c.name)}</label>`).join('')}`:pid?'<p class="sub" style="margin-bottom:10px">У цієї програми ще немає критеріїв.</p>':''};
 
 /* ---------- voice assistant (as in Кухня) ---------- */
@@ -498,9 +540,27 @@ async function flushFeedback(){let q=[];try{q=JSON.parse(localStorage.getItem(FB
 async function notifyDev(items){try{const {data:{session}}=await sb.auth.getSession();if(!session)return;await fetch(SB_URL+'/functions/v1/feedback-notify',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+session.access_token},body:JSON.stringify({items})})}catch(e){}}
 window.addEventListener('online',()=>flushFeedback());
 
+/* ---------- sharing actions ---------- */
+async function shareAdd(top,email){const m=spMeta(top);
+ if(m){if(m.members.includes(email)){toast('Уже має доступ');return}return spMembers(top.sp,[...m.members,email])}
+ if(DEMO){const id='demo-'+uid();SPM[id]={owner:'demo',owner_email:me(),members:[email],ver:''};setSp(top,id);persist();drawSheet();render();toast('Спільний доступ відкрито: '+email);return}
+ try{const r=await sb.from('goals_spaces').insert({members:[email],data:{}}).select('*').single();if(r.error)throw r.error;
+  const row=r.data;SPM[row.id]={owner:row.owner,owner_email:row.owner_email,members:row.members,ver:row.updated_at};setSp(top,row.id);persist();await pushCloud();await pushSpaces();drawSheet();render();toast('Спільний доступ відкрито: '+email)}
+ catch(e){console.warn(e);toast('Не вийшло відкрити доступ. Перевір інтернет і спробуй ще раз')}}
+async function spMembers(id,list){const m=SPM[id];if(!m)return;
+ if(DEMO){m.members=list;local();drawSheet();render();return}
+ try{const r=await sb.from('goals_spaces').update({members:list}).eq('id',id).select('members,updated_at').single();if(r.error)throw r.error;m.members=r.data.members;m.ver=r.data.updated_at;local();drawSheet();render();toast('Збережено')}
+ catch(e){console.warn(e);toast('Не вийшло змінити доступ')}}
+async function spPrivate(top){const id=top.sp;setSp(top,'');persist();
+ if(!DEMO){try{await pushCloud();const r=await sb.from('goals_spaces').delete().eq('id',id);if(r.error)throw r.error}catch(e){console.warn(e);toast('Не вийшло закрити доступ');return}}
+ delete SPM[id];local();closeSheet();render();toast('Тепер вона приватна')}
+async function spLeave(id){const m=SPM[id];if(!m)return;
+ if(!DEMO){try{const r=await sb.from('goals_spaces').update({members:m.members.filter(x=>x!==me())}).eq('id',id);if(r.error)throw r.error}catch(e){console.warn(e);toast('Не вийшло вийти');return}}
+ dropSpace(id);ui.goal=null;closeSheet();render();toast('Ти вийшла зі спільного доступу')}
+
 /* ---------- actions ---------- */
 let ft=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>el.classList.remove('on'),2200)}
-function measure(critId,value,kind,goalId,taskId){add('measures',{critId,value,kind,goalId:goalId||null,taskId:taskId||null,date:today(),ts:now()})}
+function measure(critId,value,kind,goalId,taskId){add('measures',{critId,value,kind,goalId:goalId||null,taskId:taskId||null,date:today(),ts:now(),by:me()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  const tt=e.target.closest('.task .tt');if(!b&&tt){const id=tt.parentElement.querySelector('[data-id]').dataset.id;showSheet('task',id);return}
  if(!b)return;const a=b.dataset.act,ds=b.dataset;
@@ -509,15 +569,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'close':closeSheet();break;
  case 'askok':{const f=ui.ask&&ui.ask.fn;ui.ask=null;closeSheet();f&&f();break}
  case 'settings':showSheet('settings');break;
+ case 'spadd':{const e=($('#sh_email').value||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){toast('Введи пошту');$('#sh_email').focus();break}
+  if(e===me()){toast('Це твоя пошта');break}const top=get(ds.k==='prog'?'programs':'goals',ds.id);shareAdd(top,e);break}
+ case 'spdel':{const m=SPM[ds.sp];if(!m)break;spMembers(ds.sp,m.members.filter(x=>x!==ds.e));break}
+ case 'spoff':{const top=get(ds.k==='prog'?'programs':'goals',ds.id);ask('Зробити приватною? Інші люди більше не бачитимуть її.','Зробити приватною',()=>spPrivate(top));break}
+ case 'spleave':{const sp=ds.sp;ask('Вийти зі спільного доступу? Вона зникне з твого застосунку.','Вийти',()=>spLeave(sp));break}
  case 'voice':{ui.v={phase:'input'};showSheet('voice');const t=$('#vtext');if(t){try{t.focus({preventScroll:true})}catch(x){t.focus()}}break}
  case 'vrun':vRun();break;
  case 'vstop':if(vctl)vctl.abort();ui.v={phase:'input',text:ui.v&&ui.v.text};drawSheet();break;
  case 'vagain':{ui.v={phase:'input',text:ui.v&&ui.v.text};drawSheet();const t=$('#vtext');t&&t.focus();break}
  case 'vapply':vApply();break;
  case 'toggle':{const t=get('tasks',ds.id);if(!t)break;t.done=!t.done;t.doneAt=t.done?today():'';touch(t);persist();if(t.done){ui.just=t.id;const g0=get('goals',t.goalId);const k=g0&&todayCards().find(c=>c.g.id===g0.id&&c.tasks.some(x=>x.id===t.id));if(k&&k.tasks.every(x=>x.done)&&scoresDone(g0)&&!calm()){const key=g0.id+':'+k.kind;ui.cexp[key]='hold';render();setTimeout(()=>{ui.cexp[key]=false;render()},650)}else render()}else render();if(t.done){const g=get('goals',t.goalId);toast(g&&(g.hill||critsOf(g).some(c=>c.ba))?'Готово! Відміть, як ти після':'Готово!')}break}
- case 'meas':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.goalId===ds.g&&m.kind===ds.k&&m.date===T){m.del=true;touch(m)}});
+ case 'meas':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.goalId===ds.g&&m.kind===ds.k&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});
   const task=ds.k==='after'?tasksOf(get('goals',ds.g)).find(t=>t.done&&t.doneAt===T):null;measure(ds.c,+ds.v,ds.k,ds.g,task&&task.id);persist();render();toast((ds.k==='before'?'До: ':'Після: ')+ds.v+' з 10');break}
- case 'check':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.kind==='check'&&m.date===T){m.del=true;touch(m)}});measure(ds.c,+ds.v,'check');persist();
+ case 'check':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.kind==='check'&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});measure(ds.c,+ds.v,'check');persist();
   const rem=dueReminders();const cur=rem.findIndex(c=>c.id===ds.c);const left=rem.map((c,i)=>i).filter(i=>!checkedToday(rem[i]));
   if(!left.length){if(!ui.remOpen)ui.remOpen=false;ui.rs=cur;render();toast(ui.remOpen?'Замір збережено: '+ds.v:'Усі заміри на сьогодні зроблено');break}
   const nx=left.find(i=>i>cur)??left[0];render();const rc=$('#rcar');ui.rs=nx;if(rc)rc.scrollTo({left:nx*(rc.clientWidth-36+10),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});const l=$('#rsl');if(l)l.textContent=nx+1;toast('Замір збережено: '+ds.v);break}
@@ -525,7 +590,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'remclose':ui.remOpen=false;render();break;
  case 'savehill':{const g=ds.g;const d=ui.hill[g]||{};const note=($('[data-hn="'+g+'"]')||{}).value||d.note||'';const pos=d.pos!=null?d.pos:(ds.h&&get('hills',ds.h)?get('hills',ds.h).pos:undefined);
   if(pos==null){toast('Постав крапку на пагорбі');break}const task=tasksOf(get('goals',g)).find(t=>t.done&&t.doneAt===today());
-  const ex=ds.h&&get('hills',ds.h);if(ex){ex.pos=pos;ex.note=note.trim();touch(ex)}else add('hills',{goalId:g,pos,note:note.trim(),date:today(),ts:now(),taskId:task&&task.id});delete ui.hill[g];ui.hedit[g]=false;persist();render();toast('Статус збережено');break}
+  const ex=ds.h&&get('hills',ds.h);if(ex){ex.pos=pos;ex.note=note.trim();touch(ex)}else add('hills',{by:me(),goalId:g,pos,note:note.trim(),date:today(),ts:now(),taskId:task&&task.id});delete ui.hill[g];ui.hedit[g]=false;persist();render();toast('Статус збережено');break}
  case 'pgc':ui.pgc[ds.p]=!ui.pgc[ds.p];render();break;
  case 'ndtog':ui.ndOpen=!ui.ndOpen;render();break;
  case 'cexp':ui.cexp[ds.k]=true;render();break;
@@ -545,12 +610,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'hidec':ui.hide[ds.c]=!ui.hide[ds.c];render();break;
  case 'addcrit':$('#crits').insertAdjacentHTML('beforeend',critForm({ba:true}));break;
  case 'delcrit':{const c=get('criteria',ds.id);ask('Видалити критерій «'+c.name+'» разом із замірами?','Видалити',()=>{c.del=true;touch(c);L('measures').forEach(m=>{if(m.critId===c.id){m.del=true;touch(m)}});persist();render();toast('Критерій видалено')});break}
- case 'delprog':{const p=get('programs',ds.id);ask('Видалити програму «'+p.name+'»? Її цілі стануть самостійними.','Видалити',()=>{p.del=true;touch(p);L('goals').forEach(g=>{if(g.programId===p.id){g.programId='';g.critIds=[];touch(g)}});critsOfP(p).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Програму видалено')});break}
+ case 'delprog':{const p=get('programs',ds.id);ask('Видалити програму «'+p.name+'»? Її цілі стануть самостійними.','Видалити',()=>{p.del=true;touch(p);L('goals').forEach(g=>{if(g.programId===p.id){g.programId='';g.critIds=[];touch(g);if(g.sp)setSp(g,'')}});critsOfP(p).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Програму видалено')});break}
  case 'delgoal':{const g=get('goals',ds.id);ask('Видалити ціль «'+g.name+'» з усіма задачами?','Видалити',()=>{g.del=true;touch(g);tasksOf(g).forEach(t=>{t.del=true;touch(t)});listsOf(g).forEach(l=>{l.del=true;touch(l)});ui.goal=null;persist();render();toast('Ціль видалено')});break}
  case 'deltask':{const t=get('tasks',ds.id);t.del=true;touch(t);persist();closeSheet();render();toast('Задачу видалено');break}
  case 'export':{const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(bl);const l=document.createElement('a');l.href=u;l.download='tsili-'+today()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);break}
- case 'resetdemo':S=seed();local();closeSheet();render();toast('Приклади повернуто');break;
- case 'logout':closeSheet();(async()=>{if(pending)await pushCloud();await sb.auth.signOut();user=null;S=EMPTY();ver=null;authView('Ти вийшла з акаунта.','ok')})();break;
+ case 'resetdemo':SPM={};S=seed();demoShare();local();closeSheet();render();toast('Приклади повернуто');break;
+ case 'logout':closeSheet();(async()=>{if(pending){await pushCloud();await pushSpaces()}SPM={};await sb.auth.signOut();user=null;S=EMPTY();ver=null;authView('Ти вийшла з акаунта.','ok')})();break;
  case 'google':if(!sb)return;b.disabled=true;sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}}).then(r=>{if(r.error){b.disabled=false;authView('Не вийшло: '+r.error.message,'err')}});break;
  }});
 document.addEventListener('change',e=>{if(e.target.id==='s_model'){try{localStorage.setItem(MS,e.target.value)}catch(x){}toast('Модель збережено')}
@@ -564,7 +629,7 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
    const cid=el.dataset.crit;if(cid!=='new'){const c=get('criteria',cid);if(c)Object.assign(c,co),touch(c)}else add('criteria',Object.assign({programId:p.id},co))});
   persist();closeSheet();render();toast('Програму збережено')}
  if(k==='goal'){const name=v('#g_name');if(!name)return;let g=f.dataset.id?get('goals',f.dataset.id):null;const o={name,desc:v('#g_desc'),due:v('#g_due'),programId:v('#g_prog'),critIds:[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc),hill:$('#g_hill').checked};
-  if(g)Object.assign(g,o),touch(g);else{g=add('goals',o);ui.from=ui.tab;ui.tab='goals';ui.goal=g.id}persist();closeSheet();render();toast('Ціль збережено')}
+  if(g){const wasTop=!g.programId&&g.sp;Object.assign(g,o);touch(g);const nsp=g.programId?((get('programs',g.programId)||{}).sp||''):(wasTop?g.sp:'');if((g.sp||'')!==nsp)setSp(g,nsp)}else{g=add('goals',o);ui.from=ui.tab;ui.tab='goals';ui.goal=g.id}persist();closeSheet();render();toast('Ціль збережено')}
  if(k==='task'){const t=get('tasks',f.dataset.id);const name=v('#t_name');if(!name)return;Object.assign(t,{name,due:v('#t_due'),listId:v('#t_list')});touch(t);persist();closeSheet();render();toast('Збережено')}
  if(k==='list'){const name=v('#l_name');if(!name)return;const l=add('lists',{goalId:f.dataset.g,name});ui.lastList=l.id;persist();closeSheet();render();toast('Список створено')}
  if(k==='addtask'){const name=v('#nt');if(!name)return;const listId=v('#nt_list');ui.lastList=listId;add('tasks',{goalId:f.dataset.g,listId,name,due:v('#nt_due'),done:false});persist();render();setTimeout(()=>$('#nt')&&$('#nt').focus(),0)}});
@@ -655,13 +720,15 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  A('tasks',{goalId:wear.id,name:'Віддати малий одяг доньки',done:false});
  return D}
 
+function demoShare(){const p=S.programs.find(x=>x.name==='Фінансова безпека 2027');if(!p)return;SPM={'demo-fin':{owner:'demo',owner_email:me(),members:['partner@example.com'],ver:''}};setSp(p,'demo-fin');
+ const g=S.goals.find(x=>x.name==='Оплата садочка на пів року');if(g)S.hills.push({id:uid(),sp:'demo-fin',by:'partner@example.com',goalId:g.id,pos:20,note:'Подзвонив у садочок, уточнив, що треба',date:addDays(today(),-1),ts:now()-864e5,upd:now()});local()}
 /* ---------- auth + boot ---------- */
 function authView(msg,cls){const el=$('#auth');
  el.innerHTML=`<div class="box"><div style="width:64px;height:64px;border-radius:18px;background:var(--tl);color:var(--t);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">${ic('target')}</div><h1>Цілі</h1><p class="sub" style="margin:6px 0 22px">Програми, цілі й задачі — і видно, що вони змінюють.</p>${msg?`<p class="msgx ${cls||''}">${esc(msg)}</p>`:''}<button class="btn wide" data-act="google" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Увійти через Google</button></div>`;
  el.classList.add('on')}
-function onUser(u){user=u;if(!u){authView();return}$('#auth').classList.remove('on');
+function onUser(u){user=u;if(!u){authView();return}$('#auth').classList.remove('on');loadSPM();
  try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):EMPTY()}catch(e){S=EMPTY()}render();pullCloud();flushFeedback()}
-if(DEMO){try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):seed()}catch(e){S=seed()}local();render()}
+if(DEMO){loadSPM();let fresh=false;try{const r=localStorage.getItem(LSK());if(r)S=Object.assign(EMPTY(),JSON.parse(r));else{S=seed();fresh=true}}catch(e){S=seed();fresh=true}if(fresh)demoShare();local();render()}
 else if(!sb){$('#view').innerHTML='<div class="empty">Не вдалося завантажити бібліотеку входу. Перевір інтернет і онови сторінку.</div>'}
 else{sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{if((s&&s.user&&s.user.id)!==(user&&user.id))onUser(s?s.user:null)},0)});
  sb.auth.getSession().then(({data})=>{if(!data.session){onUser(null);const h=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));if(h.get('error_description')){authView(/database error|saving new user/i.test(h.get('error_description'))?'Цей Google-акаунт не має доступу. Увійди тим, якому дозволено.':'Вхід не вдався. Спробуй ще раз.','err');history.replaceState(null,'',location.pathname)}}})}
