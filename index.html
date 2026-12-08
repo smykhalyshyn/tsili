@@ -158,7 +158,7 @@ const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measure
 let S=EMPTY();
 const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=10; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=11; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
 const ui={tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
@@ -284,7 +284,7 @@ function todayCards(){const T=today();const cards=[];const und=[];
   if(day.length)cards.push({g,tasks:day,kind:'day'});if(nd.length)und.push({g,tasks:nd,kind:'nodate'})});
  const ord=c=>{const p=prgOf(c.g);return (p?p.name:'яя')+c.g.name};
  cards.sort((a,b)=>ord(a)<ord(b)?-1:1);und.sort((a,b)=>ord(a)<ord(b)?-1:1);return cards.concat(und)}
-const dueReminders=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('criteria').filter(c=>c.remind&&c.remind.on&&(c.remind.days||[]).includes(isoWd(T))&&(c.remind.time||'00:00')<=hm)};
+const dueReminders=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('criteria').filter(c=>critMode(c)==='time'&&(c.remind.days||[]).includes(isoWd(T))&&(c.remind.time||'00:00')<=hm)};
 const checkedToday=c=>meas(c.id,m=>m.date===today()&&m.kind==='check').pop();
 function measRow(c,g,kind){const T=today();const m=meas(c.id,x=>x.date===T&&x.goalId===g.id&&x.kind===kind).pop();
  return `<div style="margin:12px 0 6px;font-size:14px;font-weight:700">${esc(c.name)} - ${kind==='before'?'до':'після'}</div>
@@ -387,7 +387,7 @@ function vGoal(){const g=get('goals',ui.goal);if(!g){ui.goal=null;return vGoals(
  ${critsOf(g).length?`<div class="sec">Критерії</div><div class="stack">${critsOf(g).map(c=>critCard(c,g)).join('')}</div>`:p&&critsOfP(p).length?`<p class="sub" style="margin-top:16px">У програмі є критерії — привʼяжи їх у редагуванні цілі.</p>`:''}`}
 function critCard(c,g){const ms=meas(c.id);const last=ms[ms.length-1];const pairs=g?ms.filter(m=>m.kind==='after'&&m.goalId===g.id).slice(-3).reverse().map(a=>{const b=ms.filter(m=>m.kind==='before'&&m.goalId===a.goalId&&m.date===a.date).pop();return b?{b:b.value,a:a.value,d:a.date}:null}).filter(Boolean):[];
  return `<div class="card"><div class="row between"><b style="font-size:15px">${esc(c.name)}</b>${last?`<span class="chip c-t">${last.value} з ${rng(c)[1]}</span>`:''}</div>
- <p class="sub" style="margin-top:2px">${esc(rng(c)[0]+' '+(c.low||''))} … ${esc(rng(c)[1]+' '+(c.high||''))}${c.remind&&c.remind.on?' · '+esc(remText(c)):''}</p>${chart(c,28,g)}
+ <p class="sub" style="margin-top:2px">${esc(rng(c)[0]+' '+(c.low||''))} … ${esc(rng(c)[1]+' '+(c.high||''))}${critMode(c)==='time'?' · '+esc(remText(c)):' · до і після задач'}</p>${chart(c,28,g)}
  ${pairs.length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${pairs.map(x=>`<span class="chip c-a">${esc(dShort(x.d))}: ${x.b} → ${x.a}</span>`).join('')}</div>`:''}</div>`}
 const remText=c=>{const d=c.remind.days||[];return (d.length===7?'щодня':d.map(i=>WDS[i]).join(', '))+' о '+(c.remind.time||'')};
 
@@ -397,7 +397,7 @@ function vPrograms(){const ps=L('programs');
  ${ps.length?ps.map(p=>{const gs=goalsOf(p);const cs=critsOfP(p);return `<section class="card" style="margin-top:16px" aria-label="${esc(p.name)}">
  <div class="row between" style="align-items:flex-start"><div><h2>${esc(p.name)}</h2>${sharedChip(p)?`<div style="margin-top:6px">${sharedChip(p)}</div>`:''}${p.start||p.end?`<p class="sub" style="margin-top:2px">${p.start?esc(dShort(p.start)):'…'} — ${p.end?esc(dShort(p.end)):'…'}</p>`:''}</div><button class="ib" data-act="editprog" data-id="${p.id}" aria-label="Редагувати програму">${ic('edit')}</button></div>
  ${p.desc?`<p style="font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--mut)">${esc(p.desc)}</p>`:''}
- ${cs.length?`<div class="sec">Критерії</div>${cs.map(c=>`<div style="margin-bottom:10px"><div class="row between"><b style="font-size:14px">${esc(c.name)}</b><span class="sub" style="font-size:11px">${c.remind&&c.remind.on?esc(remText(c)):''}</span></div>${chart(c,28)}</div>`).join('')}`:''}
+ ${cs.length?`<div class="sec">Критерії</div>${cs.map(c=>`<div style="margin-bottom:10px"><div class="row between"><b style="font-size:14px">${esc(c.name)}</b><span class="sub" style="font-size:11px">${critMode(c)==='time'?esc(remText(c)):'до і після задач'}</span></div>${chart(c,28)}</div>`).join('')}`:''}
  <div class="sec">Цілі</div>${gs.length?`<div class="stack">${gs.map(g=>{const h=lastHill(g);const pr=prog(g);return `<button class="gl" data-act="opengoal" data-id="${g.id}" data-from="programs" style="background:var(--soft);border-radius:14px;padding:12px;color:inherit"><div class="row between"><b style="font-size:15px">${esc(g.name)}</b>${ic('right')}</div>${g.hill?hill(g):''}<div class="sub">${pr.d} з ${pr.n} задач${g.due?' · до '+esc(dShort(g.due)):''}${h&&h.note?' · '+esc(h.note):''}</div></button>`}).join('')}</div>`:'<p class="sub">Цілей ще немає.</p>'}
  <button class="btn ghost wide" style="margin-top:10px" data-act="newgoal" data-p="${p.id}">${ic('plus')}Ціль у програму</button></section>`}).join(''):'<div class="empty">Програм ще немає. Програма обʼєднує цілі й критерії, за якими видно зміни.<br><button class="btn" style="margin-top:12px" data-act="newprog">Створити програму</button></div>'}`}
 
@@ -440,14 +440,14 @@ function closeSheet(){ui.sheet=null;$('#sheet').classList.remove('on')}
 function drawSheet(){const s=ui.sheet;if(!s)return;$('#pane').innerHTML=(SHEETS[s.type]||(()=>''))(s.id,s.extra)}
 function ask(text,ok,fn){ui.ask={text,ok,fn};showSheet('ask')}
 const hdr=t=>`<div class="hd"><h2>${t}</h2><button class="ib" data-act="close" aria-label="Закрити">${ic('x')}</button></div>`;
-const critForm=c=>{const r=c.remind||{on:false,days:[0,1,2,3,4,5,6],time:'20:00'};return `<div class="card" data-crit="${c.id||'new'}" style="margin-bottom:10px">
+const critForm=c=>{const r=c.remind||{on:false,days:[0,1,2,3,4,5,6],time:'20:00'};const mode=critMode(c);const cid=c.id||uid();return `<div class="card" data-crit="${c.id||'new'}" style="margin-bottom:10px">
  <label class="f">Назва критерію<input class="in" data-k="name" value="${esc(c.name||'')}" placeholder="Напр.: Спокій щодо грошей"></label>
  <div class="two"><label class="f">Шкала від<select class="in" data-k="min">${[...Array(10)].map((_,i)=>`<option${rng(c)[0]===i?' selected':''}>${i}</option>`).join('')}</select></label><label class="f">до<select class="in" data-k="max">${[...Array(10)].map((_,i)=>`<option${rng(c)[1]===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label></div>
  <div class="two"><label class="f">Найменше означає<input class="in" data-k="low" value="${esc(c.low||'')}" placeholder="дуже напружено"></label><label class="f">Найбільше означає<input class="in" data-k="high" value="${esc(c.high||'')}" placeholder="спокійно"></label></div>
- <label class="cb"><input type="checkbox" data-k="ba"${c.ba?' checked':''}>Заміряти до і після задач</label>
- <label class="cb"><input type="checkbox" data-k="on"${r.on?' checked':''}>Нагадувати про замір</label>
- <div class="wd" role="group" aria-label="Дні нагадування">${WDS.map((d,i)=>`<label><input type="checkbox" data-day="${i}"${(r.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
- <label class="f" style="margin-top:10px">Час<input class="in" type="time" data-k="time" value="${esc(r.time||'20:00')}"></label>
+ <div class="f" style="margin-bottom:4px">Коли заміряти</div>
+ <div role="radiogroup" aria-label="Коли заміряти">${[['ba','До і після задач'],['time','У визначені дні й час']].map(([v,l])=>`<label class="cb"><input type="radio" name="cm_${cid}" data-k="mode" value="${v}"${mode===v?' checked':''}>${l}</label>`).join('')}</div>
+ <div data-sched style="${mode==='time'?'':'display:none'}"><div class="wd" role="group" aria-label="Дні нагадування">${WDS.map((d,i)=>`<label><input type="checkbox" data-day="${i}"${(r.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
+ <label class="f" style="margin-top:10px">Час<input class="in" type="time" data-k="time" value="${esc(r.time||'20:00')}"></label></div>
  ${c.id?`<button type="button" class="btn danger sm" data-act="delcrit" data-id="${c.id}">${ic('trash')}Видалити критерій</button>`:''}</div>`};
 const SHEETS={
 ask:()=>`<h2 style="margin-bottom:16px">${esc(ui.ask&&ui.ask.text)}</h2><div class="two"><button class="btn ghost" data-act="close">Скасувати</button><button class="btn" style="background:var(--r);color:#fff" data-act="askok">${esc(ui.ask&&ui.ask.ok)}</button></div>`,
@@ -496,6 +496,7 @@ function shareBlock(top,kind){const m=spMeta(top);
  <div class="row" style="gap:8px;margin-top:6px"><label for="sh_email" style="position:absolute;left:-9999px">Пошта</label><input class="in" id="sh_email" type="email" inputmode="email" autocomplete="email" placeholder="пошта@gmail.com"><button type="button" class="btn" data-act="spadd" data-k="${kind}" data-id="${top.id}">Додати</button></div>
  ${m?`<button type="button" class="btn ghost wide" style="margin-top:10px" data-act="spoff" data-k="${kind}" data-id="${top.id}">Зробити приватною</button>`:''}</div>`}
 const listOpts=(g,sel)=>['<option value="">Без списку</option>',...(g?listsOf(g):[]).map(l=>`<option value="${l.id}"${sel===l.id?' selected':''}>${esc(l.name)}</option>`)].join('');
+const critMode=c=>c.ba||!(c.remind&&c.remind.on)?'ba':'time';
 const goalCritsHtml=(pid,sel)=>{const cs=pid?L('criteria').filter(c=>c.programId===pid):[];return cs.length?`<div class="f" style="margin-bottom:4px">Критерії програми, повʼязані з ціллю</div>${cs.map(c=>`<label class="cb"><input type="checkbox" data-gc="${c.id}"${sel.includes(c.id)?' checked':''}>${esc(c.name)}</label>`).join('')}`:pid?'<p class="sub" style="margin-bottom:10px">У цієї програми ще немає критеріїв.</p>':''};
 
 /* ---------- voice assistant (as in Кухня) ---------- */
@@ -662,7 +663,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'logout':closeSheet();(async()=>{if(pending){await pushCloud();await pushSpaces()}SPM={};await sb.auth.signOut();user=null;S=EMPTY();ver=null;authView('Ти вийшла з акаунта.','ok')})();break;
  case 'google':if(!sb)return;b.disabled=true;sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}}).then(r=>{if(r.error){b.disabled=false;authView('Не вийшло: '+r.error.message,'err')}});break;
  }});
-document.addEventListener('change',e=>{if(e.target.id==='t_goal'){const g=get('goals',e.target.value);$('#t_list').innerHTML=listOpts(g,'');$('#t_list_w').style.display=g&&listsOf(g).length?'':'none'}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k==='mode'){const box=e.target.closest('[data-crit]').querySelector('[data-sched]');box.style.display=e.target.value==='time'?'':'none'}
+ if(e.target.id==='t_goal'){const g=get('goals',e.target.value);$('#t_list').innerHTML=listOpts(g,'');$('#t_list_w').style.display=g&&listsOf(g).length?'':'none'}
  if(e.target.id==='t_rep'){$('#t_days').style.display=e.target.value==='weekly'?'':'none'}
  if(e.target.id==='s_model'){try{localStorage.setItem(MS,e.target.value)}catch(x){}toast('Модель збережено')}
  if(e.target.id==='g_prog'){const sel=[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc);$('#g_crits').innerHTML=goalCritsHtml(e.target.value,sel)}
@@ -671,7 +673,7 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
  if(k==='prog'){const name=v('#p_name');if(!name)return;let p=f.dataset.id?get('programs',f.dataset.id):null;const o={name,desc:v('#p_desc'),start:v('#p_start'),end:v('#p_end')};if(p)Object.assign(p,o),touch(p);else p=add('programs',o);
   f.querySelectorAll('[data-crit]').forEach(el=>{const q=s=>el.querySelector('[data-k="'+s+'"]');const cn=q('name').value.trim();if(!cn)return;
    let mn=+q('min').value,mx=+q('max').value;if(!(mx>mn)){mn=1;mx=10}
-   const co={name:cn,min:mn,max:mx,low:q('low').value.trim(),high:q('high').value.trim(),ba:q('ba').checked,remind:{on:q('on').checked,days:[...el.querySelectorAll('[data-day]:checked')].map(x=>+x.dataset.day),time:q('time').value||'20:00'}};
+   const co={name:cn,min:mn,max:mx,low:q('low').value.trim(),high:q('high').value.trim(),ba:el.querySelector('[data-k=mode]:checked').value==='ba',remind:{on:el.querySelector('[data-k=mode]:checked').value==='time',days:[...el.querySelectorAll('[data-day]:checked')].map(x=>+x.dataset.day),time:q('time').value||'20:00'}};
    const cid=el.dataset.crit;if(cid!=='new'){const c=get('criteria',cid);if(c)Object.assign(c,co),touch(c)}else add('criteria',Object.assign({programId:p.id},co))});
   persist();closeSheet();render();toast('Програму збережено')}
  if(k==='goal'){const name=v('#g_name');if(!name)return;let g=f.dataset.id?get('goals',f.dataset.id):null;const o={name,desc:v('#g_desc'),due:v('#g_due'),programId:v('#g_prog'),critIds:[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc),hill:$('#g_hill').checked};
@@ -692,7 +694,7 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  const all=[0,1,2,3,4,5,6];
  /* program 1 */
  const fin=A('programs',{name:'Фінансова безпека 2027',desc:'Оформити виплати й садочок на пів року вперед, щоб жити без страху за базові потреби.',start:d(-14),end:d(200)});
- const calm=A('criteria',{programId:fin.id,name:'Спокій щодо грошей',low:'дуже тривожно',high:'спокійно',ba:true,remind:{on:true,days:[0,1,2,3,4,5,6],time:'08:00'}});
+ const calm=A('criteria',{programId:fin.id,name:'Спокій щодо грошей',low:'дуже тривожно',high:'спокійно',ba:true,remind:{on:false,days:[0,1,2,3,4,5,6],time:'08:00'}});
  const pay=A('goals',{name:'Подовжити виплати до червня 2027',desc:'Потрібне рішення Jobcenter про виплати до червня 2027 включно. Бажано до середини січня, крайній строк — кінець лютого.',due:d(39),programId:fin.id,critIds:[calm.id],hill:true});
  const kita=A('goals',{name:'Оплата садочка на пів року',desc:'Віднести рішення Jobcenter у Jugendamt і отримати оплату садочка до червня.',due:d(45),programId:fin.id,critIds:[calm.id],hill:true});
  const docs=A('lists',{goalId:pay.id,name:'Документи'});const calls=A('lists',{goalId:pay.id,name:'Дзвінки й листи'});
@@ -716,7 +718,8 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  M(calm,T,4,'before',kita,null,11);M(calm,T,6,'after',kita,tK1,12);
  /* program 2 */
  const hp=A('programs',{name:'Енергія і сон',desc:'Повернути сили вдень, щоб вистачало на доньку ввечері.',start:d(-25)});
- const en=A('criteria',{programId:hp.id,name:'Енергія вдень',low:'без сил',high:'бадьоро',ba:true,remind:{on:true,days:all,time:'07:30'}});
+ const en=A('criteria',{programId:hp.id,name:'Енергія вдень',low:'без сил',high:'бадьоро',ba:true,remind:{on:false,days:all,time:'07:30'}});
+ const mood=A('criteria',{programId:hp.id,name:'Настрій зранку',low:'похмуро',high:'чудово',ba:false,remind:{on:true,days:all,time:'08:00'}});
  const sl=A('criteria',{programId:hp.id,name:'Якість сну',min:0,max:5,low:'не виспалась',high:'чудово',ba:false,remind:{on:true,days:all,time:'09:00'}});
  const walk=A('goals',{name:'Гуляти 30 хвилин щодня',desc:'Прогулянка після обіду, коли найбільше падають сили.',programId:hp.id,critIds:[en.id],hill:false});
  const sleep=A('goals',{name:'Лягати спати до 23:00',due:d(21),programId:hp.id,critIds:[sl.id,en.id],hill:true});
@@ -729,12 +732,14 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  [[-6,5,6],[-5,4,6],[-3,6,5],[-2,5,7]].forEach(([n,b,a])=>{const t=A('tasks',{goalId:sleep.id,listId:ev.id,name:'Телефон на зарядку о 22:15',due:d(n),done:true,doneAt:d(n)});M(en,d(n),b,'before',sleep,null,22);M(en,d(n),a,'after',sleep,t,23)});
  HH_(sleep,[[20,-10,'Пробую лягати раніше'],[38,-6,'Придумала вечірній ритуал']]);
  A('hills',{goalId:sleep.id,pos:58,note:'Ритуал працює 4 дні з 7',date:d(-2),ts:pd(d(-2)).getTime()});
- for(let n=-21;n<0;n++){const w=walks.includes(n);const base=w?6.5:5;const v=Math.max(2,Math.min(9,Math.round(base+Math.sin(n*1.7)*1.2+(n>-8?0.8:0))));M(en,d(n),v,'check',null,null,21);
+ for(let n=-21;n<0;n++){M(mood,d(n),Math.max(3,Math.min(9,Math.round(6+Math.sin(n*0.9)*1.6))),'check',null,null,8);const w=walks.includes(n);const base=w?6.5:5;const v=Math.max(2,Math.min(9,Math.round(base+Math.sin(n*1.7)*1.2+(n>-8?0.8:0))));M(en,d(n),v,'check',null,null,21);
   M(sl,d(n),Math.max(1,Math.min(5,Math.round(2.8+Math.cos(n*1.3)*1.1+(n>-10?0.7:0)))),'check',null,null,9)}
  [[-13,4,6],[-11,5,7],[-10,6,5],[-8,4,7],[-6,5,6],[-4,4,7],[-3,5,7],[-1,4,6]].forEach(([n,b,a])=>{const t=D.tasks.find(x=>x.goalId===walk.id&&x.doneAt===d(n));M(en,d(n),b,'before',walk,null,14);M(en,d(n),a,'after',walk,t,15)});
  /* program 3 */
  const de=A('programs',{name:'Німецька до A2',desc:'Говорити в установах без страху й сорому.',start:d(-30),end:d(150)});
- const conf=A('criteria',{programId:de.id,name:'Впевненість у розмові',low:'страшно',high:'впевнено',ba:true,remind:{on:true,days:all,time:'10:00'}});
+ const conf=A('criteria',{programId:de.id,name:'Впевненість у розмові',low:'страшно',high:'впевнено',ba:true,remind:{on:false,days:all,time:'10:00'}});
+ const prg=A('criteria',{programId:de.id,name:'Задоволення прогресом',min:1,max:5,low:'не рухаюсь',high:'дуже задоволена',ba:false,remind:{on:true,days:all,time:'12:00'}});
+ [[-21,2],[-14,3],[-10,3],[-7,3],[-3,4],[-1,4]].forEach(([n,v])=>M(prg,d(n),v,'check',null,null,12));
  const tel=A('goals',{name:'Розуміти телефонні розмови',due:d(60),programId:de.id,critIds:[conf.id],hill:true});
  const dl=A('lists',{goalId:tel.id,name:'Щодня'});const wk=A('lists',{goalId:tel.id,name:'Цього тижня'});
  const tDuo=A('tasks',{goalId:tel.id,listId:dl.id,name:'Урок у Duolingo 15 хв',due:T,done:true,doneAt:T,rep:{type:'daily',days:[]}});
