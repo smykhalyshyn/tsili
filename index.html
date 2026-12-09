@@ -154,13 +154,14 @@ body.wzon .fab{display:none}
 .spb.bk{stroke-width:5;opacity:.7}
 .spp{fill:none;stroke:url(#spg);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
 .spp.bk{stroke-width:5;opacity:.55}
-.spd circle{fill:var(--mut);opacity:.45;transition:fill .2s,opacity .2s}
-.spd text{font-size:12px;font-weight:700;fill:var(--mut);opacity:.7;transition:fill .2s,opacity .2s,font-size .2s}
-.spd.bk circle{opacity:.25}.spd.bk text{opacity:.4;font-size:10px}
-.spd.on circle{fill:#fff;opacity:.95}.spd.on text{opacity:.9}
-.spd.cur text{fill:var(--ink);opacity:1;font-size:15px;font-weight:800}
-.spd .hit{fill:transparent!important;opacity:1!important;cursor:pointer}
-.sppv{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3;opacity:.6}
+.spcf{fill:var(--c);opacity:.2}
+.spsf{fill:var(--c);fill-opacity:.35;stroke:var(--c);stroke-width:2;opacity:0;transition:opacity .25s}.spsf.on{opacity:1}
+.spd line{stroke:var(--mut);stroke-width:2;stroke-linecap:round;opacity:.45;transition:stroke .2s,opacity .2s}
+.spd text{font-size:13px;font-weight:700;fill:var(--mut);opacity:.65;transition:fill .2s,opacity .2s;font-variant-numeric:tabular-nums}
+.spd.on line{stroke:var(--c);opacity:1}.spd.on text{fill:var(--c);opacity:.9}
+.spd.cur text{fill:var(--ink);opacity:1;font-size:17px;font-weight:800}
+.spd .hit{fill:transparent;cursor:pointer}
+.sppv line{stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3;opacity:.55}.sppv circle{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.55}
 .spk .kn{fill:var(--card);stroke:var(--c);stroke-width:4}
 .spk{filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .spk .kc{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -633,7 +634,7 @@ function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=
  else if(i<N){const c=ss[i];const pv=z.prev&&z.prev[c.id];const cur=z.vals[c.id];
   h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd" style="margin-bottom:0">Наскільки ти задоволена цією сферою зараз?</p>
   ${spMarkup(c,i,pv)}
-  <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> — кільце на спіралі`:''}</p>
+  <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> — пунктирна позначка ліворуч`:''}</p>
   <div class="row between" style="margin-top:8px"><button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button><button class="wznext ${cur!=null?'on':''}" id="wznext" data-act="wzgo" data-d="1"><span id="wznl">${cur!=null?'Далі':'Пропустити'}</span>${ic('right')}</button></div></div>`}
  else{const avg=wAvg(w,z.vals),pa=z.prev?wAvg(w,z.prev):null;const n=Object.keys(z.vals).filter(k=>ss.some(c=>c.id===k)).length;
   h=`<div class="wzst"><p class="wzk">Готово</p><h1 class="wzt" tabindex="-1">Твоє колесо сьогодні</h1><p class="wzd">Середнє: <b style="color:var(--ink);font-size:18px">${f1(avg)}</b>${pa!=null?` · ${esc(dShort(z.prevDate))} було ${f1(pa)}`:''}${n<N?` · оцінено ${n} з ${N}`:''}</p>
@@ -652,19 +653,26 @@ function spPaths(p){let f='',b='',side=null,last='';if(p<=0)return {f,b};const n
 const spT=(c,v)=>{const [a,b]=rng(c);return (v-a)/(b-a)};
 const spV=(c,t)=>{const [a,b]=rng(c);return a+Math.round(Math.max(0,Math.min(1,t))*(b-a))};
 function spWord(c,t){if(t<=.12)return c.low||'зовсім ні';if(t>=.92)return c.high||'повністю';return ['слабко','так собі','нормально','добре','дуже добре'][Math.min(4,Math.floor((t-.12)/.8*5))]}
-function spMarkup(c,i,pv){const col=hcol(i);const base=spPaths(1);const ns=nums(c);
- const dots=fr=>ns.map(v=>{const q=spPt(spT(c,v));if((q.z>=0)!==fr)return '';const sd=q.s>=0?1:-1;return `<g class="spd ${fr?'':'bk'}" data-lv="${v}"><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${fr?4:3}"/><text x="${(q.x+sd*15).toFixed(1)}" y="${(q.y+4).toFixed(1)}" text-anchor="${sd>0?'start':'end'}">${v}</text><circle class="hit" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="16"/></g>`}).join('');
- const pq=pv!=null?spPt(spT(c,pv)):null;const [a,b]=rng(c);
+const spY=t=>SP.yb-(SP.yb-SP.yt)*t;const spR=t=>SP.r0+(SP.r1-SP.r0)*t;
+function spMarkup(c,i,pv){const col=hcol(i);const base=spPaths(1);const ns=nums(c);const [a,b]=rng(c);
+ const cone=`M${SP.cx-SP.r0} ${SP.yb} L${SP.cx-SP.r1} ${SP.yt} A${SP.r1} ${SP.r1*SP.k} 0 0 1 ${SP.cx+SP.r1} ${SP.yt} L${SP.cx+SP.r0} ${SP.yb} A${SP.r0} ${SP.r0*SP.k} 0 0 1 ${SP.cx-SP.r0} ${SP.yb}Z`;
+ const ticks=ns.map(v=>{const t=spT(c,v),y=spY(t),x=SP.cx+spR(t)+14;return `<g class="spd" data-lv="${v}"><line x1="${x}" y1="${y}" x2="${x+8}" y2="${y}"/><text x="${x+13}" y="${y+4.5}">${v}</text><rect class="hit" x="${x-6}" y="${y-13}" width="44" height="26"/></g>`}).join('');
+ const pt=pv!=null?spT(c,pv):null;
  return `<div class="spw" id="spw" role="slider" tabindex="0" aria-label="${esc(c.name)}: рівень задоволення" aria-valuemin="${a}" aria-valuemax="${b}" style="--c:${col}">
- <svg viewBox="0 0 ${SP.W} ${SP.H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="0" y1="${SP.yb}" x2="0" y2="${SP.yt}"><stop offset="0" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
- <path class="spcone" d="M${SP.cx-SP.r0} ${SP.yb} L${SP.cx-SP.r1} ${SP.yt} A${SP.r1} ${SP.r1*SP.k} 0 0 1 ${SP.cx+SP.r1} ${SP.yt} L${SP.cx+SP.r0} ${SP.yb} A${SP.r0} ${SP.r0*SP.k} 0 0 1 ${SP.cx-SP.r0} ${SP.yb}Z"/><path class="spb bk" d="${base.b}"/><path class="spp bk" id="sppb" d=""/>${dots(false)}
- <path class="spb" d="${base.f}"/><path class="spp" id="sppf" d=""/>${dots(true)}
- ${pq?`<circle class="sppv" cx="${pq.x.toFixed(1)}" cy="${pq.y.toFixed(1)}" r="9"/>`:''}
+ <svg viewBox="0 0 ${SP.W} ${SP.H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="0" y1="${SP.yb}" x2="0" y2="${SP.yt}"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}"/></linearGradient>
+ <clipPath id="spclip"><rect id="spcr" x="0" y="${SP.H}" width="${SP.W}" height="${SP.H}"/></clipPath></defs>
+ <path class="spcone" d="${cone}"/><path class="spb bk" d="${base.b}"/><path class="spb" d="${base.f}"/>
+ <g clip-path="url(#spclip)"><path class="spcf" d="${cone}"/><path class="spp bk" d="${base.b}"/><path class="spp" d="${base.f}"/></g>
+ <ellipse id="spsf" class="spsf" cx="${SP.cx}" cy="${SP.yb}" rx="${SP.r0}" ry="${SP.r0*SP.k}"/>
+ ${ticks}
+ ${pt!=null?`<g class="sppv"><line x1="${SP.cx-spR(pt)-16}" y1="${spY(pt)}" x2="${SP.cx-spR(pt)-4}" y2="${spY(pt)}"/><circle cx="${SP.cx-spR(pt)-22}" cy="${spY(pt)}" r="4"/></g>`:''}
  <g id="sph" class="sph"><path d="M-7 -30 L0 -37 L7 -30"/><path d="M-7 -42 L0 -49 L7 -42"/><path d="M-7 -54 L0 -61 L7 -54"/></g>
  <g id="spk" class="spk"><circle class="ring" r="19"/><circle class="kn" r="19"/><path d="M-6.5 3 L0 -3.5 L6.5 3" class="kc"/></g></svg>
  <div class="spv" aria-hidden="true"><b id="spn">—</b><span id="spl">Потягни вгору</span></div></div>`}
-function spSet(t,live){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc;t=Math.max(0,Math.min(1,t));z.t=t;const P=spPaths(t);$('#sppf').setAttribute('d',P.f);$('#sppb').setAttribute('d',P.b);
- const q=spPt(t);const k=$('#spk');k.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(.82+.18*(q.z+1)/2)*(live?1.12:1)})`);$('#sph').setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
+function spSet(t,live){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc;t=Math.max(0,Math.min(1,t));z.t=t;const y=spY(t),rr=spR(t);
+ const cr=$('#spcr');cr.setAttribute('y',(z.touched?y:SP.H).toFixed(1));
+ const sf=$('#spsf');sf.setAttribute('cy',y.toFixed(1));sf.setAttribute('rx',rr.toFixed(1));sf.setAttribute('ry',(rr*SP.k).toFixed(1));sf.classList.toggle('on',!!z.touched);
+ $('#spk').setAttribute('transform',`translate(${SP.cx} ${y.toFixed(1)}) scale(${live?1.12:1})`);$('#sph').setAttribute('transform',`translate(${SP.cx} ${y.toFixed(1)})`);
  if(z.touched){const v=spV(c,t);document.querySelectorAll('#spw .spd').forEach(d=>{const lv=+d.dataset.lv;d.classList.toggle('on',lv<=v);d.classList.toggle('cur',lv===v)});
   const n=$('#spn');if(n.textContent!==String(v)){n.textContent=v;n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump');if(live&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
   $('#spl').textContent=spWord(c,spT(c,v));const w=$('#spw');w.setAttribute('aria-valuenow',v);w.setAttribute('aria-valuetext',v+', '+spWord(c,spT(c,v)))}
