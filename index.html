@@ -141,6 +141,48 @@ body.wzon .fab{display:none}
 .wzl small{width:24px;font-weight:800;font-size:12px}.wzl .up{color:var(--up)}.wzl .dn{color:var(--r)}
 @media (max-width:380px){.wzl{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#wiz.on,.wzst.fwd,.wzst.back{animation:none}.wheel .wrot,.wheel .wfill{transition:none}}
+
+/* spiral scale */
+#wiz .wzwheel{transition:width .5s cubic-bezier(.3,.9,.3,1)}
+#wiz.steps .wzwheel{width:min(150px,40vw,19vh)}
+.spw{position:relative;width:100%;max-width:380px;margin:0 auto;height:clamp(270px,46vh,540px);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;outline:none;border-radius:20px}
+.spw:focus-visible{box-shadow:0 0 0 2px var(--c)}
+.spw.drag{cursor:grabbing}
+.spw svg{width:100%;height:100%;display:block;overflow:visible}
+.spcone{fill:var(--c);opacity:.06}
+.spb{fill:none;stroke:var(--line);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.spb.bk{stroke-width:5;opacity:.7}
+.spp{fill:none;stroke:url(#spg);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.spp.bk{stroke-width:5;opacity:.55}
+.spd circle{fill:var(--mut);opacity:.45;transition:fill .2s,opacity .2s}
+.spd text{font-size:12px;font-weight:700;fill:var(--mut);opacity:.7;transition:fill .2s,opacity .2s,font-size .2s}
+.spd.bk circle{opacity:.25}.spd.bk text{opacity:.4;font-size:10px}
+.spd.on circle{fill:#fff;opacity:.95}.spd.on text{opacity:.9}
+.spd.cur text{fill:var(--ink);opacity:1;font-size:15px;font-weight:800}
+.spd .hit{fill:transparent!important;opacity:1!important;cursor:pointer}
+.sppv{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3;opacity:.6}
+.spk .kn{fill:var(--card);stroke:var(--c);stroke-width:4}
+.spk{filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.spk .kc{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.spk .ring{fill:var(--c);opacity:0;transform-box:fill-box;transform-origin:center;animation:spring 1.8s ease-out infinite}
+.spw.drag .spk .ring,.sph.off~.spk .ring{animation:none}
+@keyframes spring{0%{opacity:.35;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+.sph path{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:sphu 1.6s ease-in-out infinite}
+.sph path:nth-child(2){animation-delay:.18s}.sph path:nth-child(3){animation-delay:.36s}
+.sph.off{display:none}
+@keyframes sphu{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.spv{position:absolute;left:4px;bottom:4%;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;text-align:left}
+.spv b{font-size:68px;line-height:1;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums;min-height:68px}
+.spv b.bump{animation:spbump .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes spbump{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.spv span{font-size:15px;font-weight:700;color:var(--mut);margin-top:2px;max-width:130px}
+.wznext{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 18px;border-radius:22px;border:0;background:transparent;color:var(--t);font-weight:800;font-size:15px}
+.wznext.on{background:var(--c,var(--t));color:#fff}
+.wznext.on::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.28);transform:scaleX(0);transform-origin:left}
+.wznext.cd::before{animation:wzcd 1.3s linear forwards}
+.wznext>*{position:relative}
+@keyframes wzcd{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.spk .ring,.sph path,.spv b.bump{animation:none}#wiz .wzwheel{transition:none}}
 /* ---------- day plan ---------- */
 .wk{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr)) 40px;gap:2px;align-items:center;margin-top:12px}
 .wk .ib{width:40px}
@@ -583,26 +625,71 @@ function wzWheel(reveal){const z=ui.wz;const w=get('wheels',z.w);const ss=sector
  const rot=i>=0&&i<N?-((i+.5)*360/N):0;svg.querySelector('.wrot').style.transform=`rotate(${rot}deg)`;svg.classList.toggle('noprev',i>=0&&i<N);
  const fills=ss.map((c,k)=>svg.querySelector(`[data-wd="${k}"]`));
  if(reveal&&!rmo()){fills.forEach(f=>{f.style.transition='none';f.style.transform='scale(0)'});svg.getBoundingClientRect();fills.forEach(f=>f.style.transition='')}
- ss.forEach((c,k)=>{const f=fills[k],bg=svg.querySelector(`[data-wb="${k}"]`);f.style.transitionDelay=reveal?(k*80)+'ms':'0ms';f.style.transform=`scale(${wFrac(w,z.vals[c.id])})`;f.style.opacity=(i<0||i>=N||k===i)?1:.45;bg.style.opacity=k===i?.32:.13})}
+ ss.forEach((c,k)=>{const f=fills[k],bg=svg.querySelector(`[data-wb="${k}"]`);if(!reveal)f.style.transition='';f.style.transitionDelay=reveal?(k*80)+'ms':'0ms';f.style.transform=`scale(${wFrac(w,z.vals[c.id])})`;f.style.opacity=(i<0||i>=N||k===i)?1:.45;bg.style.opacity=k===i?.32:.13})}
 function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=sectorsOf(w),N=ss.length,i=z.i;const p=get('programs',w.programId);
  $('#wzprog').innerHTML=ss.map((c,k)=>`<i style="background:${z.vals[c.id]!=null?hcol(k):'var(--line)'};${k===i?'transform:scaleY(1.7)':''}"></i>`).join('');
  $('#wzn').textContent=i>=0&&i<N?(i+1)+' / '+N:'';let h='';
  if(i<0)h=`<div class="wzst"><p class="wzk">${p?esc(p.name):'Колесо балансу'}</p><h1 class="wzt" tabindex="-1">${esc(w.name)}</h1><p class="wzd">Оціни, наскільки ти зараз задоволена кожною сферою життя. ${plural(N,'крок','кроки','кроків')}, приблизно хвилина.${z.prevDate?`<br>Пунктир — як було ${esc(dShort(z.prevDate))}.`:''}</p><button class="btn wide big" data-act="wzgo" data-d="1">${Object.keys(z.vals).length?'Змінити сьогоднішні оцінки':'Почати'}</button></div>`;
- else if(i<N){const c=ss[i];const ns=nums(c);const pv=z.prev&&z.prev[c.id];const cur=z.vals[c.id];const cols=ns.length<=6?ns.length:Math.ceil(ns.length/2);
-  h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd">Наскільки ти задоволена цією сферою зараз?</p>
-  <div class="wzsc" role="radiogroup" aria-label="${esc(c.name)}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${ns.map(n=>`<button class="wzb ${cur===n?'on':''}" data-act="wzv" data-v="${n}" role="radio" aria-checked="${cur===n}">${n}${pv===n?'<i aria-label="минулого разу"></i>':''}</button>`).join('')}</div>
-  <div class="row between wzlh"><span>${esc(c.low||'зовсім ні')}</span><span>${esc(c.high||'повністю')}</span></div>
-  <p class="wzd" style="margin:8px 0 0;min-height:22px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> <span style="color:var(--mut)">(крапка під числом)</span>`:''}</p>
-  <div class="row between" style="margin-top:12px"><button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button><button class="link" data-act="wzgo" data-d="1">${cur!=null?'Далі':'Пропустити'}${ic('right')}</button></div></div>`}
+ else if(i<N){const c=ss[i];const pv=z.prev&&z.prev[c.id];const cur=z.vals[c.id];
+  h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd" style="margin-bottom:0">Наскільки ти задоволена цією сферою зараз?</p>
+  ${spMarkup(c,i,pv)}
+  <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> — кільце на спіралі`:''}</p>
+  <div class="row between" style="margin-top:8px"><button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button><button class="wznext ${cur!=null?'on':''}" id="wznext" data-act="wzgo" data-d="1"><span id="wznl">${cur!=null?'Далі':'Пропустити'}</span>${ic('right')}</button></div></div>`}
  else{const avg=wAvg(w,z.vals),pa=z.prev?wAvg(w,z.prev):null;const n=Object.keys(z.vals).filter(k=>ss.some(c=>c.id===k)).length;
   h=`<div class="wzst"><p class="wzk">Готово</p><h1 class="wzt" tabindex="-1">Твоє колесо сьогодні</h1><p class="wzd">Середнє: <b style="color:var(--ink);font-size:18px">${f1(avg)}</b>${pa!=null?` · ${esc(dShort(z.prevDate))} було ${f1(pa)}`:''}${n<N?` · оцінено ${n} з ${N}`:''}</p>
   <ul class="wzl">${ss.map((c,k)=>{const v=z.vals[c.id],pv=z.prev&&z.prev[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${v??'—'}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+Math.abs(d)}</small></li>`}).join('')}</ul>
   <button class="btn wide big" data-act="wzsave"${n?'':' disabled'}>Зберегти</button><button class="link" style="margin:8px auto 0;display:flex" data-act="wzgo" data-d="-1">${ic('left')}Змінити оцінки</button></div>`}
- const b=$('#wzbody');b.innerHTML=h;b.firstElementChild.classList.add(z.dir<0?'back':'fwd');wzWheel(i>=N);const t=b.querySelector('.wzt');if(t)try{t.focus({preventScroll:true})}catch(e){}}
-function wzGo(d){const z=ui.wz;if(!z)return;const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(-1,Math.min(N,z.i+d));wzStep()}
-function wzPick(v){const z=ui.wz;if(!z||z.lock)return;const w=get('wheels',z.w);const ss=sectorsOf(w);const i=z.i,c=ss[i];if(!c)return;z.vals[c.id]=v;
- document.querySelectorAll('#wzbody .wzb').forEach(x=>{const on=+x.dataset.v===v;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
- const pg=document.querySelectorAll('#wzprog i')[i];if(pg)pg.style.background=hcol(i);wzWheel(false);z.lock=true;setTimeout(()=>{z.lock=false;if(ui.wz===z&&z.i===i)wzGo(1)},rmo()?150:560)}
+ const b=$('#wzbody');b.innerHTML=h;b.firstElementChild.classList.add(z.dir<0?'back':'fwd');$('#wiz').classList.toggle('steps',i>=0&&i<N);wzWheel(i>=N);if(i>=0&&i<N)spInit(ss[i],i);const t=b.querySelector('.wzt');if(t)try{t.focus({preventScroll:true})}catch(e){}}
+function wzGo(d){const z=ui.wz;if(!z)return;clearTimeout(z.adv);const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(-1,Math.min(N,z.i+d));wzStep()}
+function wzPick(v){spGoTo(v)}
+/* spiral scale: drag up and the knob climbs a widening spiral; release snaps to a level */
+const SP={W:320,H:420,yb:372,yt:58,cx:192,r0:26,r1:118,turns:3,k:.32,N:360};
+function spPt(t){const th=t*SP.turns*2*Math.PI;const rr=SP.r0+(SP.r1-SP.r0)*t;return {x:SP.cx+rr*Math.sin(th),y:SP.yb-(SP.yb-SP.yt)*t+rr*Math.cos(th)*SP.k,z:Math.cos(th),s:Math.sin(th)}}
+function spPaths(p){let f='',b='',side=null,last='';if(p<=0)return {f,b};const n=Math.max(2,Math.round(SP.N*p));
+ for(let j=0;j<=n;j++){const q=spPt(p*j/n);const pt=q.x.toFixed(1)+' '+q.y.toFixed(1);const sd=q.z>=0;
+  if(sd!==side){if(side!==null){if(side)f+=' L'+pt;else b+=' L'+pt}if(sd)f+=' M'+(last||pt)+' L'+pt;else b+=' M'+(last||pt)+' L'+pt;side=sd}else if(sd)f+=' L'+pt;else b+=' L'+pt;last=pt}
+ return {f,b}}
+const spT=(c,v)=>{const [a,b]=rng(c);return (v-a)/(b-a)};
+const spV=(c,t)=>{const [a,b]=rng(c);return a+Math.round(Math.max(0,Math.min(1,t))*(b-a))};
+function spWord(c,t){if(t<=.12)return c.low||'зовсім ні';if(t>=.92)return c.high||'повністю';return ['слабко','так собі','нормально','добре','дуже добре'][Math.min(4,Math.floor((t-.12)/.8*5))]}
+function spMarkup(c,i,pv){const col=hcol(i);const base=spPaths(1);const ns=nums(c);
+ const dots=fr=>ns.map(v=>{const q=spPt(spT(c,v));if((q.z>=0)!==fr)return '';const sd=q.s>=0?1:-1;return `<g class="spd ${fr?'':'bk'}" data-lv="${v}"><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${fr?4:3}"/><text x="${(q.x+sd*15).toFixed(1)}" y="${(q.y+4).toFixed(1)}" text-anchor="${sd>0?'start':'end'}">${v}</text><circle class="hit" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="16"/></g>`}).join('');
+ const pq=pv!=null?spPt(spT(c,pv)):null;const [a,b]=rng(c);
+ return `<div class="spw" id="spw" role="slider" tabindex="0" aria-label="${esc(c.name)}: рівень задоволення" aria-valuemin="${a}" aria-valuemax="${b}" style="--c:${col}">
+ <svg viewBox="0 0 ${SP.W} ${SP.H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="0" y1="${SP.yb}" x2="0" y2="${SP.yt}"><stop offset="0" stop-color="${col}" stop-opacity=".5"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
+ <path class="spcone" d="M${SP.cx-SP.r0} ${SP.yb} L${SP.cx-SP.r1} ${SP.yt} A${SP.r1} ${SP.r1*SP.k} 0 0 1 ${SP.cx+SP.r1} ${SP.yt} L${SP.cx+SP.r0} ${SP.yb} A${SP.r0} ${SP.r0*SP.k} 0 0 1 ${SP.cx-SP.r0} ${SP.yb}Z"/><path class="spb bk" d="${base.b}"/><path class="spp bk" id="sppb" d=""/>${dots(false)}
+ <path class="spb" d="${base.f}"/><path class="spp" id="sppf" d=""/>${dots(true)}
+ ${pq?`<circle class="sppv" cx="${pq.x.toFixed(1)}" cy="${pq.y.toFixed(1)}" r="9"/>`:''}
+ <g id="sph" class="sph"><path d="M-7 -30 L0 -37 L7 -30"/><path d="M-7 -42 L0 -49 L7 -42"/><path d="M-7 -54 L0 -61 L7 -54"/></g>
+ <g id="spk" class="spk"><circle class="ring" r="19"/><circle class="kn" r="19"/><path d="M-6.5 3 L0 -3.5 L6.5 3" class="kc"/></g></svg>
+ <div class="spv" aria-hidden="true"><b id="spn">—</b><span id="spl">Потягни вгору</span></div></div>`}
+function spSet(t,live){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc;t=Math.max(0,Math.min(1,t));z.t=t;const P=spPaths(t);$('#sppf').setAttribute('d',P.f);$('#sppb').setAttribute('d',P.b);
+ const q=spPt(t);const k=$('#spk');k.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(.82+.18*(q.z+1)/2)*(live?1.12:1)})`);$('#sph').setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);
+ if(z.touched){const v=spV(c,t);document.querySelectorAll('#spw .spd').forEach(d=>{const lv=+d.dataset.lv;d.classList.toggle('on',lv<=v);d.classList.toggle('cur',lv===v)});
+  const n=$('#spn');if(n.textContent!==String(v)){n.textContent=v;n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump');if(live&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
+  $('#spl').textContent=spWord(c,spT(c,v));const w=$('#spw');w.setAttribute('aria-valuenow',v);w.setAttribute('aria-valuetext',v+', '+spWord(c,spT(c,v)))}
+ const f=document.querySelector(`#wzw [data-wd="${z.si}"]`);if(f&&z.touched){f.style.transition=live?'none':'';f.style.transform=`scale(${.1+.9*t})`;f.style.opacity=1}}
+function spTween(to,ms,done){const z=ui.wz;const from=z.t||0;if(rmo()||ms<=0||Math.abs(to-from)<.001){spSet(to,false);done&&done();return}const t0=performance.now();const id=z.tw=Math.random();
+ const ease=x=>1-Math.pow(1-x,3);const step=n=>{if(!ui.wz||ui.wz.tw!==id)return;const k=Math.min(1,(n-t0)/ms);spSet(from+(to-from)*ease(k),k<1);if(k<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
+function spCommit(v){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc,i=z.si;z.vals[c.id]=v;const pg=document.querySelectorAll('#wzprog i')[i];if(pg)pg.style.background=hcol(i);
+ const nb=$('#wznext');if(nb){nb.classList.add('on');$('#wznl').textContent='Далі';nb.classList.remove('cd');void nb.offsetWidth;if(!rmo())nb.classList.add('cd')}
+ clearTimeout(z.adv);z.adv=setTimeout(()=>{if(ui.wz===z&&z.i===i)wzGo(1)},rmo()?900:1300)}
+function spGoTo(v){const z=ui.wz;if(!z||!z.sc||!nums(z.sc).includes(v))return;z.touched=true;$('#sph').classList.add('off');spTween(spT(z.sc,v),380,()=>spCommit(v))}
+function spInit(c,i){const z=ui.wz;z.sc=c;z.si=i;z.tw=0;const cur=z.vals[c.id];z.touched=cur!=null;z.t=0;const w=$('#spw');
+ if(cur!=null){$('#sph').classList.add('off');spSet(0,false);spTween(spT(c,cur),rmo()?0:650)}else{spSet(0,false);const n=$('#spn');n.textContent='';}
+ let drag=null;
+ const H=()=>{const r=w.querySelector('svg').getBoundingClientRect();return (SP.yb-SP.yt)*Math.min(r.width/SP.W,r.height/SP.H)};
+ w.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();clearTimeout(z.adv);const nb=$('#wznext');if(nb)nb.classList.remove('cd');z.tw=0;try{w.setPointerCapture(e.pointerId)}catch(x){}
+  drag={y0:e.clientY,x0:e.clientX,t0:z.t||0,h:H(),moved:false,lv:e.target.closest&&e.target.closest('[data-lv]')};w.classList.add('drag')});
+ w.addEventListener('pointermove',e=>{if(!drag)return;const dy=drag.y0-e.clientY;if(!drag.moved&&Math.hypot(dy,e.clientX-drag.x0)<5)return;
+  if(!drag.moved){drag.moved=true;z.touched=true;$('#sph').classList.add('off')}spSet(drag.t0+dy/drag.h,true)});
+ const end=e=>{if(!drag)return;const d=drag;drag=null;w.classList.remove('drag');
+  if(!d.moved){if(d.lv)spGoTo(+d.lv.dataset.lv);else if(z.touched)spSet(z.t,false);return}
+  const v=spV(c,z.t);spTween(spT(c,v),220,()=>spCommit(v))};
+ w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+ w.addEventListener('keydown',e=>{const [a,b]=rng(c);const v0=z.touched?spV(c,z.t):null;let v=null;
+  if(e.key==='ArrowUp'||e.key==='PageUp')v=v0==null?a:Math.min(b,v0+1);else if(e.key==='ArrowDown'||e.key==='PageDown')v=v0==null?a:Math.max(a,v0-1);else if(e.key==='Home')v=a;else if(e.key==='End')v=b;
+  if(v!=null){e.preventDefault();e.stopPropagation();spGoTo(v)}})}
 function wzSave(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const T=today();let n=0;
  sectorsOf(w).forEach(c=>{const v=z.vals[c.id];if(v==null)return;L('measures').forEach(m=>{if(m.critId===c.id&&m.kind==='check'&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});measure(c.id,v,'check');n++});
  persist();wzClose();render();toast(n?'Колесо збережено · середнє '+f1(wAvg(w,z.vals)):'Нічого не оцінено')}
