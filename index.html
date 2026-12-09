@@ -144,7 +144,9 @@ body.wzon .fab{display:none}
 
 /* spiral scale */
 #wiz .wzwheel{transition:width .5s cubic-bezier(.3,.9,.3,1)}
-#wiz.steps .wzwheel{width:min(150px,40vw,19vh)}
+#wiz.steps .wzwheel{display:none}
+#wiz.steps .wzbody{padding-top:3vh}
+#wiz.steps .spw{height:clamp(300px,56vh,620px)}
 .spw{position:relative;width:100%;max-width:380px;margin:0 auto;height:clamp(270px,46vh,540px);touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;outline:none;border-radius:20px}
 .spw:focus-visible{box-shadow:0 0 0 2px var(--c)}
 .spw.drag{cursor:grabbing}
@@ -633,7 +635,7 @@ function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=
  $('#wzn').textContent=i>=0&&i<N?(i+1)+' / '+N:'';let h='';
  if(i<0)h=`<div class="wzst"><p class="wzk">${p?esc(p.name):'Колесо балансу'}</p><h1 class="wzt" tabindex="-1">${esc(w.name)}</h1><p class="wzd">Оціни, наскільки ти зараз задоволена кожною сферою життя. ${plural(N,'крок','кроки','кроків')}, приблизно хвилина.${z.prevDate?`<br>Пунктир — як було ${esc(dShort(z.prevDate))}.`:''}</p><button class="btn wide big" data-act="wzgo" data-d="1">${Object.keys(z.vals).length?'Змінити сьогоднішні оцінки':'Почати'}</button></div>`;
  else if(i<N){const c=ss[i];const pv=z.prev&&z.prev[c.id];const cur=z.vals[c.id];
-  h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd" style="margin-bottom:0">Наскільки ти задоволена цією сферою зараз?</p>
+  h=`<div class="wzst" style="--c:${hcol(i)}"><h1 class="wzt" tabindex="-1" style="color:${hcol(i)};margin-top:8px">${esc(c.name)}</h1><p class="wzd" style="margin-bottom:0">Наскільки ти задоволена цією сферою зараз?</p>
   ${spMarkup(c,i,pv)}
   <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${fv(pv)}</b> — пунктирна позначка ліворуч`:''}</p>
   <div class="row between" style="margin-top:8px">${i>0?`<button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button>`:'<span></span>'}<button class="wznext ${cur!=null?'on':''}" id="wznext" data-act="wzgo" data-d="1"><span id="wznl">${cur!=null?(i===N-1?'Підсумок':'Далі'):'Пропустити'}</span>${ic('right')}</button></div></div>`}
@@ -645,7 +647,7 @@ function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=
 function wzGo(d){const z=ui.wz;if(!z)return;clearTimeout(z.adv);const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(0,Math.min(N,z.i+d));wzStep()}
 function wzPick(v){spGoTo(v)}
 /* spiral scale: drag up and the knob climbs a widening spiral; release snaps to a level */
-const SP={W:320,H:420,yb:372,yt:58,cx:192,r0:26,r1:118,turns:3,k:.32,N:360};
+const SP={W:340,H:420,yb:372,yt:58,cx:174,r0:26,r1:118,turns:3,k:.32,N:360};
 function spPt(t){const th=t*SP.turns*2*Math.PI;const rr=SP.r0+(SP.r1-SP.r0)*t;return {x:SP.cx+rr*Math.sin(th),y:SP.yb-(SP.yb-SP.yt)*t+rr*Math.cos(th)*SP.k,z:Math.cos(th),s:Math.sin(th)}}
 function spPaths(p){let f='',b='',side=null,last='';if(p<=0)return {f,b};const n=Math.max(2,Math.round(SP.N*p));
  for(let j=0;j<=n;j++){const q=spPt(p*j/n);const pt=q.x.toFixed(1)+' '+q.y.toFixed(1);const sd=q.z>=0;
