@@ -110,6 +110,12 @@ nav#tabs button.on{color:var(--t)}
 .act{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-size:15px;line-height:1.4}.act svg.i{color:var(--t);margin-top:1px}
 
 
+
+/* questions and notes */
+.qa{margin-top:12px;min-height:96px;resize:vertical;font-size:15px;line-height:1.45}
+.qans{margin:10px 0 0;font-size:15px;line-height:1.5;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.ntext{margin:8px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.npage{max-width:820px}
 /* ---------- wheels and the rating wizard ---------- */
 .wheel .wrot{transform-origin:100px 100px;transform-box:view-box;transition:transform .8s cubic-bezier(.3,.9,.25,1)}
 .wheel .wfill{transform-origin:100px 100px;transform-box:view-box;transition:transform .6s cubic-bezier(.34,1.4,.55,1),opacity .3s}
@@ -283,6 +289,7 @@ body.dnd,body.dnd *{cursor:grabbing!important}
 {
 /* ---------- helpers ---------- */
 const I={
+note:'<path d="M6 3.5h9l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14.5 3.5V8H19M8.5 12h7M8.5 15.5h5"/>',
 grip:'<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>',
@@ -313,14 +320,14 @@ const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2
 const now=()=>Date.now();
 
 /* ---------- state ---------- */
-const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots','wheels'];
-const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],wheels:[],settings:{}});
+const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots','wheels','questions','notes'];
+const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],wheels:[],questions:[],notes:[],settings:{}});
 let S=EMPTY();
 const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=13; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=14; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
-const ui={tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
+const ui={qd:{},qe:{},nq:'',nf:'',tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
 const get=(k,id)=>S[k].find(x=>x.id===id&&!x.del);
 const touch=o=>{o.upd=now();return o};
@@ -444,7 +451,7 @@ function todayCards(){const T=today();const cards=[];const und=[];
   if(day.length)cards.push({g,tasks:day,kind:'day'});if(nd.length)und.push({g,tasks:nd,kind:'nodate'})});
  const ord=c=>{const p=prgOf(c.g);return (p?p.name:'яя')+c.g.name};
  cards.sort((a,b)=>ord(a)<ord(b)?-1:1);und.sort((a,b)=>ord(a)<ord(b)?-1:1);return cards.concat(und)}
-const dueReminders=()=>[...dueWheels(),...dueCrits()];
+const dueReminders=()=>[...dueWheels(),...dueQs(),...dueCrits()];
 const dueCrits=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('criteria').filter(c=>!c.wheelId&&critMode(c)==='time'&&(c.remind.days||[]).includes(isoWd(T))&&(c.remind.time||'00:00')<=hm)};
 const checkedToday=c=>meas(c.id,m=>m.date===today()&&m.kind==='check').pop();
 function measRow(c,g,kind){const T=today();const m=meas(c.id,x=>x.date===T&&x.goalId===g.id&&x.kind===kind).pop();
@@ -586,7 +593,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag&&drag.on){dCle
 const sectorsOf=w=>L('criteria').filter(c=>c.wheelId===w.id).sort((a,b)=>(a.ord||0)-(b.ord||0));
 const isWheel=x=>!!x&&S.wheels.includes(x);
 const wheelDone=w=>{const ss=sectorsOf(w);return ss.length>0&&ss.every(c=>checkedToday(c))};
-const remDone=x=>isWheel(x)?wheelDone(x):!!checkedToday(x);
+const remDone=x=>isWheel(x)?wheelDone(x):isQ(x)?!!answeredToday(x):!!checkedToday(x);
 const dueWheels=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('wheels').filter(w=>w.remind&&(w.remind.days||[]).includes(isoWd(T))&&(w.remind.time||'00:00')<=hm&&sectorsOf(w).length)};
 function wheelRuns(w){const by={};sectorsOf(w).forEach(c=>meas(c.id,m=>m.kind==='check').forEach(m=>{(by[m.date]=by[m.date]||{})[c.id]=m.value}));return Object.keys(by).sort().map(date=>({date,vals:by[date]}))}
 const wAvg=(w,vals)=>{const xs=sectorsOf(w).map(c=>vals&&vals[c.id]).filter(v=>v!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
@@ -707,11 +714,40 @@ function wzSave(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const T=t
 document.addEventListener('keydown',e=>{if(!ui.wz||e.target.closest&&e.target.closest('input,textarea,select'))return;
  if(e.key==='Escape'){e.preventDefault();wzClose()}else if(e.key==='ArrowRight')wzGo(1);else if(e.key==='ArrowLeft')wzGo(-1);
  else if(/^[0-9]$/.test(e.key)){const c=sectorsOf(get('wheels',ui.wz.w))[ui.wz.i];if(!c)return;let v=+e.key;if(v===0&&rng(c)[1]===10&&rng(c)[0]>0)v=10;if(nums(c).includes(v))wzPick(v)}});
+/* ---------- questions in the carousel; answers live in Notes ---------- */
+const isQ=x=>!!x&&S.questions.includes(x);
+const myNotes=()=>L('notes').filter(n=>!n.by||n.by===me()).sort((a,b)=>b.ts-a.ts);
+const answeredToday=q=>myNotes().find(n=>n.qId===q.id&&n.date===today());
+const dueQs=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('questions').filter(q=>q.remind&&(q.remind.days||[]).includes(isoWd(T))&&(q.remind.time||'00:00')<=hm)};
+const NMAX=1000;
+const fTime=ts=>new Date(ts).toTimeString().slice(0,5);
+function qSlide(q){const p=get('programs',q.programId);const a=answeredToday(q);const ed=!a||ui.qe[q.id];const val=ui.qd[q.id]!=null?ui.qd[q.id]:(a?a.text:'');const n=myNotes().filter(x=>x.qId===q.id).length;
+ return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${a&&!ui.qe[q.id]?'var(--line)':'var(--am)'}"><div class="prog">${p?esc(p.name):'Запитання'}</div><div style="font-size:17px;font-weight:800;margin-top:2px;line-height:1.3">${esc(q.text)}${a&&!ui.qe[q.id]?` <span class="chip c-t" style="vertical-align:2px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div>
+ ${ed?`<textarea class="in qa" data-qa="${q.id}" data-keep="qa-${q.id}" maxlength="${NMAX}" rows="4" placeholder="Твоя відповідь…" aria-label="Відповідь: ${esc(q.text)}">${esc(val)}</textarea>
+  <div class="row between" style="margin-top:8px"><span class="sub" id="qc-${q.id}" aria-live="polite">${val.length} / ${NMAX}</span><div class="row" style="gap:6px">${a?`<button class="btn ghost sm" data-act="qcancel" data-q="${q.id}">Скасувати</button>`:''}<button class="btn sm" data-act="qsave" data-q="${q.id}">Зберегти</button></div></div>`:
+ `<p class="qans">${esc(a.text)}</p><div class="row between" style="margin-top:6px"><button class="link" data-act="notes" data-f="${q.id}">Усі відповіді${n>1?' · '+n:''}</button><button class="btn ghost sm" data-act="qedit" data-q="${q.id}">${ic('edit')}Змінити</button></div>`}</div></div>`}
+function remNext(curId,msg){const rem=dueReminders();const cur=Math.max(0,rem.findIndex(c=>c.id===curId));const left=rem.map((c,i)=>i).filter(i=>!remDone(rem[i]));
+ if(!left.length){ui.rs=cur;render();toast(ui.remOpen?msg:'Усі заміри на сьогодні зроблено');return}
+ const nx=left.find(i=>i>cur)??left[0];render();const rc=$('#rcar');ui.rs=nx;if(rc)rc.scrollTo({left:nx*(rc.clientWidth-36+10),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});const l=$('#rsl');if(l)l.textContent=nx+1;toast(msg)}
+function noteCard(n){const q=n.qId?get('questions',n.qId):null;const qt=n.q||(q&&q.text)||'';
+ return `<article class="card ncard" aria-label="Нотатка ${esc(dShort(n.date))}"><div class="row between" style="align-items:flex-start;gap:8px"><div style="min-width:0">${qt?`<div class="prog" style="text-transform:none;letter-spacing:0;font-size:13px">${esc(qt)}</div>`:''}<div class="sub" style="margin-top:2px">${esc(dShort(n.date))} · ${fTime(n.ts)}</div></div><button class="ib" data-act="editnote" data-id="${n.id}" aria-label="Редагувати нотатку">${ic('edit')}</button></div><p class="ntext">${esc(n.text)}</p></article>`}
+function notesList(){const q=ui.nq.trim().toLowerCase();let ns=myNotes();if(ui.nf==='free')ns=ns.filter(n=>!n.qId);else if(ui.nf)ns=ns.filter(n=>n.qId===ui.nf);
+ if(q)ns=ns.filter(n=>(n.text+' '+(n.q||'')).toLowerCase().includes(q));if(!ns.length)return `<div class="empty">${q||ui.nf?'Нічого не знайдено.':'Нотаток ще немає. Відповіді на запитання з «Сьогодні» зʼявляться тут.'}</div>`;
+ let out='',last='';ns.forEach(n=>{if(n.date!==last){out+=`<div class="sec" style="margin-top:18px">${esc(n.date===today()?'Сьогодні':dayLong(n.date))}</div>`;last=n.date}out+=noteCard(n)});return `<div class="stack">${out}</div>`}
+function vNotes(){const qs=L('questions');
+ return `<div class="npage">${demoNote()}<div class="row" style="margin:-10px 0 4px -10px"><button class="ib" data-act="tab" data-t="today" aria-label="Назад до «Сьогодні»">${ic('left')}</button><span class="sub">Сьогодні</span></div>
+ <div class="row between"><h1>Нотатки</h1><button class="btn" data-act="newnote">${ic('plus')}Нотатка</button></div>
+ <button class="card row between" data-act="nqtog" aria-expanded="${!!ui.nqo}" style="border:0;width:100%;margin-top:16px;color:inherit;box-shadow:none;background:var(--soft);text-align:left"><span style="font-size:15px;font-weight:800">Запитання в каруселі <span class="sub" style="display:inline">· ${qs.length}</span></span><span style="display:flex;transform:rotate(${ui.nqo?-90:90}deg)">${ic('right')}</span></button>
+ ${!ui.nqo?'':`<div style="margin-top:10px">${qs.length?`<div class="stack">${qs.map(q=>`<div class="card row between" style="gap:10px;padding:12px 14px"><div style="min-width:0"><b style="font-size:15px;line-height:1.3;display:block">${esc(q.text)}</b><span class="sub">${esc(remText(q))} · ${plural(myNotes().filter(n=>n.qId===q.id).length,'відповідь','відповіді','відповідей')}</span></div><button class="ib" data-act="editq" data-id="${q.id}" aria-label="Редагувати запитання">${ic('edit')}</button></div>`).join('')}</div>`:'<p class="sub">Запитання зʼявляються в каруселі на «Сьогодні» у вибрані дні, а відповіді зберігаються тут.</p>'}
+ <button class="btn ghost wide" style="margin-top:10px" data-act="newq">${ic('plus')}Запитання</button></div>`}
+ <div class="row" style="gap:8px;margin-top:22px;flex-wrap:wrap"><input class="in" id="nsearch" data-keep="nsearch" type="search" placeholder="Пошук у нотатках" value="${esc(ui.nq)}" style="flex:1;min-width:180px" aria-label="Пошук у нотатках">
+ <select class="in" id="nfilter" style="flex:0 1 220px;min-width:150px" aria-label="Показати"><option value="">Усі нотатки</option><option value="free"${ui.nf==='free'?' selected':''}>Без запитання</option>${qs.map(q=>`<option value="${q.id}"${ui.nf===q.id?' selected':''}>${esc(q.text.length>40?q.text.slice(0,40)+'…':q.text)}</option>`).join('')}</select></div>
+ <div id="nlist">${notesList()}</div></div>`}
 function vToday(){const T=today();const cards=todayCards();const rem=dueReminders();const nDay=cards.filter(c=>c.kind==='day').length;
- return `${demoNote()}<div><p class="sub">${esc(dayLong(T))}</p><h1>Сьогодні</h1></div>
+ return `${demoNote()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(dayLong(T))}</p><h1>Сьогодні</h1></div><button class="btn ghost sm" data-act="notes">${ic('note')}Нотатки${myNotes().length?` <span class="sub" style="display:inline;margin-left:2px">${myNotes().length}</span>`:''}</button></div>
  ${rem.length&&rem.every(remDone)&&!ui.remOpen?`<button class="card row between" data-act="remopen" style="border:0;width:100%;margin-top:14px;text-align:left;color:inherit"><span style="font-size:14px;font-weight:700">${ic('check')} Заміри зроблено: ${rem.length} з ${rem.length}</span><span class="link" style="min-height:0">Показати</span></button>`:
  rem.length?`<div class="row" style="margin:12px 0 4px;justify-content:flex-end;min-height:44px">${rem.every(remDone)?`<button class="link" data-act="remclose" style="margin-right:auto">Сховати</button>`:''}${rem.length>1?`<span class="sub" aria-live="polite"><span id="rsl">${Math.min(ui.rs,rem.length-1)+1}</span> / ${rem.length}</span><div class="row" style="gap:2px"><button class="ib" data-act="rs" data-d="-1" aria-label="Попередній замір">${ic('left')}</button><button class="ib" data-act="rs" data-d="1" aria-label="Наступний замір">${ic('right')}</button></div>`:''}</div>
- <div class="rcar" id="rcar">${rem.map(c=>{if(isWheel(c))return wheelSlide(c);const p=get('programs',c.programId);const m=checkedToday(c);return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${m?'var(--line)':'var(--am)'}"><div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:''}<div style="font-size:17px;font-weight:800;margin-top:2px">${esc(c.name)}${m?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div></div><button class="btn sm ${ui.rch[c.id]?'soft':'ghost'}" data-act="rch" data-c="${c.id}" aria-pressed="${!!ui.rch[c.id]}">${ui.rch[c.id]?'Сховати графік':'Графік'}</button></div>
+ <div class="rcar" id="rcar">${rem.map(c=>{if(isWheel(c))return wheelSlide(c);if(isQ(c))return qSlide(c);const p=get('programs',c.programId);const m=checkedToday(c);return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${m?'var(--line)':'var(--am)'}"><div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:''}<div style="font-size:17px;font-weight:800;margin-top:2px">${esc(c.name)}${m?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div></div><button class="btn sm ${ui.rch[c.id]?'soft':'ghost'}" data-act="rch" data-c="${c.id}" aria-pressed="${!!ui.rch[c.id]}">${ui.rch[c.id]?'Сховати графік':'Графік'}</button></div>
  ${ui.rch[c.id]?chart(c,21):''}<div style="margin-top:12px">${scaleBtns(c,'',n=>`data-act="check" data-c="${c.id}" data-v="${n}" aria-label="${esc(c.name)}: ${n}"`,m&&m.value)}</div></div></div>`}).join('')}</div>`:''}
  ${(()=>{const ib=L('tasks').filter(t=>!get('goals',t.goalId)&&t.due&&(t.done?t.doneAt===T:t.due<=T));return ib.length?`<article class="card" style="margin-top:16px" aria-label="Вхідні"><div class="prog" style="color:var(--mut)">Без цілі</div><h2 style="font-size:21px;margin-top:4px">Вхідні</h2><div style="margin-top:8px">${ib.map(t=>taskLine(t)).join('')}</div></article>`:''})()}
  ${cards.length?`${nDay?`<div class="stack" style="margin-top:16px">${cards.filter(c=>c.kind==='day').map(goalCard).join('')}</div>`:''}
@@ -778,12 +814,12 @@ function keepInView(a,h){const v=a.closest('.dcol')||$('#view');const vr=v.getBo
  let d=0;if(top<pad)d=top-pad;else if(top+h>vr.height-pad)d=Math.min(top-pad,top+h-vr.height+pad);
  if(d)v.scrollTo({top:v.scrollTop+d,behavior:calm()?'auto':'smooth'})}
 const isDesk=()=>matchMedia('(min-width:1024px)').matches;
-function renderNow(){const v=$('#view');const st=v.scrollTop;const cs=[...v.querySelectorAll('.dcol')].map(c=>c.scrollTop);tabsHtml();
+function renderNow(){const ae=document.activeElement;const keep=ae&&ae.dataset&&ae.dataset.keep?{k:ae.dataset.keep,a:ae.selectionStart,b:ae.selectionEnd}:null;const v=$('#view');const st=v.scrollTop;const cs=[...v.querySelectorAll('.dcol')].map(c=>c.scrollTop);tabsHtml();
  const split=isDesk()&&ui.tab==='today';v.classList.toggle('split',split);
  if(split){v.innerHTML=`<section class="dcol" aria-label="Сьогодні">${vToday()}</section><section class="dcol" aria-label="Задачі">${(()=>{ui.noDemo=true;try{return vTasks()}finally{ui.noDemo=false}})()}</section>`;v.querySelectorAll('.dcol').forEach((c,i)=>{if(cs[i]!=null)c.scrollTop=cs[i]})}
- else{v.innerHTML=({today:vToday,plan:vPlan,tasks:vTasks,goals:vGoals,programs:vPrograms}[ui.tab])();v.scrollTop=st;if(ui.tab==='plan'&&ui.pjump){ui.pjump=false;planJump()}}
+ else{v.innerHTML=({today:vToday,plan:vPlan,tasks:vTasks,goals:vGoals,programs:vPrograms,notes:vNotes}[ui.tab])();v.scrollTop=st;if(ui.tab==='plan'&&ui.pjump){ui.pjump=false;planJump()}}
  const rc=$('#rcar');if(rc){const w=()=>rc.clientWidth-36+10;ui.rs=Math.min(ui.rs,rc.children.length-1);rc.scrollLeft=ui.rs*w();rc.onscroll=()=>{const i=Math.round(rc.scrollLeft/w());if(i!==ui.rs){ui.rs=i;const l=$('#rsl');if(l)l.textContent=i+1}}}
- bindHills()}
+ bindHills();if(keep){const el=document.querySelector(`[data-keep="${keep.k}"]`);if(el)try{el.focus({preventScroll:true});el.setSelectionRange(keep.a,keep.b)}catch(e){}}}
 function go(tab){if(tab==='plan'&&ui.tab!=='plan')ui.pjump=true;if(tab==='tasks'&&isDesk()&&ui.tab==='today'){const c=document.querySelectorAll('.dcol')[1];if(c){c.scrollTo({top:0,behavior:'smooth'});return}}ui.tab=tab;ui.goal=null;closeSheet();$('#view').scrollTop=0;render()}
 
 /* hill dragging */
@@ -847,6 +883,16 @@ task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);
  <label class="f">Повтор<select class="in" id="t_rep"><option value="">Не повторювати</option>${Object.keys(REP).map(k=>`<option value="${k}"${rp.type===k?' selected':''}>${REP[k]}</option>`).join('')}</select></label>
  <div class="wd" id="t_days" role="group" aria-label="Дні тижня" style="margin:-4px 0 12px;${rp.type==='weekly'?'':'display:none'}">${WDS.map((d,i)=>`<label><input type="checkbox" data-rday="${i}"${(rp.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
  <button class="btn wide" type="submit">Зберегти</button><button type="button" class="btn danger wide" style="margin-top:6px" data-act="deltask" data-id="${id}">${ic('trash')}Видалити задачу</button></form>`},
+question:id=>{const q=id?get('questions',id):{text:'',programId:'',remind:{days:[0,1,2,3,4,5,6],time:'20:00'}};if(!q)return '';const r0=q.remind||{days:[],time:'20:00'};
+ return `${hdr(id?'Запитання':'Нове запитання')}<form data-form="question" data-id="${id||''}"><label class="f">Запитання*<textarea class="in" id="q_text" required maxlength="200" rows="2" placeholder="Напр.: За що я сьогодні вдячна?">${esc(q.text)}</textarea></label>
+ <label class="f">Програма<select class="in" id="q_prog"><option value="">Без програми</option>${L('programs').map(p=>`<option value="${p.id}"${q.programId===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+ <div class="f" style="margin-bottom:6px">Коли питати</div><div class="wd" role="group" aria-label="Дні">${WDS.map((d,i)=>`<label><input type="checkbox" data-qday="${i}"${(r0.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
+ <label class="f" style="margin-top:10px">Час, від якого картка зʼявиться на «Сьогодні»<input class="in" type="time" id="q_time" value="${esc(r0.time||'20:00')}"></label>
+ <button class="btn wide" type="submit">Зберегти</button>${id?`<button type="button" class="btn danger wide" style="margin-top:8px" data-act="delq" data-id="${id}">${ic('trash')}Видалити запитання</button><p class="sub" style="margin-top:8px">Відповіді залишаться в Нотатках.</p>`:''}</form>`},
+note:id=>{const n=id?get('notes',id):{text:''};if(!n)return '';const qt=n.q||(n.qId&&(get('questions',n.qId)||{}).text)||'';
+ return `${hdr(id?'Нотатка':'Нова нотатка')}<form data-form="note" data-id="${id||''}">${qt?`<p class="prog" style="text-transform:none;letter-spacing:0;font-size:14px;margin:0 0 8px">${esc(qt)}</p>`:''}${id?`<p class="sub" style="margin:-2px 0 10px">${esc(dayLong(n.date))} · ${fTime(n.ts)}</p>`:''}
+ <label class="f">Текст<textarea class="in" id="n_text" required maxlength="${NMAX}" rows="7">${esc(n.text)}</textarea></label><p class="sub" id="n_cnt" style="margin:-6px 0 12px;text-align:right">${n.text.length} / ${NMAX}</p>
+ <button class="btn wide" type="submit">Зберегти</button>${id?`<button type="button" class="btn danger wide" style="margin-top:8px" data-act="delnote" data-id="${id}">${ic('trash')}Видалити нотатку</button>`:''}</form>`},
 wheel:id=>{const w=id?get('wheels',id):{name:'',programId:'',min:1,max:10,remind:{days:[6],time:'19:00'}};if(!w)return '';const ss=id?sectorsOf(w):WTPL.map(n=>({name:n}));const r0=w.remind||{days:[],time:'19:00'};
  const row=(c,k)=>`<div class="row" data-sec="${c.id||'new'}" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" value="${esc(c.name||'')}" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;
  return `${hdr(id?'Колесо балансу':'Нове колесо')}<form data-form="wheel" data-id="${id||''}"><label class="f">Назва*<input class="in" id="w_name" required value="${esc(w.name||(id?'':'Колесо життєвого балансу'))}"></label>
@@ -1021,6 +1067,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'pgc':ui.pgc[ds.p]=!ui.pgc[ds.p];render();break;
  case 'ndtog':ui.ndOpen=!ui.ndOpen;render();break;
  case 'tg':ui.tg=ds.k;render();break;
+ case 'nqtog':ui.nqo=!ui.nqo;render();break;
+ case 'notes':ui.nf=ds.f||'';ui.nq='';go('notes');break;
+ case 'newnote':showSheet('note');setTimeout(()=>{const t=$('#n_text');t&&t.focus()},60);break;
+ case 'editnote':showSheet('note',ds.id);break;
+ case 'delnote':{const n=get('notes',ds.id);if(!n)break;ask('Видалити нотатку?','Видалити',()=>{n.del=true;touch(n);persist();render();toast('Нотатку видалено')});break}
+ case 'newq':showSheet('question');setTimeout(()=>{const t=$('#q_text');t&&t.focus()},60);break;
+ case 'editq':showSheet('question',ds.id);break;
+ case 'delq':{const q=get('questions',ds.id);if(!q)break;ask('Видалити запитання «'+q.text+'»? Відповіді залишаться в Нотатках.','Видалити',()=>{myNotes().forEach(n=>{if(n.qId===q.id&&!n.q){n.q=q.text;touch(n)}});q.del=true;touch(q);persist();render();toast('Запитання видалено')});break}
+ case 'qedit':ui.qe[ds.q]=true;ui.qd[ds.q]=null;render();setTimeout(()=>{const t=document.querySelector(`[data-qa="${ds.q}"]`);if(t){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)}},30);break;
+ case 'qcancel':ui.qe[ds.q]=false;ui.qd[ds.q]=null;render();break;
+ case 'qsave':{const q=get('questions',ds.q);const t=document.querySelector(`[data-qa="${ds.q}"]`);const text=(t?t.value:'').trim().slice(0,NMAX);if(!q)break;if(!text){toast('Напиши відповідь');t&&t.focus();break}
+  let n=answeredToday(q);if(n){n.text=text;n.q=q.text;touch(n)}else add('notes',{qId:q.id,q:q.text,text,date:today(),ts:now(),by:me(),sp:''});ui.qd[q.id]=null;ui.qe[q.id]=false;if(t)t.blur();persist();remNext(q.id,'Відповідь збережено в Нотатках');break}
  case 'wiz':wzOpen(ds.w);break;
  case 'wzx':wzClose();break;
  case 'wzgo':wzGo(+ds.d);break;
@@ -1066,7 +1124,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'logout':closeSheet();(async()=>{if(pending){await pushCloud();await pushSpaces()}SPM={};await sb.auth.signOut();user=null;S=EMPTY();ver=null;authView('Ти вийшла з акаунта.','ok')})();break;
  case 'google':if(!sb)return;b.disabled=true;sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}}).then(r=>{if(r.error){b.disabled=false;authView('Не вийшло: '+r.error.message,'err')}});break;
  }});
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k==='mode'){const box=e.target.closest('[data-crit]').querySelector('[data-sched]');box.style.display=e.target.value==='time'?'':'none'}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.qa){ui.qd[t.dataset.qa]=t.value;const c=$('#qc-'+t.dataset.qa);if(c)c.textContent=t.value.length+' / '+NMAX}
+ if(t.id==='n_text'){const c=$('#n_cnt');if(c)c.textContent=t.value.length+' / '+NMAX}
+ if(t.id==='nsearch'){ui.nq=t.value;const l=$('#nlist');if(l)l.innerHTML=notesList()}});
+document.addEventListener('change',e=>{if(e.target.id==='nfilter'){ui.nf=e.target.value;const l=$('#nlist');if(l)l.innerHTML=notesList()}if(e.target.dataset&&e.target.dataset.k==='mode'){const box=e.target.closest('[data-crit]').querySelector('[data-sched]');box.style.display=e.target.value==='time'?'':'none'}
  if(e.target.id==='t_goal'){const g=get('goals',e.target.value);$('#t_list').innerHTML=listOpts(g,'');$('#t_list_w').style.display=g&&listsOf(g).length?'':'none'}
  if(e.target.id==='t_due')refreshSlotOpts();
  if(e.target.id==='sl_rep'){$('#sl_days').style.display=e.target.value==='weekly'?'':'none';$('#sl_dl').textContent=e.target.value?'Починаючи з':'Дата'}
@@ -1088,6 +1149,9 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
   const sl=v('#t_slot'),due=v('#t_due')||(sl?today():'');
   Object.assign(t,{name,due,goalId:gid,listId:ng?v('#t_list'):'',rep});if(sl){if(!(t.plan&&t.plan.s===sl&&t.plan.d===due))planTask(t,sl,due)}else if(t.plan&&isPlanned(t,t.plan.d))t.plan=null;if(rep&&!t.due)t.due=today();t.sp=ng?(ng.sp||''):'';touch(t);persist();closeSheet();render();toast('Збережено')}
  if(k==='inbox'){const name=v('#ib');if(!name)return;add('tasks',{goalId:'',listId:'',name,due:'',done:false});persist();render();toast('Додано у Вхідні');setTimeout(()=>$('#ib')&&$('#ib').focus(),0)}
+ if(k==='question'){const text=v('#q_text');if(!text)return;const o={text,programId:v('#q_prog'),remind:{days:[...f.querySelectorAll('[data-qday]:checked')].map(x=>+x.dataset.qday),time:v('#q_time')||'20:00'},sp:''};
+  let q=f.dataset.id?get('questions',f.dataset.id):null;if(q){Object.assign(q,o);touch(q)}else{add('questions',o);ui.nqo=true}persist();closeSheet();render();toast('Запитання збережено')}
+ if(k==='note'){const text=v('#n_text').slice(0,NMAX);if(!text)return;let n=f.dataset.id?get('notes',f.dataset.id):null;if(n){n.text=text;touch(n)}else add('notes',{qId:'',q:'',text,date:today(),ts:now(),by:me(),sp:''});persist();closeSheet();render();toast('Нотатку збережено')}
  if(k==='wheel'){const name=v('#w_name');if(!name)return;const rows=[...f.querySelectorAll('[data-sec]')].map(el=>({id:el.dataset.sec,name:el.querySelector('input').value.trim()})).filter(x=>x.name);if(!rows.length){toast('Додай хоча б одну сферу');return}
   let mn=+v('#w_min'),mx=+v('#w_max');if(!(mx>mn)){mn=1;mx=10}const pid=v('#w_prog');const o={name,programId:pid,min:mn,max:mx,remind:{days:[...f.querySelectorAll('[data-wday]:checked')].map(x=>+x.dataset.wday),time:v('#w_time')||'19:00'}};
   let w=f.dataset.id?get('wheels',f.dataset.id):null;if(w){Object.assign(w,o);touch(w)}else w=add('wheels',o);const nsp=pid?((get('programs',pid)||{}).sp||''):'';if((w.sp||'')!==nsp){w.sp=nsp;touch(w)}
@@ -1193,6 +1257,13 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  A('tasks',{goalId:wear.id,name:'Купити зимові черевики',due:d(2),done:false});
  A('tasks',{goalId:wear.id,name:'Розібрати шафу в коридорі',done:false});
  A('tasks',{goalId:wear.id,name:'Віддати малий одяг доньки',done:false});
+ /* questions and notes */
+ const q1=A('questions',{text:'За що я сьогодні вдячна?',programId:'',remind:{days:[0,1,2,3,4,5,6],time:'07:00'},sp:''});
+ A('questions',{text:'Що сьогодні наблизило мене до цілей?',programId:'',remind:{days:[0,1,2,3,4],time:'21:00'},sp:''});
+ const qn=A('questions',{text:'Що мене зараз найбільше турбує і що я можу з цим зробити?',programId:fin.id,remind:{days:[isoWd(T)],time:'07:00'},sp:''});
+ [[1,'За спокійний ранок і каву на балконі. Донька сама вдягнулась у садочок.'],[2,'За дзвінок мами. За те, що все-таки відправила лист у Jobcenter.'],[4,'За прогулянку в парку — нарешті без поспіху.'],[5,'За підтримку чоловіка, коли я хвилювалась через дзвінок у Ausländerbehörde.']].forEach(([n,t])=>A('notes',{qId:q1.id,q:q1.text,text:t,date:d(-n),ts:pd(d(-n)).getTime()+21*36e5,sp:''}));
+ A('notes',{qId:qn.id,q:qn.text,text:'Чи встигнуть продовжити виплати до кінця місяця. Можу: подзвонити в понеділок о 8:00 і мати під рукою номер справи.',date:d(-7),ts:pd(d(-7)).getTime()+9*36e5,sp:''});
+ A('notes',{qId:'',q:'',text:'Ідея: попросити сусідку посидіти з донькою в четвер, щоб спокійно сходити на прийом.',date:d(-3),ts:pd(d(-3)).getTime()+15*36e5,sp:''});
  /* life-balance wheel, rated weekly */
  const wh=A('wheels',{name:'Колесо життєвого балансу',programId:'',min:1,max:10,remind:{days:[isoWd(T),(isoWd(T)+4)%7].sort(),time:'07:00'},sp:''});
  const secs=WTPL.map((n,i)=>A('criteria',{name:n,min:1,max:10,ord:i,programId:'',wheelId:wh.id,ba:false,remind:{on:false,days:[],time:''},sp:''}));
