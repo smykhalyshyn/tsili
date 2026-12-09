@@ -616,7 +616,7 @@ function wheelTile(w){const p=get('programs',w.programId);const {last,prev}=whee
 /* wizard */
 const rmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function wzOpen(id){const w=get('wheels',id);if(!w||!sectorsOf(w).length)return;const T=today();const runs=wheelRuns(w);const tr=runs.find(x=>x.date===T);const pr=[...runs].reverse().find(x=>x.date!==T);
- ui.wz={w:id,i:-1,vals:Object.assign({},tr?tr.vals:{}),prev:pr?pr.vals:null,prevDate:pr?pr.date:'',dir:1,ret:document.activeElement};
+ ui.wz={w:id,i:tr&&sectorsOf(w).every(c=>tr.vals[c.id]!=null)?sectorsOf(w).length:0,vals:Object.assign({},tr?tr.vals:{}),prev:pr?pr.vals:null,prevDate:pr?pr.date:'',dir:1,ret:document.activeElement};
  let el=$('#wiz');if(!el){el=document.createElement('div');el.id='wiz';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');$('#app').appendChild(el)}
  el.setAttribute('aria-label',w.name);
  el.innerHTML=`<div class="wzbar"><button class="ib" data-act="wzx" aria-label="Закрити">${ic('x')}</button><div class="wzprog" id="wzprog" aria-hidden="true"></div><span class="sub" id="wzn" style="min-width:40px;text-align:right"></span></div><div class="wzwheel">${wheelSvg(w,{},ui.wz.prev,{id:'wzw',zero:true})}</div><div class="wzbody" id="wzbody"></div>`;
@@ -635,13 +635,13 @@ function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=
   h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd" style="margin-bottom:0">Наскільки ти задоволена цією сферою зараз?</p>
   ${spMarkup(c,i,pv)}
   <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> — пунктирна позначка ліворуч`:''}</p>
-  <div class="row between" style="margin-top:8px"><button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button><button class="wznext ${cur!=null?'on':''}" id="wznext" data-act="wzgo" data-d="1"><span id="wznl">${cur!=null?'Далі':'Пропустити'}</span>${ic('right')}</button></div></div>`}
+  <div class="row between" style="margin-top:8px">${i>0?`<button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button>`:'<span></span>'}<button class="wznext ${cur!=null?'on':''}" id="wznext" data-act="wzgo" data-d="1"><span id="wznl">${cur!=null?(i===N-1?'Підсумок':'Далі'):'Пропустити'}</span>${ic('right')}</button></div></div>`}
  else{const avg=wAvg(w,z.vals),pa=z.prev?wAvg(w,z.prev):null;const n=Object.keys(z.vals).filter(k=>ss.some(c=>c.id===k)).length;
   h=`<div class="wzst"><p class="wzk">Готово</p><h1 class="wzt" tabindex="-1">Твоє колесо сьогодні</h1><p class="wzd">Середнє: <b style="color:var(--ink);font-size:18px">${f1(avg)}</b>${pa!=null?` · ${esc(dShort(z.prevDate))} було ${f1(pa)}`:''}${n<N?` · оцінено ${n} з ${N}`:''}</p>
   <ul class="wzl">${ss.map((c,k)=>{const v=z.vals[c.id],pv=z.prev&&z.prev[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${v??'—'}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+Math.abs(d)}</small></li>`}).join('')}</ul>
   <button class="btn wide big" data-act="wzsave"${n?'':' disabled'}>Зберегти</button><button class="link" style="margin:8px auto 0;display:flex" data-act="wzgo" data-d="-1">${ic('left')}Змінити оцінки</button></div>`}
  const b=$('#wzbody');b.innerHTML=h;b.firstElementChild.classList.add(z.dir<0?'back':'fwd');$('#wiz').classList.toggle('steps',i>=0&&i<N);wzWheel(i>=N);if(i>=0&&i<N)spInit(ss[i],i);const t=b.querySelector('.wzt');if(t)try{t.focus({preventScroll:true})}catch(e){}}
-function wzGo(d){const z=ui.wz;if(!z)return;clearTimeout(z.adv);const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(-1,Math.min(N,z.i+d));wzStep()}
+function wzGo(d){const z=ui.wz;if(!z)return;clearTimeout(z.adv);const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(0,Math.min(N,z.i+d));wzStep()}
 function wzPick(v){spGoTo(v)}
 /* spiral scale: drag up and the knob climbs a widening spiral; release snaps to a level */
 const SP={W:320,H:420,yb:372,yt:58,cx:192,r0:26,r1:118,turns:3,k:.32,N:360};
@@ -680,8 +680,7 @@ function spSet(t,live){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc;t=Math.max
 function spTween(to,ms,done){const z=ui.wz;const from=z.t||0;if(rmo()||ms<=0||Math.abs(to-from)<.001){spSet(to,false);done&&done();return}const t0=performance.now();const id=z.tw=Math.random();
  const ease=x=>1-Math.pow(1-x,3);const step=n=>{if(!ui.wz||ui.wz.tw!==id)return;const k=Math.min(1,(n-t0)/ms);spSet(from+(to-from)*ease(k),k<1);if(k<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
 function spCommit(v){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc,i=z.si;z.vals[c.id]=v;const pg=document.querySelectorAll('#wzprog i')[i];if(pg)pg.style.background=hcol(i);
- const nb=$('#wznext');if(nb){nb.classList.add('on');$('#wznl').textContent='Далі';nb.classList.remove('cd');void nb.offsetWidth;if(!rmo())nb.classList.add('cd')}
- clearTimeout(z.adv);z.adv=setTimeout(()=>{if(ui.wz===z&&z.i===i)wzGo(1)},rmo()?900:1300)}
+ const nb=$('#wznext');if(nb){nb.classList.add('on');$('#wznl').textContent=i===sectorsOf(get('wheels',z.w)).length-1?'Підсумок':'Далі'}}
 function spGoTo(v){const z=ui.wz;if(!z||!z.sc||!nums(z.sc).includes(v))return;z.touched=true;$('#sph').classList.add('off');spTween(spT(z.sc,v),380,()=>spCommit(v))}
 function spInit(c,i){const z=ui.wz;z.sc=c;z.si=i;z.tw=0;const cur=z.vals[c.id];z.touched=cur!=null;z.t=0;const w=$('#spw');
  if(cur!=null){$('#sph').classList.add('off');spSet(0,false);spTween(spT(c,cur),rmo()?0:650)}else{spSet(0,false);const n=$('#spn');n.textContent='';}
