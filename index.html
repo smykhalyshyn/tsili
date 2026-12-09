@@ -109,6 +109,38 @@ nav#tabs button.on{color:var(--t)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .act{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-size:15px;line-height:1.4}.act svg.i{color:var(--t);margin-top:1px}
 
+
+/* ---------- wheels and the rating wizard ---------- */
+.wheel .wrot{transform-origin:100px 100px;transform-box:view-box;transition:transform .8s cubic-bezier(.3,.9,.25,1)}
+.wheel .wfill{transform-origin:100px 100px;transform-box:view-box;transition:transform .6s cubic-bezier(.34,1.4,.55,1),opacity .3s}
+.wheel .wbg,.wheel .wprev{transition:opacity .3s}.wheel.noprev .wprev{opacity:0!important}
+#wiz{position:fixed;inset:0;z-index:35;background:var(--bg);display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);overflow-y:auto}
+#wiz.on{display:flex;animation:wzup .4s cubic-bezier(.2,.8,.2,1)}
+body.wzon .fab{display:none}
+@keyframes wzup{from{opacity:0;transform:translateY(28px)}}
+.wzbar{width:100%;max-width:560px;display:flex;align-items:center;gap:10px;min-height:52px;flex:none}
+.wzprog{flex:1;display:flex;gap:5px}.wzprog i{flex:1;height:6px;border-radius:3px;transition:background .3s,transform .3s}
+.wzwheel{margin:6px 0 2px;width:min(330px,74vw,36vh);aspect-ratio:1;flex:none}.wzwheel svg{width:100%;height:100%;display:block}
+.wzbody{width:100%;max-width:460px;flex:1;display:flex;flex-direction:column}
+.wzst{text-align:center;padding-top:4px}
+.wzst.fwd{animation:wzf .42s cubic-bezier(.2,.8,.2,1)}.wzst.back{animation:wzbk .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes wzf{from{opacity:0;transform:translateX(44px)}}@keyframes wzbk{from{opacity:0;transform:translateX(-44px)}}
+.wzk{font-size:14px;font-weight:700;color:var(--mut);margin:0}
+.wzst .link{display:inline-flex;align-items:center;gap:2px}
+.wzt{font-size:30px;margin:4px 0 6px;line-height:1.15;outline:none}
+.wzd{color:var(--mut);font-size:15px;line-height:1.45;margin:0 0 14px}
+.wzsc{display:grid;gap:8px}
+.wzb{position:relative;height:56px;border-radius:16px;border:0;background:var(--card);box-shadow:0 1px 2px rgba(28,31,36,.1);font-size:20px;font-weight:800;color:var(--ink);transition:transform .18s,background .2s,color .2s;font-variant-numeric:tabular-nums}
+.wzb:active{transform:scale(.93)}.wzb.on{background:var(--c);color:#fff;transform:scale(1.07)}
+.wzb i{position:absolute;left:50%;bottom:7px;width:5px;height:5px;margin-left:-2.5px;border-radius:3px;background:currentColor;opacity:.45}
+.wzlh{font-size:12px;font-weight:700;color:var(--mut);margin-top:8px}
+.btn.big{min-height:54px;font-size:17px;margin-top:6px}
+.wzl{list-style:none;padding:0;margin:0 0 16px;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.wzl li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:30px}.wzl li i{width:10px;height:10px;border-radius:3px;flex:none}
+.wzl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wzl li b{font-size:16px;font-variant-numeric:tabular-nums}
+.wzl small{width:24px;font-weight:800;font-size:12px}.wzl .up{color:var(--up)}.wzl .dn{color:var(--r)}
+@media (max-width:380px){.wzl{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#wiz.on,.wzst.fwd,.wzst.back{animation:none}.wheel .wrot,.wheel .wfill{transition:none}}
 /* ---------- day plan ---------- */
 .wk{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr)) 40px;gap:2px;align-items:center;margin-top:12px}
 .wk .ib{width:40px}
@@ -235,12 +267,12 @@ const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2
 const now=()=>Date.now();
 
 /* ---------- state ---------- */
-const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots'];
-const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],settings:{}});
+const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots','wheels'];
+const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],wheels:[],settings:{}});
 let S=EMPTY();
 const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=12; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=13; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
 const ui={tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
@@ -252,11 +284,11 @@ let SPM={};const SPK=()=>LSK()+':sp';
 const me=()=>DEMO?'я@демо':(user&&user.email?user.email.toLowerCase():'');
 const anyGet=(k,id)=>id?S[k].find(x=>x.id===id):null;
 function spFor(k,o){const pg=id=>(anyGet('programs',id)||{}).sp||'',gs=id=>(anyGet('goals',id)||{}).sp||'';
- if(k==='goals')return o.programId?pg(o.programId):'';if(k==='criteria')return pg(o.programId);
+ if(k==='goals'||k==='wheels')return o.programId?pg(o.programId):'';if(k==='criteria')return pg(o.programId);
  if(k==='lists'||k==='tasks'||k==='hills')return gs(o.goalId);if(k==='measures')return o.goalId?gs(o.goalId):((anyGet('criteria',o.critId)||{}).sp||'');return ''}
 function subtree(top){const isP=!!S.programs.includes(top);const out=[['programs',isP?[top]:[]]];
  const gids=new Set(isP?S.goals.filter(g=>g.programId===top.id).map(g=>g.id):[top.id]);const cids=new Set(isP?S.criteria.filter(c=>c.programId===top.id).map(c=>c.id):[]);
- out.push(['goals',S.goals.filter(g=>gids.has(g.id))],['criteria',S.criteria.filter(c=>cids.has(c.id))]);
+ out.push(['wheels',isP?S.wheels.filter(w=>w.programId===top.id):[]],['goals',S.goals.filter(g=>gids.has(g.id))],['criteria',S.criteria.filter(c=>cids.has(c.id))]);
  ['lists','tasks','hills'].forEach(k=>out.push([k,S[k].filter(x=>gids.has(x.goalId))]));out.push(['measures',S.measures.filter(m=>gids.has(m.goalId)||(!m.goalId&&cids.has(m.critId)))]);return out}
 function setSp(top,sp){subtree(top).forEach(([k,a])=>a.forEach(o=>{if((o.sp||'')!==sp){o.sp=sp;touch(o)}}))}
 const spMeta=o=>o&&o.sp?SPM[o.sp]:null;
@@ -269,7 +301,7 @@ const critsOf=g=>(g.critIds||[]).map(id=>get('criteria',id)).filter(c=>c&&c.prog
 const tasksOf=g=>L('tasks').filter(t=>t.goalId===g.id);
 const listsOf=g=>L('lists').filter(l=>l.goalId===g.id);
 const goalsOf=p=>L('goals').filter(g=>g.programId===p.id);
-const critsOfP=p=>L('criteria').filter(c=>c.programId===p.id);
+const critsOfP=p=>L('criteria').filter(c=>c.programId===p.id&&!c.wheelId);
 const lastHill=g=>L('hills').filter(h=>h.goalId===g.id).sort((a,b)=>a.ts-b.ts).pop();
 const meas=(cid,f)=>L('measures').filter(m=>m.critId===cid&&(!m.by||m.by===me())&&(!f||f(m))).sort((a,b)=>a.ts-b.ts);
 const rng=c=>{let a=c.min??1,b=c.max??10;if(!(b>a)){a=1;b=10}return [a,b]};
@@ -366,7 +398,8 @@ function todayCards(){const T=today();const cards=[];const und=[];
   if(day.length)cards.push({g,tasks:day,kind:'day'});if(nd.length)und.push({g,tasks:nd,kind:'nodate'})});
  const ord=c=>{const p=prgOf(c.g);return (p?p.name:'яя')+c.g.name};
  cards.sort((a,b)=>ord(a)<ord(b)?-1:1);und.sort((a,b)=>ord(a)<ord(b)?-1:1);return cards.concat(und)}
-const dueReminders=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('criteria').filter(c=>critMode(c)==='time'&&(c.remind.days||[]).includes(isoWd(T))&&(c.remind.time||'00:00')<=hm)};
+const dueReminders=()=>[...dueWheels(),...dueCrits()];
+const dueCrits=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('criteria').filter(c=>!c.wheelId&&critMode(c)==='time'&&(c.remind.days||[]).includes(isoWd(T))&&(c.remind.time||'00:00')<=hm)};
 const checkedToday=c=>meas(c.id,m=>m.date===today()&&m.kind==='check').pop();
 function measRow(c,g,kind){const T=today();const m=meas(c.id,x=>x.date===T&&x.goalId===g.id&&x.kind===kind).pop();
  return `<div style="margin:12px 0 6px;font-size:14px;font-weight:700">${esc(c.name)} - ${kind==='before'?'до':'після'}</div>
@@ -503,11 +536,84 @@ document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag]'))e.preventDefault()});
 document.addEventListener('click',e=>{if(swallow&&Date.now()-swallow<80){swallow=0;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag&&drag.on){dClean();drag=null}});
+/* ---------- life-balance wheels: several criteria rated together through a step-by-step wizard ---------- */
+const sectorsOf=w=>L('criteria').filter(c=>c.wheelId===w.id).sort((a,b)=>(a.ord||0)-(b.ord||0));
+const isWheel=x=>!!x&&S.wheels.includes(x);
+const wheelDone=w=>{const ss=sectorsOf(w);return ss.length>0&&ss.every(c=>checkedToday(c))};
+const remDone=x=>isWheel(x)?wheelDone(x):!!checkedToday(x);
+const dueWheels=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('wheels').filter(w=>w.remind&&(w.remind.days||[]).includes(isoWd(T))&&(w.remind.time||'00:00')<=hm&&sectorsOf(w).length)};
+function wheelRuns(w){const by={};sectorsOf(w).forEach(c=>meas(c.id,m=>m.kind==='check').forEach(m=>{(by[m.date]=by[m.date]||{})[c.id]=m.value}));return Object.keys(by).sort().map(date=>({date,vals:by[date]}))}
+const wAvg=(w,vals)=>{const xs=sectorsOf(w).map(c=>vals&&vals[c.id]).filter(v=>v!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
+const f1=x=>x==null?'—':String(Math.round(x*10)/10).replace('.',',');
+const wFrac=(w,v)=>{if(v==null)return 0;const [a,b]=rng(w);return .1+.9*Math.max(0,Math.min(1,(v-a)/(b-a)))};
+const WTPL=['Здоровʼя','Стосунки','Оточення','Призначення','Забезпеченість','Самовдосконалення','Яскравість життя','Духовність'];
+function wheelSvg(w,vals,prev,o={}){const ss=sectorsOf(w),N=Math.max(1,ss.length),C=100,R=94,st=2*Math.PI/N,gp=N>1?.014:0;const an=i=>-Math.PI/2+i*st;
+ const pt=(rr,a)=>(C+rr*Math.cos(a)).toFixed(2)+' '+(C+rr*Math.sin(a)).toFixed(2);
+ const wedge=(rr,a0,a1)=>`M${C} ${C}L${pt(rr,a0)}A${rr} ${rr} 0 ${a1-a0>Math.PI?1:0} 1 ${pt(rr,a1)}Z`;
+ let g=[.25,.5,.75,1].map(f=>`<circle cx="${C}" cy="${C}" r="${(R*f).toFixed(1)}" fill="none" stroke="var(--line)" stroke-width=".7"/>`).join('');
+ ss.forEach((c,i)=>{const a0=an(i)+gp,a1=an(i+1)-gp,col=hcol(i);const v=vals&&vals[c.id];
+  g+=`<path d="${wedge(R,a0,a1)}" fill="${col}" opacity=".13" class="wbg" data-wb="${i}"/><path d="${wedge(R,a0,a1)}" fill="${col}" class="wfill" data-wd="${i}" style="transform:scale(${o.zero?0:wFrac(w,v)})"/>`;
+  if(prev&&prev[c.id]!=null){const rr=R*wFrac(w,prev[c.id]);g+=`<path d="M${pt(rr,a0)}A${rr.toFixed(2)} ${rr.toFixed(2)} 0 0 1 ${pt(rr,a1)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linecap="round" opacity=".6" class="wprev"/>`}});
+ const lab=ss.map(c=>c.name+': '+(vals&&vals[c.id]!=null?vals[c.id]:'немає оцінки')).join(', ');
+ return `<svg viewBox="0 0 200 200"${o.size?` width="${o.size}" height="${o.size}"`:''} class="wheel" role="img" aria-label="${esc(w.name)}. ${esc(lab)}"${o.id?` id="${o.id}"`:''} style="flex:none;overflow:visible"><g class="wrot">${g}<circle cx="${C}" cy="${C}" r="2.5" fill="var(--mut)" opacity=".5"/></g></svg>`}
+function wheelSum(w,last,prev){if(!last)return '<p class="sub" style="margin:0">Ще не оцінювали.</p>';const T=today();const avg=wAvg(w,last.vals),pa=prev?wAvg(w,prev.vals):null;const ss=sectorsOf(w).filter(c=>last.vals[c.id]!=null);
+ const lo=ss.slice().sort((a,b)=>last.vals[a.id]-last.vals[b.id])[0],hi=ss.slice().sort((a,b)=>last.vals[b.id]-last.vals[a.id])[0];const d=pa!=null&&avg!=null?avg-pa:null;
+ return `<div class="sub" style="margin:0">${last.date===T?'Сьогодні':esc(dShort(last.date))}</div><div style="font-size:28px;font-weight:800;line-height:1.1">${f1(avg)} <span class="sub" style="display:inline;font-size:13px">середнє${d!=null&&Math.abs(d)>=.05?` · <b style="color:${d>0?'var(--up)':'var(--r)'}">${d>0?'+':'−'}${f1(Math.abs(d))}</b>`:''}</span></div>
+ ${hi&&lo&&hi!==lo?`<div class="sub" style="margin-top:6px;line-height:1.45">Найвище: <b style="color:var(--ink)">${esc(hi.name)} ${last.vals[hi.id]}</b><br>Найнижче: <b style="color:var(--ink)">${esc(lo.name)} ${last.vals[lo.id]}</b></div>`:''}`}
+function wheelPair(w){const runs=wheelRuns(w);const last=runs[runs.length-1]||null;const prev=runs.length>1?runs[runs.length-2]:null;return {last,prev}}
+function wheelSlide(w){const p=get('programs',w.programId);const done=wheelDone(w);const {last,prev}=wheelPair(w);const N=sectorsOf(w).length;
+ return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${done?'var(--line)':'var(--am)'}"><div class="prog">${p?esc(p.name):'Колесо балансу'}</div><div style="font-size:17px;font-weight:800;margin-top:2px">${esc(w.name)}${done?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div>
+ <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},prev?prev.vals:null,{size:124})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
+ <button class="btn wide" style="margin-top:14px" data-act="wiz" data-w="${w.id}">${done?'Переглянути й змінити':'Оцінити '+plural(N,'сферу','сфери','сфер')}</button></div></div>`}
+function wheelTile(w){const p=get('programs',w.programId);const {last,prev}=wheelPair(w);const ss=sectorsOf(w);
+ return `<section class="card" aria-label="${esc(w.name)}"><div class="row between" style="align-items:flex-start"><div><div class="prog">${p?esc(p.name):'Без програми'}</div><h2 style="margin-top:2px">${esc(w.name)}</h2><p class="sub" style="margin-top:2px">${esc(remText(w))}</p></div><button class="ib" data-act="editwheel" data-id="${w.id}" aria-label="Редагувати колесо">${ic('edit')}</button></div>
+ <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},prev?prev.vals:null,{size:150})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
+ <ul class="wzl" style="margin-top:12px">${ss.map((c,k)=>{const v=last&&last.vals[c.id];const pv=prev&&prev.vals[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${v??'—'}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+Math.abs(d)}</small></li>`}).join('')}</ul>
+ <button class="btn ghost wide" data-act="wiz" data-w="${w.id}">Оцінити зараз</button></section>`}
+/* wizard */
+const rmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wzOpen(id){const w=get('wheels',id);if(!w||!sectorsOf(w).length)return;const T=today();const runs=wheelRuns(w);const tr=runs.find(x=>x.date===T);const pr=[...runs].reverse().find(x=>x.date!==T);
+ ui.wz={w:id,i:-1,vals:Object.assign({},tr?tr.vals:{}),prev:pr?pr.vals:null,prevDate:pr?pr.date:'',dir:1,ret:document.activeElement};
+ let el=$('#wiz');if(!el){el=document.createElement('div');el.id='wiz';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');$('#app').appendChild(el)}
+ el.setAttribute('aria-label',w.name);
+ el.innerHTML=`<div class="wzbar"><button class="ib" data-act="wzx" aria-label="Закрити">${ic('x')}</button><div class="wzprog" id="wzprog" aria-hidden="true"></div><span class="sub" id="wzn" style="min-width:40px;text-align:right"></span></div><div class="wzwheel">${wheelSvg(w,{},ui.wz.prev,{id:'wzw',zero:true})}</div><div class="wzbody" id="wzbody"></div>`;
+ el.classList.add('on');document.body.classList.add('wzon');wzStep()}
+function wzClose(){const el=$('#wiz');if(el)el.classList.remove('on');document.body.classList.remove('wzon');const z=ui.wz;ui.wz=null;if(z&&z.ret&&z.ret.isConnected)try{z.ret.focus({preventScroll:true})}catch(e){}}
+function wzWheel(reveal){const z=ui.wz;const w=get('wheels',z.w);const ss=sectorsOf(w),N=ss.length,i=z.i,svg=$('#wzw');if(!svg)return;
+ const rot=i>=0&&i<N?-((i+.5)*360/N):0;svg.querySelector('.wrot').style.transform=`rotate(${rot}deg)`;svg.classList.toggle('noprev',i>=0&&i<N);
+ const fills=ss.map((c,k)=>svg.querySelector(`[data-wd="${k}"]`));
+ if(reveal&&!rmo()){fills.forEach(f=>{f.style.transition='none';f.style.transform='scale(0)'});svg.getBoundingClientRect();fills.forEach(f=>f.style.transition='')}
+ ss.forEach((c,k)=>{const f=fills[k],bg=svg.querySelector(`[data-wb="${k}"]`);f.style.transitionDelay=reveal?(k*80)+'ms':'0ms';f.style.transform=`scale(${wFrac(w,z.vals[c.id])})`;f.style.opacity=(i<0||i>=N||k===i)?1:.45;bg.style.opacity=k===i?.32:.13})}
+function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=sectorsOf(w),N=ss.length,i=z.i;const p=get('programs',w.programId);
+ $('#wzprog').innerHTML=ss.map((c,k)=>`<i style="background:${z.vals[c.id]!=null?hcol(k):'var(--line)'};${k===i?'transform:scaleY(1.7)':''}"></i>`).join('');
+ $('#wzn').textContent=i>=0&&i<N?(i+1)+' / '+N:'';let h='';
+ if(i<0)h=`<div class="wzst"><p class="wzk">${p?esc(p.name):'Колесо балансу'}</p><h1 class="wzt" tabindex="-1">${esc(w.name)}</h1><p class="wzd">Оціни, наскільки ти зараз задоволена кожною сферою життя. ${plural(N,'крок','кроки','кроків')}, приблизно хвилина.${z.prevDate?`<br>Пунктир — як було ${esc(dShort(z.prevDate))}.`:''}</p><button class="btn wide big" data-act="wzgo" data-d="1">${Object.keys(z.vals).length?'Змінити сьогоднішні оцінки':'Почати'}</button></div>`;
+ else if(i<N){const c=ss[i];const ns=nums(c);const pv=z.prev&&z.prev[c.id];const cur=z.vals[c.id];const cols=ns.length<=6?ns.length:Math.ceil(ns.length/2);
+  h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd">Наскільки ти задоволена цією сферою зараз?</p>
+  <div class="wzsc" role="radiogroup" aria-label="${esc(c.name)}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${ns.map(n=>`<button class="wzb ${cur===n?'on':''}" data-act="wzv" data-v="${n}" role="radio" aria-checked="${cur===n}">${n}${pv===n?'<i aria-label="минулого разу"></i>':''}</button>`).join('')}</div>
+  <div class="row between wzlh"><span>${esc(c.low||'зовсім ні')}</span><span>${esc(c.high||'повністю')}</span></div>
+  <p class="wzd" style="margin:8px 0 0;min-height:22px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> <span style="color:var(--mut)">(крапка під числом)</span>`:''}</p>
+  <div class="row between" style="margin-top:12px"><button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button><button class="link" data-act="wzgo" data-d="1">${cur!=null?'Далі':'Пропустити'}${ic('right')}</button></div></div>`}
+ else{const avg=wAvg(w,z.vals),pa=z.prev?wAvg(w,z.prev):null;const n=Object.keys(z.vals).filter(k=>ss.some(c=>c.id===k)).length;
+  h=`<div class="wzst"><p class="wzk">Готово</p><h1 class="wzt" tabindex="-1">Твоє колесо сьогодні</h1><p class="wzd">Середнє: <b style="color:var(--ink);font-size:18px">${f1(avg)}</b>${pa!=null?` · ${esc(dShort(z.prevDate))} було ${f1(pa)}`:''}${n<N?` · оцінено ${n} з ${N}`:''}</p>
+  <ul class="wzl">${ss.map((c,k)=>{const v=z.vals[c.id],pv=z.prev&&z.prev[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${v??'—'}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+Math.abs(d)}</small></li>`}).join('')}</ul>
+  <button class="btn wide big" data-act="wzsave"${n?'':' disabled'}>Зберегти</button><button class="link" style="margin:8px auto 0;display:flex" data-act="wzgo" data-d="-1">${ic('left')}Змінити оцінки</button></div>`}
+ const b=$('#wzbody');b.innerHTML=h;b.firstElementChild.classList.add(z.dir<0?'back':'fwd');wzWheel(i>=N);const t=b.querySelector('.wzt');if(t)try{t.focus({preventScroll:true})}catch(e){}}
+function wzGo(d){const z=ui.wz;if(!z)return;const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(-1,Math.min(N,z.i+d));wzStep()}
+function wzPick(v){const z=ui.wz;if(!z||z.lock)return;const w=get('wheels',z.w);const ss=sectorsOf(w);const i=z.i,c=ss[i];if(!c)return;z.vals[c.id]=v;
+ document.querySelectorAll('#wzbody .wzb').forEach(x=>{const on=+x.dataset.v===v;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+ const pg=document.querySelectorAll('#wzprog i')[i];if(pg)pg.style.background=hcol(i);wzWheel(false);z.lock=true;setTimeout(()=>{z.lock=false;if(ui.wz===z&&z.i===i)wzGo(1)},rmo()?150:560)}
+function wzSave(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const T=today();let n=0;
+ sectorsOf(w).forEach(c=>{const v=z.vals[c.id];if(v==null)return;L('measures').forEach(m=>{if(m.critId===c.id&&m.kind==='check'&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});measure(c.id,v,'check');n++});
+ persist();wzClose();render();toast(n?'Колесо збережено · середнє '+f1(wAvg(w,z.vals)):'Нічого не оцінено')}
+document.addEventListener('keydown',e=>{if(!ui.wz||e.target.closest&&e.target.closest('input,textarea,select'))return;
+ if(e.key==='Escape'){e.preventDefault();wzClose()}else if(e.key==='ArrowRight')wzGo(1);else if(e.key==='ArrowLeft')wzGo(-1);
+ else if(/^[0-9]$/.test(e.key)){const c=sectorsOf(get('wheels',ui.wz.w))[ui.wz.i];if(!c)return;let v=+e.key;if(v===0&&rng(c)[1]===10&&rng(c)[0]>0)v=10;if(nums(c).includes(v))wzPick(v)}});
 function vToday(){const T=today();const cards=todayCards();const rem=dueReminders();const nDay=cards.filter(c=>c.kind==='day').length;
  return `${demoNote()}<div><p class="sub">${esc(dayLong(T))}</p><h1>Сьогодні</h1></div>
- ${rem.length&&rem.every(checkedToday)&&!ui.remOpen?`<button class="card row between" data-act="remopen" style="border:0;width:100%;margin-top:14px;text-align:left;color:inherit"><span style="font-size:14px;font-weight:700">${ic('check')} Заміри зроблено: ${rem.length} з ${rem.length}</span><span class="link" style="min-height:0">Показати</span></button>`:
- rem.length?`<div class="row" style="margin:12px 0 4px;justify-content:flex-end;min-height:44px">${rem.every(checkedToday)?`<button class="link" data-act="remclose" style="margin-right:auto">Сховати</button>`:''}${rem.length>1?`<span class="sub" aria-live="polite"><span id="rsl">${Math.min(ui.rs,rem.length-1)+1}</span> / ${rem.length}</span><div class="row" style="gap:2px"><button class="ib" data-act="rs" data-d="-1" aria-label="Попередній замір">${ic('left')}</button><button class="ib" data-act="rs" data-d="1" aria-label="Наступний замір">${ic('right')}</button></div>`:''}</div>
- <div class="rcar" id="rcar">${rem.map(c=>{const p=get('programs',c.programId);const m=checkedToday(c);return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${m?'var(--line)':'var(--am)'}"><div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:''}<div style="font-size:17px;font-weight:800;margin-top:2px">${esc(c.name)}${m?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div></div><button class="btn sm ${ui.rch[c.id]?'soft':'ghost'}" data-act="rch" data-c="${c.id}" aria-pressed="${!!ui.rch[c.id]}">${ui.rch[c.id]?'Сховати графік':'Графік'}</button></div>
+ ${rem.length&&rem.every(remDone)&&!ui.remOpen?`<button class="card row between" data-act="remopen" style="border:0;width:100%;margin-top:14px;text-align:left;color:inherit"><span style="font-size:14px;font-weight:700">${ic('check')} Заміри зроблено: ${rem.length} з ${rem.length}</span><span class="link" style="min-height:0">Показати</span></button>`:
+ rem.length?`<div class="row" style="margin:12px 0 4px;justify-content:flex-end;min-height:44px">${rem.every(remDone)?`<button class="link" data-act="remclose" style="margin-right:auto">Сховати</button>`:''}${rem.length>1?`<span class="sub" aria-live="polite"><span id="rsl">${Math.min(ui.rs,rem.length-1)+1}</span> / ${rem.length}</span><div class="row" style="gap:2px"><button class="ib" data-act="rs" data-d="-1" aria-label="Попередній замір">${ic('left')}</button><button class="ib" data-act="rs" data-d="1" aria-label="Наступний замір">${ic('right')}</button></div>`:''}</div>
+ <div class="rcar" id="rcar">${rem.map(c=>{if(isWheel(c))return wheelSlide(c);const p=get('programs',c.programId);const m=checkedToday(c);return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${m?'var(--line)':'var(--am)'}"><div class="row between" style="align-items:flex-start"><div>${p?`<div class="prog">${esc(p.name)}</div>`:''}<div style="font-size:17px;font-weight:800;margin-top:2px">${esc(c.name)}${m?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div></div><button class="btn sm ${ui.rch[c.id]?'soft':'ghost'}" data-act="rch" data-c="${c.id}" aria-pressed="${!!ui.rch[c.id]}">${ui.rch[c.id]?'Сховати графік':'Графік'}</button></div>
  ${ui.rch[c.id]?chart(c,21):''}<div style="margin-top:12px">${scaleBtns(c,'',n=>`data-act="check" data-c="${c.id}" data-v="${n}" aria-label="${esc(c.name)}: ${n}"`,m&&m.value)}</div></div></div>`}).join('')}</div>`:''}
  ${(()=>{const ib=L('tasks').filter(t=>!get('goals',t.goalId)&&t.due&&(t.done?t.doneAt===T:t.due<=T));return ib.length?`<article class="card" style="margin-top:16px" aria-label="Вхідні"><div class="prog" style="color:var(--mut)">Без цілі</div><h2 style="font-size:21px;margin-top:4px">Вхідні</h2><div style="margin-top:8px">${ib.map(t=>taskLine(t)).join('')}</div></article>`:''})()}
  ${cards.length?`${nDay?`<div class="stack" style="margin-top:16px">${cards.filter(c=>c.kind==='day').map(goalCard).join('')}</div>`:''}
@@ -555,7 +661,9 @@ function vPrograms(){const ps=L('programs');
  ${p.desc?`<p style="font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--mut)">${esc(p.desc)}</p>`:''}
  ${cs.length?`<div class="sec">Критерії</div>${cs.map(c=>`<div style="margin-bottom:10px"><div class="row between"><b style="font-size:14px">${esc(c.name)}</b><span class="sub" style="font-size:11px">${critMode(c)==='time'?esc(remText(c)):'до і після задач'}</span></div>${chart(c,28)}</div>`).join('')}`:''}
  <div class="sec">Цілі</div>${gs.length?`<div class="stack">${gs.map(g=>{const h=lastHill(g);const pr=prog(g);return `<button class="gl" data-act="opengoal" data-id="${g.id}" data-from="programs" style="background:var(--soft);border-radius:14px;padding:12px;color:inherit"><div class="row between"><b style="font-size:15px">${esc(g.name)}</b>${ic('right')}</div>${g.hill?hill(g):''}<div class="sub">${pr.d} з ${pr.n} задач${g.due?' · до '+esc(dShort(g.due)):''}${h&&h.note?' · '+esc(h.note):''}</div></button>`}).join('')}</div>`:'<p class="sub">Цілей ще немає.</p>'}
- <button class="btn ghost wide" style="margin-top:10px" data-act="newgoal" data-p="${p.id}">${ic('plus')}Ціль у програму</button></section>`}).join('')+'</div>':'<div class="empty">Програм ще немає. Програма обʼєднує цілі й критерії, за якими видно зміни.<br><button class="btn" style="margin-top:12px" data-act="newprog">Створити програму</button></div>'}`}
+ <button class="btn ghost wide" style="margin-top:10px" data-act="newgoal" data-p="${p.id}">${ic('plus')}Ціль у програму</button></section>`}).join('')+'</div>':'<div class="empty">Програм ще немає. Програма обʼєднує цілі й критерії, за якими видно зміни.<br><button class="btn" style="margin-top:12px" data-act="newprog">Створити програму</button></div>'}
+ <div class="row between" style="margin-top:32px"><h2 style="font-size:22px">Колеса балансу</h2><button class="btn ghost sm" data-act="newwheel">${ic('plus')}Колесо</button></div>
+ ${L('wheels').length?`<div class="pcards stack" style="margin-top:12px">${L('wheels').map(wheelTile).join('')}</div>`:'<p class="sub" style="margin-top:6px">Колесо — кілька сфер, які оцінюєш разом, наприклад колесо життєвого балансу. Оцінка запускається з картки на «Сьогодні» у вибрані дні.</p>'}`}
 
 /* ---------- render ---------- */
 const demoNote=()=>DEMO&&!ui.noDemo?`<div class="demo">Демо з прикладами. Зміни зберігаються лише на цьому пристрої.</div>`:'';
@@ -641,6 +749,15 @@ task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);
  <label class="f">Повтор<select class="in" id="t_rep"><option value="">Не повторювати</option>${Object.keys(REP).map(k=>`<option value="${k}"${rp.type===k?' selected':''}>${REP[k]}</option>`).join('')}</select></label>
  <div class="wd" id="t_days" role="group" aria-label="Дні тижня" style="margin:-4px 0 12px;${rp.type==='weekly'?'':'display:none'}">${WDS.map((d,i)=>`<label><input type="checkbox" data-rday="${i}"${(rp.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
  <button class="btn wide" type="submit">Зберегти</button><button type="button" class="btn danger wide" style="margin-top:6px" data-act="deltask" data-id="${id}">${ic('trash')}Видалити задачу</button></form>`},
+wheel:id=>{const w=id?get('wheels',id):{name:'',programId:'',min:1,max:10,remind:{days:[6],time:'19:00'}};if(!w)return '';const ss=id?sectorsOf(w):WTPL.map(n=>({name:n}));const r0=w.remind||{days:[],time:'19:00'};
+ const row=(c,k)=>`<div class="row" data-sec="${c.id||'new'}" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" value="${esc(c.name||'')}" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;
+ return `${hdr(id?'Колесо балансу':'Нове колесо')}<form data-form="wheel" data-id="${id||''}"><label class="f">Назва*<input class="in" id="w_name" required value="${esc(w.name||(id?'':'Колесо життєвого балансу'))}"></label>
+ <label class="f">Програма<select class="in" id="w_prog"><option value="">Без програми</option>${L('programs').map(p=>`<option value="${p.id}"${w.programId===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+ <div class="sec">Сфери</div><div id="w_secs">${ss.map(row).join('')}</div><button type="button" class="btn ghost wide" data-act="secadd">${ic('plus')}Сфера</button>
+ <div class="two" style="margin-top:14px"><label class="f">Шкала від<select class="in" id="w_min">${[...Array(10)].map((_,i)=>`<option${rng(w)[0]===i?' selected':''}>${i}</option>`).join('')}</select></label><label class="f">до<select class="in" id="w_max">${[...Array(10)].map((_,i)=>`<option${rng(w)[1]===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label></div>
+ <div class="f" style="margin-bottom:6px">Коли оцінювати</div><div class="wd" role="group" aria-label="Дні оцінки">${WDS.map((d,i)=>`<label><input type="checkbox" data-wday="${i}"${(r0.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
+ <label class="f" style="margin-top:10px">Час, від якого картка зʼявиться на «Сьогодні»<input class="in" type="time" id="w_time" value="${esc(r0.time||'19:00')}"></label>
+ <button class="btn wide" type="submit">Зберегти</button>${id?`<button type="button" class="btn danger wide" style="margin-top:8px" data-act="delwheel" data-id="${id}">${ic('trash')}Видалити колесо</button>`:''}</form>`},
 slot:(id,ex)=>{const D=ui.pday||today();const s=id?get('slots',id):Object.assign({name:'',start:'09:00',end:'10:00',date:D,rep:null,c:L('slots').length%SLC.length},ex||{});if(!s)return '';const rp=s.rep||{};
  return `${hdr(id?'Слот':'Новий слот')}<form data-form="slot" data-id="${id||''}"><label class="f">Назва*<input class="in" id="sl_name" value="${esc(s.name)}" required placeholder="Напр.: Глибока робота" autocomplete="off"></label>
  <div class="two"><label class="f">Початок<input class="in" type="time" id="sl_start" value="${esc(s.start)}" required></label><label class="f">Кінець<input class="in" type="time" id="sl_end" value="${esc(s.end)}" required></label></div>
@@ -795,7 +912,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'meas':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.goalId===ds.g&&m.kind===ds.k&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});
   const task=ds.k==='after'?tasksOf(get('goals',ds.g)).find(t=>t.done&&t.doneAt===T):null;measure(ds.c,+ds.v,ds.k,ds.g,task&&task.id);persist();render();toast((ds.k==='before'?'До: ':'Після: ')+ds.v+' з 10');break}
  case 'check':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.kind==='check'&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});measure(ds.c,+ds.v,'check');persist();
-  const rem=dueReminders();const cur=rem.findIndex(c=>c.id===ds.c);const left=rem.map((c,i)=>i).filter(i=>!checkedToday(rem[i]));
+  const rem=dueReminders();const cur=rem.findIndex(c=>c.id===ds.c);const left=rem.map((c,i)=>i).filter(i=>!remDone(rem[i]));
   if(!left.length){if(!ui.remOpen)ui.remOpen=false;ui.rs=cur;render();toast(ui.remOpen?'Замір збережено: '+ds.v:'Усі заміри на сьогодні зроблено');break}
   const nx=left.find(i=>i>cur)??left[0];render();const rc=$('#rcar');ui.rs=nx;if(rc)rc.scrollTo({left:nx*(rc.clientWidth-36+10),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});const l=$('#rsl');if(l)l.textContent=nx+1;toast('Замір збережено: '+ds.v);break}
  case 'remopen':ui.remOpen=true;ui.rs=0;render();break;
@@ -806,6 +923,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'pgc':ui.pgc[ds.p]=!ui.pgc[ds.p];render();break;
  case 'ndtog':ui.ndOpen=!ui.ndOpen;render();break;
  case 'tg':ui.tg=ds.k;render();break;
+ case 'wiz':wzOpen(ds.w);break;
+ case 'wzx':wzClose();break;
+ case 'wzgo':wzGo(+ds.d);break;
+ case 'wzv':wzPick(+ds.v);break;
+ case 'wzsave':wzSave();break;
+ case 'newwheel':showSheet('wheel');break;
+ case 'editwheel':showSheet('wheel',ds.id);break;
+ case 'secadd':{const box=$('#w_secs');const k=box.children.length;const d=document.createElement('div');d.innerHTML=`<div class="row" data-sec="new" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;const el=d.firstElementChild;box.appendChild(el);el.querySelector('input').focus();break}
+ case 'secdel':{const row=b.closest('[data-sec]');if(row)row.remove();break}
+ case 'delwheel':{const w=get('wheels',ds.id);if(!w)break;ask('Видалити колесо «'+w.name+'»? Історія оцінок теж зникне.','Видалити',()=>{w.del=true;touch(w);sectorsOf(w).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Колесо видалено')});break}
  case 'pday':ui.pday=ds.d;render();break;
  case 'ptray':ui.ptc=!ui.ptc;render();break;
  case 'pnd':ui.pnd=!ui.pnd;render();break;
@@ -863,6 +990,11 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
   const sl=v('#t_slot'),due=v('#t_due')||(sl?today():'');
   Object.assign(t,{name,due,goalId:gid,listId:ng?v('#t_list'):'',rep});if(sl){if(!(t.plan&&t.plan.s===sl&&t.plan.d===due))planTask(t,sl,due)}else if(t.plan&&isPlanned(t,t.plan.d))t.plan=null;if(rep&&!t.due)t.due=today();t.sp=ng?(ng.sp||''):'';touch(t);persist();closeSheet();render();toast('Збережено')}
  if(k==='inbox'){const name=v('#ib');if(!name)return;add('tasks',{goalId:'',listId:'',name,due:'',done:false});persist();render();toast('Додано у Вхідні');setTimeout(()=>$('#ib')&&$('#ib').focus(),0)}
+ if(k==='wheel'){const name=v('#w_name');if(!name)return;const rows=[...f.querySelectorAll('[data-sec]')].map(el=>({id:el.dataset.sec,name:el.querySelector('input').value.trim()})).filter(x=>x.name);if(!rows.length){toast('Додай хоча б одну сферу');return}
+  let mn=+v('#w_min'),mx=+v('#w_max');if(!(mx>mn)){mn=1;mx=10}const pid=v('#w_prog');const o={name,programId:pid,min:mn,max:mx,remind:{days:[...f.querySelectorAll('[data-wday]:checked')].map(x=>+x.dataset.wday),time:v('#w_time')||'19:00'}};
+  let w=f.dataset.id?get('wheels',f.dataset.id):null;if(w){Object.assign(w,o);touch(w)}else w=add('wheels',o);const nsp=pid?((get('programs',pid)||{}).sp||''):'';if((w.sp||'')!==nsp){w.sp=nsp;touch(w)}
+  const keep=new Set();rows.forEach((x,i)=>{const co={name:x.name,min:mn,max:mx,ord:i,programId:pid,wheelId:w.id,ba:false,remind:{on:false,days:[],time:''}};let c=x.id!=='new'?get('criteria',x.id):null;if(c){Object.assign(c,co);if((c.sp||'')!==nsp)c.sp=nsp;touch(c)}else c=add('criteria',co);keep.add(c.id)});
+  sectorsOf(w).forEach(c=>{if(!keep.has(c.id)){c.del=true;touch(c)}});persist();closeSheet();render();toast('Колесо збережено')}
  if(k==='slot'){const name=v('#sl_name');if(!name)return;const st=v('#sl_start'),en=v('#sl_end');if(!st||!en||hm2m(en)<=hm2m(st)){toast('Кінець має бути пізніше за початок');$('#sl_end').focus();return}
   const rt=v('#sl_rep'),dt=v('#sl_date')||today();const rep=rt?{type:rt,days:rt==='weekly'?[...document.querySelectorAll('[data-sday]:checked')].map(x=>+x.dataset.sday):[]}:null;
   const ck=document.querySelector('input[name=slc]:checked');const o={name,start:st,end:en,rep,date:rt?'':dt,from:rt?dt:'',c:ck?+ck.value:0,sp:''};
@@ -963,6 +1095,10 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  A('tasks',{goalId:wear.id,name:'Купити зимові черевики',due:d(2),done:false});
  A('tasks',{goalId:wear.id,name:'Розібрати шафу в коридорі',done:false});
  A('tasks',{goalId:wear.id,name:'Віддати малий одяг доньки',done:false});
+ /* life-balance wheel, rated weekly */
+ const wh=A('wheels',{name:'Колесо життєвого балансу',programId:'',min:1,max:10,remind:{days:[isoWd(T),(isoWd(T)+4)%7].sort(),time:'07:00'},sp:''});
+ const secs=WTPL.map((n,i)=>A('criteria',{name:n,min:1,max:10,ord:i,programId:'',wheelId:wh.id,ba:false,remind:{on:false,days:[],time:''},sp:''}));
+ [[5,6,4,6,3,5,4,5],[5,7,5,6,4,5,5,5],[6,7,5,6,4,6,4,6],[6,8,6,7,5,6,5,6]].forEach((row,k)=>row.forEach((v,i)=>M(secs[i],d(-28+k*7),v,'check',null,null,20)));
  /* day plan: slots */
  const SL=(name,start,end,rep,c,date)=>A('slots',{name,start,end,rep,from:rep?d(-30):'',date:rep?'':date,c,sp:''});
  const sMorn=SL('Ранковий ритуал','07:00','07:45',{type:'daily',days:[]},0);
