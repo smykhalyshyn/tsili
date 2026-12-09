@@ -133,7 +133,7 @@ nav#tabs button.on{color:var(--t)}
 .slot{position:absolute;z-index:2;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,var(--card));border-left:4px solid var(--c);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s}
 .slot.over{box-shadow:0 0 0 2px var(--c),0 6px 18px rgba(28,31,36,.12)}
 .slh{border:0;background:transparent;text-align:left;padding:6px 10px 4px;color:var(--ink);font-weight:800;font-size:14px;display:flex;gap:6px;align-items:baseline;min-height:28px;width:100%;flex:none;overflow:hidden}
-.slh .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.slh{flex-wrap:wrap;row-gap:0}.slh .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%}.slh small{display:inline-flex;gap:4px;align-items:center}
 .slh small{color:var(--mut);font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .slh .cnt{margin-left:auto;background:var(--c);color:#fff;border-radius:9px;font-size:11px;padding:1px 7px;font-weight:800}
 .slb{flex:1;overflow-y:auto;padding:0 6px 6px;display:flex;flex-direction:column;gap:4px;min-height:0}
@@ -148,7 +148,7 @@ nav#tabs button.on{color:var(--t)}
 .pchip.done .pnm{color:var(--mut);text-decoration:line-through}
 .grip{color:var(--mut);opacity:.55;display:flex;padding:0 6px}.grip svg{width:14px;height:14px}
 .pchip.dragging{opacity:.3}
-.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.22);opacity:.96;cursor:grabbing}
+.dghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.22);opacity:.96;cursor:grabbing}
 .nowl{position:absolute;left:44px;right:0;height:2px;background:var(--r);z-index:3;pointer-events:none}
 .nowl::before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:5px;background:var(--r)}
 body.dnd,body.dnd *{cursor:grabbing!important}
@@ -455,7 +455,8 @@ function vPlan(){const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px
  /* hours stretch where a slot holds more tasks than its length fits, so every planned task stays visible */
  const ph={};for(let h=h0;h<h1;h++)ph[h]=px;
  const y=m=>{let o=0;const hm=Math.floor(m/60);for(let h=h0;h<Math.min(hm,h1);h++)o+=ph[h];if(hm>=h0&&hm<h1)o+=(m%60)/60*ph[hm];return o};
- for(let pass=0;pass<2;pass++)ss.forEach(s=>{const a=hm2m(s.start),b=Math.max(hm2m(s.end),a+15);const n=inSlot(D,s.id).length;const need=n?34+n*40:28;const cur=y(b)-y(a);if(need<=cur+1)return;
+ const lay=laySlots(ss),ncol={};lay.forEach(o=>ncol[o.s.id]=o.n);
+ for(let pass=0;pass<2;pass++)ss.forEach(s=>{const a=hm2m(s.start),b=Math.max(hm2m(s.end),a+15);const n=inSlot(D,s.id).length;const hd=ncol[s.id]>1?56:36;const need=n?hd+n*40:hd-6;const cur=y(b)-y(a);if(need<=cur+1)return;
   let cov=0;const ov={};for(let h=Math.floor(a/60);h<Math.ceil(b/60);h++){const o=Math.min(b,(h+1)*60)-Math.max(a,h*60);if(o>0&&ph[h]!=null){ov[h]=o/60;cov+=o/60}}if(!cov)return;const dd=(need-cur)/cov;Object.keys(ov).forEach(h=>ph[h]+=dd)});
  const wk0=addDays(D,-isoWd(D));
  const week=[...Array(7)].map((_,i)=>{const d=addDays(wk0,i);const n=L('tasks').filter(t=>!t.done&&isPlanned(t,d)).length;return `<button class="dy ${d===D?'on':''} ${d===T?'td':''}" data-act="pday" data-d="${d}" aria-pressed="${d===D}" aria-label="${esc(dayLong(d))}${n?', заплановано задач: '+n:''}"><small>${WDS[i]}</small>${pd(d).getDate()}${n&&d!==D?'<i></i>':''}</button>`}).join('');
@@ -468,9 +469,9 @@ function vPlan(){const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px
   <p class="hint" style="margin-top:8px">${isDesk()?'Перетягни задачу в слот мишкою.':'Затисни задачу й перетягни її в слот.'}</p></div>`}</section>`;
  let tl='';for(let h=h0;h<h1;h++)tl+=`<div class="hr" style="top:${y(h*60)}px"><span>${String(h).padStart(2,'0')}:00</span></div><button class="hb" data-act="newslot" data-t="${String(h).padStart(2,'0')}:00" style="top:${y(h*60)+2}px;height:${ph[h]-4}px" aria-label="Новий слот о ${h}:00"></button>`;
  tl+=`<div class="hr" style="top:${y(h1*60)}px"><span>${String(h1).padStart(2,'0')}:00</span></div>`;
- laySlots(ss).forEach(o=>{const s=o.s;const top=y(o.a)+1,hh=Math.max(26,y(o.b)-y(o.a)-3);const ts=inSlot(D,s.id);const small=hh<56&&!ts.length;
+ lay.forEach(o=>{const s=o.s;const top=y(o.a)+1,hh=Math.max(26,y(o.b)-y(o.a)-3);const ts=inSlot(D,s.id);const small=hh<56&&!ts.length;
   tl+=`<section class="slot" data-drop="slot" data-s="${s.id}" style="--c:${SLC[(s.c||0)%SLC.length]};top:${top}px;height:${hh}px;left:calc(50px + (100% - 52px) * ${o.col} / ${o.n});width:calc((100% - 52px) / ${o.n} - 4px)" aria-label="${esc(s.name)}, ${slotTime(s)}">
-   <button class="slh" data-act="editslot" data-id="${s.id}" aria-label="Змінити слот «${esc(s.name)}»"><span class="nm">${esc(s.name)}</span><small>${slotTime(s)}</small>${s.rep&&s.rep.type?ic('rep').replace('class="i"','class="i" style="width:12px;height:12px;flex:none;align-self:center;color:var(--mut)"'):''}</button>
+   <button class="slh" data-act="editslot" data-id="${s.id}" aria-label="Змінити слот «${esc(s.name)}»"><span class="nm">${esc(s.name)}</span><small>${slotTime(s)}${s.rep&&s.rep.type?ic('rep').replace('class="i"','class="i" style="width:12px;height:12px;flex:none;color:var(--mut)"'):''}</small></button>
    ${small?'':`<div class="slb">${ts.map(t=>pchip(t,D,true)).join('')||(hh>100?'<div class="emp">Перетягни сюди задачу</div>':'')}</div>`}</section>`});
  if(D===T){const n=new Date();const m=n.getHours()*60+n.getMinutes();if(m>=h0*60&&m<=h1*60)tl+=`<div class="nowl" id="nowl" style="top:${y(m)}px" aria-hidden="true"></div>`}
  return `${demoNote()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(dayLong(D))}${D===T?' · сьогодні':''}</p><h1>План</h1></div>
@@ -484,7 +485,7 @@ function planTask(t,sid,D,idx){const others=inSlot(D,sid).filter(x=>x.id!==t.id)
 /* ---------- drag and drop (mouse: drag at once; touch: press and hold, then drag) ---------- */
 let drag=null,swallow=0;
 const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function dStart(d){d.on=true;const r=d.el.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;const g=d.el.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('dragging');document.body.classList.add('dnd');
+function dStart(d){d.on=true;const r=d.el.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;const g=d.el.cloneNode(true);g.classList.add('dghost');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('dragging');document.body.classList.add('dnd');
  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}dMove(d.x,d.y);const loop=()=>{if(!drag||!drag.on)return;const v=$('#view'),vr=v.getBoundingClientRect(),E=70;let sp=0;if(drag.cy<vr.top+E)sp=-(vr.top+E-drag.cy)/4;else if(drag.cy>vr.bottom-E)sp=(drag.cy-(vr.bottom-E))/4;if(sp){v.scrollTop+=sp;dMove(drag.cx,drag.cy)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function dTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('[data-drop]')}
 function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px) rotate(${rm()?0:1.5}deg)`;const t=dTarget(x,y);if(t!==d.over){if(d.over)d.over.classList.remove('over');if(t)t.classList.add('over');d.over=t}}
