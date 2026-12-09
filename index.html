@@ -174,6 +174,7 @@ body.wzon .fab{display:none}
 @keyframes sphu{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
 .spv{position:absolute;left:4px;bottom:4%;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;text-align:left}
 .spv b{font-size:68px;line-height:1;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums;min-height:68px}
+.spv b.half{font-size:52px;min-height:68px;padding-top:12px}
 .spv b.bump{animation:spbump .28s cubic-bezier(.3,1.6,.5,1)}
 @keyframes spbump{0%{transform:scale(.82)}100%{transform:scale(1)}}
 .spv span{font-size:15px;font-weight:700;color:var(--mut);margin-top:2px;max-width:130px}
@@ -602,7 +603,7 @@ function wheelSvg(w,vals,prev,o={}){const ss=sectorsOf(w),N=Math.max(1,ss.length
 function wheelSum(w,last,prev){if(!last)return '<p class="sub" style="margin:0">Ще не оцінювали.</p>';const T=today();const avg=wAvg(w,last.vals),pa=prev?wAvg(w,prev.vals):null;const ss=sectorsOf(w).filter(c=>last.vals[c.id]!=null);
  const lo=ss.slice().sort((a,b)=>last.vals[a.id]-last.vals[b.id])[0],hi=ss.slice().sort((a,b)=>last.vals[b.id]-last.vals[a.id])[0];const d=pa!=null&&avg!=null?avg-pa:null;
  return `<div class="sub" style="margin:0">${last.date===T?'Сьогодні':esc(dShort(last.date))}</div><div style="font-size:28px;font-weight:800;line-height:1.1">${f1(avg)} <span class="sub" style="display:inline;font-size:13px">середнє${d!=null&&Math.abs(d)>=.05?` · <b style="color:${d>0?'var(--up)':'var(--r)'}">${d>0?'+':'−'}${f1(Math.abs(d))}</b>`:''}</span></div>
- ${hi&&lo&&hi!==lo?`<div class="sub" style="margin-top:6px;line-height:1.45">Найвище: <b style="color:var(--ink)">${esc(hi.name)} ${last.vals[hi.id]}</b><br>Найнижче: <b style="color:var(--ink)">${esc(lo.name)} ${last.vals[lo.id]}</b></div>`:''}`}
+ ${hi&&lo&&hi!==lo?`<div class="sub" style="margin-top:6px;line-height:1.45">Найвище: <b style="color:var(--ink)">${esc(hi.name)} ${fv(last.vals[hi.id])}</b><br>Найнижче: <b style="color:var(--ink)">${esc(lo.name)} ${fv(last.vals[lo.id])}</b></div>`:''}`}
 function wheelPair(w){const runs=wheelRuns(w);const last=runs[runs.length-1]||null;const prev=runs.length>1?runs[runs.length-2]:null;return {last,prev}}
 function wheelSlide(w){const p=get('programs',w.programId);const done=wheelDone(w);const {last,prev}=wheelPair(w);const N=sectorsOf(w).length;
  return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${done?'var(--line)':'var(--am)'}"><div class="prog">${p?esc(p.name):'Колесо балансу'}</div><div style="font-size:17px;font-weight:800;margin-top:2px">${esc(w.name)}${done?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div>
@@ -611,7 +612,7 @@ function wheelSlide(w){const p=get('programs',w.programId);const done=wheelDone(
 function wheelTile(w){const p=get('programs',w.programId);const {last,prev}=wheelPair(w);const ss=sectorsOf(w);
  return `<section class="card" aria-label="${esc(w.name)}"><div class="row between" style="align-items:flex-start"><div><div class="prog">${p?esc(p.name):'Без програми'}</div><h2 style="margin-top:2px">${esc(w.name)}</h2><p class="sub" style="margin-top:2px">${esc(remText(w))}</p></div><button class="ib" data-act="editwheel" data-id="${w.id}" aria-label="Редагувати колесо">${ic('edit')}</button></div>
  <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},prev?prev.vals:null,{size:150})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
- <ul class="wzl" style="margin-top:12px">${ss.map((c,k)=>{const v=last&&last.vals[c.id];const pv=prev&&prev.vals[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${v??'—'}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+Math.abs(d)}</small></li>`}).join('')}</ul>
+ <ul class="wzl" style="margin-top:12px">${ss.map((c,k)=>{const v=last&&last.vals[c.id];const pv=prev&&prev.vals[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${fv(v)}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+fv(Math.abs(d))}</small></li>`}).join('')}</ul>
  <button class="btn ghost wide" data-act="wiz" data-w="${w.id}">Оцінити зараз</button></section>`}
 /* wizard */
 const rmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -634,11 +635,11 @@ function wzStep(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const ss=
  else if(i<N){const c=ss[i];const pv=z.prev&&z.prev[c.id];const cur=z.vals[c.id];
   h=`<div class="wzst" style="--c:${hcol(i)}"><p class="wzk">Сфера ${i+1} з ${N}</p><h1 class="wzt" tabindex="-1" style="color:${hcol(i)}">${esc(c.name)}</h1><p class="wzd" style="margin-bottom:0">Наскільки ти задоволена цією сферою зараз?</p>
   ${spMarkup(c,i,pv)}
-  <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${pv}</b> — пунктирна позначка ліворуч`:''}</p>
+  <p class="wzd" style="margin:2px 0 0;min-height:22px;font-size:14px">${pv!=null?`Минулого разу: <b style="color:var(--ink)">${fv(pv)}</b> — пунктирна позначка ліворуч`:''}</p>
   <div class="row between" style="margin-top:8px">${i>0?`<button class="link" data-act="wzgo" data-d="-1">${ic('left')}Назад</button>`:'<span></span>'}<button class="wznext ${cur!=null?'on':''}" id="wznext" data-act="wzgo" data-d="1"><span id="wznl">${cur!=null?(i===N-1?'Підсумок':'Далі'):'Пропустити'}</span>${ic('right')}</button></div></div>`}
  else{const avg=wAvg(w,z.vals),pa=z.prev?wAvg(w,z.prev):null;const n=Object.keys(z.vals).filter(k=>ss.some(c=>c.id===k)).length;
   h=`<div class="wzst"><p class="wzk">Готово</p><h1 class="wzt" tabindex="-1">Твоє колесо сьогодні</h1><p class="wzd">Середнє: <b style="color:var(--ink);font-size:18px">${f1(avg)}</b>${pa!=null?` · ${esc(dShort(z.prevDate))} було ${f1(pa)}`:''}${n<N?` · оцінено ${n} з ${N}`:''}</p>
-  <ul class="wzl">${ss.map((c,k)=>{const v=z.vals[c.id],pv=z.prev&&z.prev[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${v??'—'}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+Math.abs(d)}</small></li>`}).join('')}</ul>
+  <ul class="wzl">${ss.map((c,k)=>{const v=z.vals[c.id],pv=z.prev&&z.prev[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${fv(v)}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+fv(Math.abs(d))}</small></li>`}).join('')}</ul>
   <button class="btn wide big" data-act="wzsave"${n?'':' disabled'}>Зберегти</button><button class="link" style="margin:8px auto 0;display:flex" data-act="wzgo" data-d="-1">${ic('left')}Змінити оцінки</button></div>`}
  const b=$('#wzbody');b.innerHTML=h;b.firstElementChild.classList.add(z.dir<0?'back':'fwd');$('#wiz').classList.toggle('steps',i>=0&&i<N);wzWheel(i>=N);if(i>=0&&i<N)spInit(ss[i],i);const t=b.querySelector('.wzt');if(t)try{t.focus({preventScroll:true})}catch(e){}}
 function wzGo(d){const z=ui.wz;if(!z)return;clearTimeout(z.adv);const N=sectorsOf(get('wheels',z.w)).length;z.dir=d;z.i=Math.max(0,Math.min(N,z.i+d));wzStep()}
@@ -651,7 +652,8 @@ function spPaths(p){let f='',b='',side=null,last='';if(p<=0)return {f,b};const n
   if(sd!==side){if(side!==null){if(side)f+=' L'+pt;else b+=' L'+pt}if(sd)f+=' M'+(last||pt)+' L'+pt;else b+=' M'+(last||pt)+' L'+pt;side=sd}else if(sd)f+=' L'+pt;else b+=' L'+pt;last=pt}
  return {f,b}}
 const spT=(c,v)=>{const [a,b]=rng(c);return (v-a)/(b-a)};
-const spV=(c,t)=>{const [a,b]=rng(c);return a+Math.round(Math.max(0,Math.min(1,t))*(b-a))};
+const spV=(c,t)=>{const [a,b]=rng(c);return a+Math.round(Math.max(0,Math.min(1,t))*(b-a)*2)/2};
+const fv=v=>v==null?'—':String(v).replace('.',',');
 function spWord(c,t){if(t<=.12)return c.low||'зовсім ні';if(t>=.92)return c.high||'повністю';return ['слабко','так собі','нормально','добре','дуже добре'][Math.min(4,Math.floor((t-.12)/.8*5))]}
 const spY=t=>SP.yb-(SP.yb-SP.yt)*t;const spR=t=>SP.r0+(SP.r1-SP.r0)*t;
 function spMarkup(c,i,pv){const col=hcol(i);const base=spPaths(1);const ns=nums(c);const [a,b]=rng(c);
@@ -674,14 +676,14 @@ function spSet(t,live){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc;t=Math.max
  const sf=$('#spsf');sf.setAttribute('cy',y.toFixed(1));sf.setAttribute('rx',rr.toFixed(1));sf.setAttribute('ry',(rr*SP.k).toFixed(1));sf.classList.toggle('on',!!z.touched);
  $('#spk').setAttribute('transform',`translate(${SP.cx} ${y.toFixed(1)}) scale(${live?1.12:1})`);$('#sph').setAttribute('transform',`translate(${SP.cx} ${y.toFixed(1)})`);
  if(z.touched){const v=spV(c,t);document.querySelectorAll('#spw .spd').forEach(d=>{const lv=+d.dataset.lv;d.classList.toggle('on',lv<=v);d.classList.toggle('cur',lv===v)});
-  const n=$('#spn');if(n.textContent!==String(v)){n.textContent=v;n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump');if(live&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
-  $('#spl').textContent=spWord(c,spT(c,v));const w=$('#spw');w.setAttribute('aria-valuenow',v);w.setAttribute('aria-valuetext',v+', '+spWord(c,spT(c,v)))}
+  const n=$('#spn');if(n.textContent!==fv(v)){n.textContent=fv(v);n.classList.toggle('half',v%1!==0);n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump');if(live&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
+  $('#spl').textContent=spWord(c,spT(c,v));const w=$('#spw');w.setAttribute('aria-valuenow',v);w.setAttribute('aria-valuetext',fv(v)+', '+spWord(c,spT(c,v)))}
 }
 function spTween(to,ms,done){const z=ui.wz;const from=z.t||0;if(rmo()||ms<=0||Math.abs(to-from)<.001){spSet(to,false);done&&done();return}const t0=performance.now();const id=z.tw=Math.random();
  const ease=x=>1-Math.pow(1-x,3);const step=n=>{if(!ui.wz||ui.wz.tw!==id)return;const k=Math.min(1,(n-t0)/ms);spSet(from+(to-from)*ease(k),k<1);if(k<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step)}
 function spCommit(v){const z=ui.wz;if(!z||!z.sc)return;const c=z.sc,i=z.si;z.vals[c.id]=v;const pg=document.querySelectorAll('#wzprog i')[i];if(pg)pg.style.background=hcol(i);
  const nb=$('#wznext');if(nb){nb.classList.add('on');$('#wznl').textContent=i===sectorsOf(get('wheels',z.w)).length-1?'Підсумок':'Далі'}}
-function spGoTo(v){const z=ui.wz;if(!z||!z.sc||!nums(z.sc).includes(v))return;z.touched=true;$('#sph').classList.add('off');spTween(spT(z.sc,v),380,()=>spCommit(v))}
+function spGoTo(v){const z=ui.wz;if(!z||!z.sc)return;const [a0,b0]=rng(z.sc);if(!(v>=a0&&v<=b0)||v*2!==Math.round(v*2))return;z.touched=true;$('#sph').classList.add('off');spTween(spT(z.sc,v),380,()=>spCommit(v))}
 function spInit(c,i){const z=ui.wz;z.sc=c;z.si=i;z.tw=0;const cur=z.vals[c.id];z.touched=cur!=null;z.t=0;const w=$('#spw');
  if(cur!=null){$('#sph').classList.add('off');spSet(0,false);spTween(spT(c,cur),rmo()?0:650)}else{spSet(0,false);const n=$('#spn');n.textContent='';}
  let drag=null;
@@ -695,7 +697,7 @@ function spInit(c,i){const z=ui.wz;z.sc=c;z.si=i;z.tw=0;const cur=z.vals[c.id];z
   const v=spV(c,z.t);spTween(spT(c,v),220,()=>spCommit(v))};
  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
  w.addEventListener('keydown',e=>{const [a,b]=rng(c);const v0=z.touched?spV(c,z.t):null;let v=null;
-  if(e.key==='ArrowUp'||e.key==='PageUp')v=v0==null?a:Math.min(b,v0+1);else if(e.key==='ArrowDown'||e.key==='PageDown')v=v0==null?a:Math.max(a,v0-1);else if(e.key==='Home')v=a;else if(e.key==='End')v=b;
+  const st=e.key.startsWith('Page')?1:.5;if(e.key==='ArrowUp'||e.key==='PageUp')v=v0==null?a:Math.min(b,v0+st);else if(e.key==='ArrowDown'||e.key==='PageDown')v=v0==null?a:Math.max(a,v0-st);else if(e.key==='Home')v=a;else if(e.key==='End')v=b;
   if(v!=null){e.preventDefault();e.stopPropagation();spGoTo(v)}})}
 function wzSave(){const z=ui.wz;if(!z)return;const w=get('wheels',z.w);const T=today();let n=0;
  sectorsOf(w).forEach(c=>{const v=z.vals[c.id];if(v==null)return;L('measures').forEach(m=>{if(m.critId===c.id&&m.kind==='check'&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});measure(c.id,v,'check');n++});
