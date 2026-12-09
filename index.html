@@ -108,6 +108,30 @@ nav#tabs button.on{color:var(--t)}
 .think{display:flex;align-items:center;gap:12px;padding:16px;color:var(--mut)}.think i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--t);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .act{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-size:15px;line-height:1.4}.act svg.i{color:var(--t);margin-top:1px}
+/* desktop: side menu, Today + Tasks side by side, cards in a grid, dialogs centred */
+.dbrand{display:none}
+@media (min-width:1024px){
+ #app{max-width:none;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border:0}
+ #view{grid-column:2;grid-row:1;padding:32px clamp(24px,3vw,48px) 48px}
+ #view.split{padding:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ #view.split>.dcol{overflow-y:auto;padding:32px clamp(20px,2.4vw,40px) 64px;min-height:0}
+ #view.split>.dcol+.dcol{border-left:1px solid var(--line);background:color-mix(in srgb,var(--card) 35%,var(--bg))}
+ nav#tabs{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:28px 14px;background:var(--card)}
+ nav#tabs .dbrand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;padding:0 12px 22px;color:var(--ink)}
+ nav#tabs .dbrand span{width:34px;height:34px;border-radius:10px;background:var(--tl);color:var(--t);display:grid;place-items:center}
+ nav#tabs button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:0 14px;min-height:46px;border-radius:12px;flex:none}
+ nav#tabs button.on{background:var(--tl);color:var(--td)}
+ nav#tabs button:hover:not(.on){background:var(--soft)}
+ .fab{right:32px;bottom:32px}
+ #sheet{align-items:center;justify-content:center;padding:24px}
+ #sheet .pane{max-width:620px;max-height:88%;border-radius:22px;padding:24px}
+ #toast{bottom:40px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
+ .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px;align-items:start}.pcards>section{margin-top:0!important}
+ .gpage{max-width:1100px}
+ .gpage .gcols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+ h1{font-size:34px}
+}
 @media (min-width:600px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 </style>
 </head>
@@ -369,22 +393,22 @@ function goalTile(g,opt={}){const p=prgOf(g);const pr=prog(g);const h=lastHill(g
 function vGoals(){if(ui.goal)return vGoal();
  const gs=L('goals').slice().sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:a.name.localeCompare(b.name,'uk'));
  return `${demoNote()}<div class="row between"><h1>Цілі</h1><button class="btn" data-act="newgoal">${ic('plus')}Ціль</button></div>
- ${gs.length?`<div class="stack" style="margin-top:16px">${gs.map(g=>goalTile(g)).join('')}</div>`:'<div class="empty">Цілей ще немає.<br><button class="btn" style="margin-top:12px" data-act="newgoal">Створити першу ціль</button></div>'}`}
+ ${gs.length?`<div class="stack cards" style="margin-top:16px">${gs.map(g=>goalTile(g)).join('')}</div>`:'<div class="empty">Цілей ще немає.<br><button class="btn" style="margin-top:12px" data-act="newgoal">Створити першу ціль</button></div>'}`}
 function vGoal(){const g=get('goals',ui.goal);if(!g){ui.goal=null;return vGoals()}const p=prgOf(g);const pr=prog(g);const hs=L('hills').filter(h=>h.goalId===g.id).sort((a,b)=>b.ts-a.ts);
  const free=tasksOf(g).filter(t=>!t.listId||!get('lists',t.listId));const ord=a=>a.sort((x,y)=>(x.done-y.done)||((x.due||'9')<(y.due||'9')?-1:1));
- return `<div class="row" style="margin:-10px 0 6px -10px"><button class="ib" data-act="back" aria-label="Назад">${ic('left')}</button><span class="sub">${ui.from==='programs'?'Програми':'Цілі'}</span><span style="flex:1"></span><button class="ib" data-act="editgoal" data-id="${g.id}" aria-label="Редагувати ціль">${ic('edit')}</button></div>
+ return `<div class="gpage"><div class="row" style="margin:-10px 0 6px -10px"><button class="ib" data-act="back" aria-label="Назад">${ic('left')}</button><span class="sub">${ui.from==='programs'?'Програми':'Цілі'}</span><span style="flex:1"></span><button class="ib" data-act="editgoal" data-id="${g.id}" aria-label="Редагувати ціль">${ic('edit')}</button></div>
  ${p?`<button class="link" data-act="openprog" data-id="${p.id}" style="padding:0;min-height:28px">${esc(p.name)}</button>`:'<div class="prog" style="color:var(--mut)">Без програми</div>'}
  <h1 style="font-size:27px;margin-top:2px">${esc(g.name)}</h1>
  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${sharedChip(g)}${g.due?`<span class="chip c-m">до ${esc(dShort(g.due))}</span>`:''}<span class="chip c-m">${pr.d} з ${pr.n} задач</span></div>
  ${g.desc?`<p style="font-size:15px;line-height:1.5;margin:12px 0 0">${esc(g.desc)}</p>`:''}
- ${g.hill?`<div class="sec">Хіл-чарт</div><div class="card">${hill(g)}${hs.length?`<div class="stack" style="gap:8px;margin-top:6px">${hs.map((h,j)=>`<div class="row" style="align-items:flex-start;gap:10px;font-size:14px"><i style="flex:none;width:12px;height:12px;border-radius:6px;margin-top:4px;background:${hcol(hs.length-1-j)}"></i><span><b>${esc(dShort(h.date))}</b>${h.by&&h.by!==me()?' · '+esc(h.by.split('@')[0]):''}${h.note?' — '+esc(h.note):''}</span></div>`).join('')}</div>`:'<p class="sub">Статус зʼявиться після першої виконаної задачі.</p>'}</div>`:''}
+ <div class="gcols"><div>${g.hill?`<div class="sec">Хіл-чарт</div><div class="card">${hill(g)}${hs.length?`<div class="stack" style="gap:8px;margin-top:6px">${hs.map((h,j)=>`<div class="row" style="align-items:flex-start;gap:10px;font-size:14px"><i style="flex:none;width:12px;height:12px;border-radius:6px;margin-top:4px;background:${hcol(hs.length-1-j)}"></i><span><b>${esc(dShort(h.date))}</b>${h.by&&h.by!==me()?' · '+esc(h.by.split('@')[0]):''}${h.note?' — '+esc(h.note):''}</span></div>`).join('')}</div>`:'<p class="sub">Статус зʼявиться після першої виконаної задачі.</p>'}</div>`:''}
  <div class="sec">Задачі</div><div class="card">
  ${ord(free).map(t=>taskLine(t,{all:true})).join('')||(listsOf(g).length?'':'<p class="sub">Задач ще немає.</p>')}
  ${listsOf(g).map(l=>{const ts=ord(tasksOf(g).filter(t=>t.listId===l.id));return `<div class="row between" style="margin-top:14px"><b style="font-size:14px">${esc(l.name)}</b><span class="sub">${ts.filter(t=>t.done).length}/${ts.length}</span></div>${ts.map(t=>taskLine(t,{all:true})).join('')||'<p class="sub">Порожній список</p>'}`}).join('')}
  <form data-form="addtask" data-g="${g.id}" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"><label for="nt" style="position:absolute;left:-9999px">Нова задача</label><input class="in" id="nt" placeholder="Нова задача…" autocomplete="off">
  <div class="row" style="gap:8px"><select class="in" id="nt_list" aria-label="Список" style="flex:1">${['<option value="">Без списку</option>',...listsOf(g).map(l=>`<option value="${l.id}"${ui.lastList===l.id?' selected':''}>${esc(l.name)}</option>`)].join('')}</select><input class="in" type="date" id="nt_due" aria-label="Дата" style="flex:1"></div>
- <div class="two"><button class="btn" type="submit">${ic('plus')}Задача</button><button class="btn ghost" type="button" data-act="newlist" data-g="${g.id}">Новий список</button></div></form></div>
- ${critsOf(g).length?`<div class="sec">Критерії</div><div class="stack">${critsOf(g).map(c=>critCard(c,g)).join('')}</div>`:p&&critsOfP(p).length?`<p class="sub" style="margin-top:16px">У програмі є критерії — привʼяжи їх у редагуванні цілі.</p>`:''}`}
+ <div class="two"><button class="btn" type="submit">${ic('plus')}Задача</button><button class="btn ghost" type="button" data-act="newlist" data-g="${g.id}">Новий список</button></div></form></div></div><div>
+ ${critsOf(g).length?`<div class="sec">Критерії</div><div class="stack cards">${critsOf(g).map(c=>critCard(c,g)).join('')}</div>`:p&&critsOfP(p).length?`<p class="sub" style="margin-top:16px">У програмі є критерії — привʼяжи їх у редагуванні цілі.</p>`:''}</div></div></div>`}
 function critCard(c,g){const ms=meas(c.id);const last=ms[ms.length-1];const pairs=g?ms.filter(m=>m.kind==='after'&&m.goalId===g.id).slice(-3).reverse().map(a=>{const b=ms.filter(m=>m.kind==='before'&&m.goalId===a.goalId&&m.date===a.date).pop();return b?{b:b.value,a:a.value,d:a.date}:null}).filter(Boolean):[];
  return `<div class="card"><div class="row between"><b style="font-size:15px">${esc(c.name)}</b>${last?`<span class="chip c-t">${last.value} з ${rng(c)[1]}</span>`:''}</div>
  <p class="sub" style="margin-top:2px">${esc(rng(c)[0]+' '+(c.low||''))} … ${esc(rng(c)[1]+' '+(c.high||''))}${critMode(c)==='time'?' · '+esc(remText(c)):' · до і після задач'}</p>${chart(c,28,g)}
@@ -394,17 +418,17 @@ const remText=c=>{const d=c.remind.days||[];return (d.length===7?'щодня':d.
 /* ---------- programs ---------- */
 function vPrograms(){const ps=L('programs');
  return `${demoNote()}<div class="row between"><h1>Програми</h1><div class="row" style="gap:4px"><button class="ib" data-act="settings" aria-label="Налаштування й акаунт">${ic('gear')}</button><button class="btn" data-act="newprog">${ic('plus')}Програма</button></div></div>
- ${ps.length?ps.map(p=>{const gs=goalsOf(p);const cs=critsOfP(p);return `<section class="card" style="margin-top:16px" aria-label="${esc(p.name)}">
+ ${ps.length?'<div class="pcards" style="margin-top:16px">'+ps.map(p=>{const gs=goalsOf(p);const cs=critsOfP(p);return `<section class="card" style="margin-top:16px" aria-label="${esc(p.name)}">
  <div class="row between" style="align-items:flex-start"><div><h2>${esc(p.name)}</h2>${sharedChip(p)?`<div style="margin-top:6px">${sharedChip(p)}</div>`:''}${p.start||p.end?`<p class="sub" style="margin-top:2px">${p.start?esc(dShort(p.start)):'…'} — ${p.end?esc(dShort(p.end)):'…'}</p>`:''}</div><button class="ib" data-act="editprog" data-id="${p.id}" aria-label="Редагувати програму">${ic('edit')}</button></div>
  ${p.desc?`<p style="font-size:14px;line-height:1.5;margin:8px 0 0;color:var(--mut)">${esc(p.desc)}</p>`:''}
  ${cs.length?`<div class="sec">Критерії</div>${cs.map(c=>`<div style="margin-bottom:10px"><div class="row between"><b style="font-size:14px">${esc(c.name)}</b><span class="sub" style="font-size:11px">${critMode(c)==='time'?esc(remText(c)):'до і після задач'}</span></div>${chart(c,28)}</div>`).join('')}`:''}
  <div class="sec">Цілі</div>${gs.length?`<div class="stack">${gs.map(g=>{const h=lastHill(g);const pr=prog(g);return `<button class="gl" data-act="opengoal" data-id="${g.id}" data-from="programs" style="background:var(--soft);border-radius:14px;padding:12px;color:inherit"><div class="row between"><b style="font-size:15px">${esc(g.name)}</b>${ic('right')}</div>${g.hill?hill(g):''}<div class="sub">${pr.d} з ${pr.n} задач${g.due?' · до '+esc(dShort(g.due)):''}${h&&h.note?' · '+esc(h.note):''}</div></button>`}).join('')}</div>`:'<p class="sub">Цілей ще немає.</p>'}
- <button class="btn ghost wide" style="margin-top:10px" data-act="newgoal" data-p="${p.id}">${ic('plus')}Ціль у програму</button></section>`}).join(''):'<div class="empty">Програм ще немає. Програма обʼєднує цілі й критерії, за якими видно зміни.<br><button class="btn" style="margin-top:12px" data-act="newprog">Створити програму</button></div>'}`}
+ <button class="btn ghost wide" style="margin-top:10px" data-act="newgoal" data-p="${p.id}">${ic('plus')}Ціль у програму</button></section>`}).join('')+'</div>':'<div class="empty">Програм ще немає. Програма обʼєднує цілі й критерії, за якими видно зміни.<br><button class="btn" style="margin-top:12px" data-act="newprog">Створити програму</button></div>'}`}
 
 /* ---------- render ---------- */
-const demoNote=()=>DEMO?`<div class="demo">Демо з прикладами. Зміни зберігаються лише на цьому пристрої.</div>`:'';
+const demoNote=()=>DEMO&&!ui.noDemo?`<div class="demo">Демо з прикладами. Зміни зберігаються лише на цьому пристрої.</div>`:'';
 function tabsHtml(){const t=[['today','sun','Сьогодні'],['tasks','list','Задачі'],['goals','target','Цілі'],['programs','layers','Програми']];
- $('#tabs').innerHTML=t.map(([k,i,l])=>`<button data-act="tab" data-t="${k}" class="${ui.tab===k||(ui.goal&&k==='goals'&&ui.tab==='goals')?'on':''}" aria-current="${ui.tab===k?'page':'false'}">${ic(i)}${l}</button>`).join('')}
+ $('#tabs').innerHTML=`<div class="dbrand"><span>${ic('target')}</span>Цілі</div>`+t.map(([k,i,l])=>`<button data-act="tab" data-t="${k}" class="${ui.tab===k||(ui.goal&&k==='goals'&&ui.tab==='goals')?'on':''}" aria-current="${ui.tab===k?'page':'false'}">${ic(i)}${l}</button>`).join('')}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function render(){const v=$('#view');const before={};document.querySelectorAll('article[data-key]').forEach(a=>before[a.dataset.key]=[a.offsetHeight,+a.dataset.fin]);
  renderNow();
@@ -412,14 +436,17 @@ function render(){const v=$('#view');const before={};document.querySelectorAll('
  document.querySelectorAll('article[data-key]').forEach(a=>{const b0=before[a.dataset.key];if(!b0||+a.dataset.fin<=b0[1])return;if(calm()){keepInView(a,a.offsetHeight);return}const h0=b0[0];const h1=a.offsetHeight;a.style.overflow='hidden';keepInView(a,h1);
   a.animate([{height:h0+'px',opacity:.55,transform:'translateY(6px)'},{height:h1+'px',opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'}).onfinish=()=>{a.style.overflow=''}})}
 /* after a card folds, bring it fully into view so the next tap is easy */
-function keepInView(a,h){const v=$('#view');const vr=v.getBoundingClientRect(),r=a.getBoundingClientRect();const top=r.top-vr.top,pad=12;
+function keepInView(a,h){const v=a.closest('.dcol')||$('#view');const vr=v.getBoundingClientRect(),r=a.getBoundingClientRect();const top=r.top-vr.top,pad=12;
  let d=0;if(top<pad)d=top-pad;else if(top+h>vr.height-pad)d=Math.min(top-pad,top+h-vr.height+pad);
  if(d)v.scrollTo({top:v.scrollTop+d,behavior:calm()?'auto':'smooth'})}
-function renderNow(){const v=$('#view');const st=v.scrollTop;tabsHtml();
- v.innerHTML=({today:vToday,tasks:vTasks,goals:vGoals,programs:vPrograms}[ui.tab])();v.scrollTop=st;
+const isDesk=()=>matchMedia('(min-width:1024px)').matches;
+function renderNow(){const v=$('#view');const st=v.scrollTop;const cs=[...v.querySelectorAll('.dcol')].map(c=>c.scrollTop);tabsHtml();
+ const split=isDesk()&&ui.tab==='today';v.classList.toggle('split',split);
+ if(split){v.innerHTML=`<section class="dcol" aria-label="Сьогодні">${vToday()}</section><section class="dcol" aria-label="Задачі">${(()=>{ui.noDemo=true;try{return vTasks()}finally{ui.noDemo=false}})()}</section>`;v.querySelectorAll('.dcol').forEach((c,i)=>{if(cs[i]!=null)c.scrollTop=cs[i]})}
+ else{v.innerHTML=({today:vToday,tasks:vTasks,goals:vGoals,programs:vPrograms}[ui.tab])();v.scrollTop=st}
  const rc=$('#rcar');if(rc){const w=()=>rc.clientWidth-36+10;ui.rs=Math.min(ui.rs,rc.children.length-1);rc.scrollLeft=ui.rs*w();rc.onscroll=()=>{const i=Math.round(rc.scrollLeft/w());if(i!==ui.rs){ui.rs=i;const l=$('#rsl');if(l)l.textContent=i+1}}}
  bindHills()}
-function go(tab){ui.tab=tab;ui.goal=null;closeSheet();$('#view').scrollTop=0;render()}
+function go(tab){if(tab==='tasks'&&isDesk()&&ui.tab==='today'){const c=document.querySelectorAll('.dcol')[1];if(c){c.scrollTo({top:0,behavior:'smooth'});return}}ui.tab=tab;ui.goal=null;closeSheet();$('#view').scrollTop=0;render()}
 
 /* hill dragging */
 function bindHills(){document.querySelectorAll('svg[data-hill]').forEach(svg=>{const gid=svg.dataset.hill;
