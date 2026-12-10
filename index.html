@@ -496,7 +496,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210111750';let updAt=0,updWaiting=false;
+const BUILD='20261210112009';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -1117,11 +1117,9 @@ note:id=>{const n=id?get('notes',id):{text:''};if(!n)return '';const qt=n.q||(n.
  <label class="f">Текст<textarea class="in" id="n_text" required maxlength="${NMAX}" rows="7">${esc(n.text)}</textarea></label><p class="sub" id="n_cnt" style="margin:-6px 0 12px;text-align:right">${n.text.length} / ${NMAX}</p>
  <button class="btn wide" type="submit">Зберегти</button>${id?`<button type="button" class="btn danger wide" style="margin-top:8px" data-act="delnote" data-id="${id}">${ic('trash')}Видалити нотатку</button>`:''}</form>`},
 wheel:id=>{const w=id?get('wheels',id):{name:'',programId:'',min:1,max:10,remind:{days:[6],time:'19:00'}};if(!w)return '';const ss=id?sectorsOf(w):WTPL.map(n=>({name:n}));const r0=w.remind||{days:[],time:'19:00'};
- const row=(c,k)=>`<div class="row" data-sec="${c.id||'new'}" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" value="${esc(c.name||'')}" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;
  return `${hdr(id?'Колесо балансу':'Нове колесо')}<form data-form="wheel" data-id="${id||''}">
  
- <div class="sec">Сфери</div><div id="w_secs">${ss.map(row).join('')}</div><button type="button" class="btn ghost wide" data-act="secadd">${ic('plus')}Сфера</button>
- <div class="two" style="margin-top:14px"><label class="f">Шкала від<select class="in" id="w_min">${[...Array(10)].map((_,i)=>`<option${rng(w)[0]===i?' selected':''}>${i}</option>`).join('')}</select></label><label class="f">до<select class="in" id="w_max">${[...Array(10)].map((_,i)=>`<option${rng(w)[1]===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label></div>
+ <div class="sec">Сфери</div><ul class="wzl" style="margin:0 0 6px">${ss.map((c,k)=>`<li><i style="width:10px;height:10px;border-radius:3px;flex:none;background:${hcol(k)}"></i><span>${esc(c.name)}</span></li>`).join('')}</ul><p class="sub" style="margin:0 0 16px">Сфери та шкала 1–10 фіксовані.</p>
  <div style="font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px">Коли оцінювати</div><div class="wd" role="group" aria-label="Дні оцінки">${WDS.map((d,i)=>`<label><input type="checkbox" data-wday="${i}"${(r0.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
  <label class="f" style="margin-top:10px">Час, від якого картка зʼявиться на «Сьогодні»<input class="in" type="time" id="w_time" value="${esc(r0.time||'19:00')}"></label>
  <button class="btn wide" type="submit">Зберегти</button>${id?`<button type="button" class="btn danger wide" style="margin-top:8px" data-act="delwheel" data-id="${id}">${ic('trash')}Видалити колесо</button>`:''}</form>`},
@@ -1322,8 +1320,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'wzsave':wzSave();break;
  case 'newwheel':showSheet('wheel',theWheel()?theWheel().id:undefined);break;
  case 'editwheel':showSheet('wheel',ds.id);break;
- case 'secadd':{const box=$('#w_secs');const k=box.children.length;const d=document.createElement('div');d.innerHTML=`<div class="row" data-sec="new" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;const el=d.firstElementChild;box.appendChild(el);el.querySelector('input').focus();break}
- case 'secdel':{const row=b.closest('[data-sec]');if(row)row.remove();break}
  case 'delwheel':{const w=get('wheels',ds.id);if(!w)break;ask('Видалити колесо «'+w.name+'»? Історія оцінок теж зникне.','Видалити',()=>{w.del=true;touch(w);sectorsOf(w).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Колесо видалено')});break}
  case 'pmode':ui.pmode=ds.m;render();break;
  case 'pwmore':ui.pwb=(ui.pwb||0)+4;render();break;
@@ -1396,8 +1392,8 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
  if(k==='question'){const text=v('#q_text');if(!text)return;const o={text,programId:v('#q_prog'),remind:{days:[...f.querySelectorAll('[data-qday]:checked')].map(x=>+x.dataset.qday),time:v('#q_time')||'20:00'},sp:''};
   let q=f.dataset.id?get('questions',f.dataset.id):null;if(q){Object.assign(q,o);touch(q)}else{add('questions',o);ui.nqo=true}persist();closeSheet();render();toast('Запитання збережено')}
  if(k==='note'){const text=v('#n_text').slice(0,NMAX);if(!text)return;let n=f.dataset.id?get('notes',f.dataset.id):null;if(n){n.text=text;touch(n)}else add('notes',{qId:'',q:'',text,date:today(),ts:now(),by:me(),sp:''});persist();closeSheet();render();toast('Нотатку збережено')}
- if(k==='wheel'){const name='Колесо балансу';const rows=[...f.querySelectorAll('[data-sec]')].map(el=>({id:el.dataset.sec,name:el.querySelector('input').value.trim()})).filter(x=>x.name);if(!rows.length){toast('Додай хоча б одну сферу');return}
-  let mn=+v('#w_min'),mx=+v('#w_max');if(!(mx>mn)){mn=1;mx=10}const pid='';const o={name,programId:pid,min:mn,max:mx,remind:{days:[...f.querySelectorAll('[data-wday]:checked')].map(x=>+x.dataset.wday),time:v('#w_time')||'19:00'}};
+ if(k==='wheel'){const name='Колесо балансу';const ex=f.dataset.id?get('wheels',f.dataset.id):null;const rows=ex?sectorsOf(ex).map(c=>({id:c.id,name:c.name})):WTPL.map(n=>({id:'new',name:n}));
+  const mn=1,mx=10;const pid='';const o={name,programId:pid,min:mn,max:mx,remind:{days:[...f.querySelectorAll('[data-wday]:checked')].map(x=>+x.dataset.wday),time:v('#w_time')||'19:00'}};
   let w=f.dataset.id?get('wheels',f.dataset.id):null;if(w){Object.assign(w,o);touch(w)}else w=add('wheels',o);const nsp=pid?((get('programs',pid)||{}).sp||''):'';if((w.sp||'')!==nsp){w.sp=nsp;touch(w)}
   const keep=new Set();rows.forEach((x,i)=>{const co={name:x.name,min:mn,max:mx,ord:i,programId:pid,wheelId:w.id,ba:false,remind:{on:false,days:[],time:''}};let c=x.id!=='new'?get('criteria',x.id):null;if(c){Object.assign(c,co);if((c.sp||'')!==nsp)c.sp=nsp;touch(c)}else c=add('criteria',co);keep.add(c.id)});
   sectorsOf(w).forEach(c=>{if(!keep.has(c.id)){c.del=true;touch(c)}});persist();closeSheet();render();toast('Колесо збережено')}
