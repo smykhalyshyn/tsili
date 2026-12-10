@@ -179,6 +179,35 @@ body.sdragging,body.sdragging *{cursor:grabbing!important;user-select:none;-webk
 #utoast.on{display:flex}#utoast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #utoast button{flex:none;min-height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:14px;padding:0 12px}
 @media (min-width:1024px){#utoast{bottom:40px}}
+
+/* plan: months & years */
+.mons,.yrs{display:flex;flex-direction:column;gap:10px}
+.mon,.yc{background:var(--card);border-radius:16px;padding:8px 10px 10px;box-shadow:0 1px 2px rgba(28,31,36,.06)}
+.mon.cur,.yc.cur{box-shadow:0 0 0 2px var(--t)}.mon.past{opacity:.6}
+.mon.over,.yc.over{box-shadow:0 0 0 2px var(--t),0 6px 18px rgba(28,31,36,.12)}
+.mon-h,.yc-h{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 4px}
+.mon-h i{width:10px;height:10px;border-radius:50%;background:var(--mc);flex:none}
+.mon-h b{font-size:16px;font-weight:800;color:light-dark(var(--mc),color-mix(in srgb,var(--mc) 62%,#fff))}
+.mon-h span{font-size:13px;font-weight:700;color:var(--mut)}
+.mon-h em,.yc-h em{white-space:nowrap;font-style:normal;font-size:11px;font-weight:800;color:var(--td);background:var(--tl);border-radius:6px;padding:2px 6px}
+.mon-h small,.yc-h small{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut)}
+.mon-b{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.mon .emp,.yc .emp{min-height:38px;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mut);margin-top:4px}
+.mchip{background:var(--soft);box-shadow:none}.mchip.isp{background:var(--tl)}
+.mchip .mic,.yrow .mic{display:flex;color:var(--mut);padding:0 4px 0 10px}.mchip.isp .mic,.yrow .mic{color:var(--t)}.mic .i{width:16px;height:16px}
+.mchip>small{font-size:12px;font-weight:700;color:var(--mut);flex:none;padding:0 4px}
+.mplan{flex:none;font-size:11px;font-weight:800;color:var(--td);background:var(--tl);border-radius:6px;padding:2px 6px;margin:0 4px}
+.yc-h b{font-size:22px;font-weight:800}
+.ymh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:11px;font-weight:800;text-align:center;margin:4px 0}
+.ymh span{color:light-dark(var(--mc),color-mix(in srgb,var(--mc) 62%,#fff))}.ymh span.now{text-decoration:underline;text-underline-offset:3px}
+.yrow{padding:6px 0;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.yrow-h{display:flex;align-items:center;gap:6px}.yrow-h .mic{padding-left:4px}
+.yrow-h .pnm{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;font-size:14px;font-weight:800;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yrow-h small{font-size:11px;font-weight:700;color:var(--mut);flex:none}.yrow-h .grip{color:var(--mut);display:flex}
+.ybar{position:relative;height:20px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px),var(--line) calc(100%/12))}
+.ybar>div{position:absolute;top:3px;bottom:3px;background:var(--t);display:flex;align-items:center;justify-content:space-between;color:var(--on);font-size:10px;font-weight:800;padding:0 5px;box-sizing:border-box}
+.mmore{margin-top:4px}
+@media (min-width:1024px){.mons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.mons .mmore{grid-column:1/-1}}
 /* wheel analytics */
 .wslg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;font-weight:600;color:var(--mut)}
 .wslg span{display:flex;align-items:center;gap:8px}
@@ -467,7 +496,7 @@ const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measure
 let S=EMPTY();
 const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=15; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=16; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
 const ui={pview:'c',sx:{},scp:null,scg:null,qd:{},qe:{},nq:'',nf:'',tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
@@ -541,7 +570,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210122656';let updAt=0,updWaiting=false;
+const BUILD='20261210124012';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -688,7 +717,7 @@ function pchip(t,D,inS){const g=get('goals',t.goalId);
  return `<div class="pchip ${t.done?'done':''}" data-drag="${t.id}"><button class="pck ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}"><span>${t.done?ic('check',3):''}</span></button>
  <button class="pnm" data-act="ptask" data-id="${t.id}">${esc(t.name)}${inS?'':`<small>${t.due&&t.due<D?'<span style="color:var(--r)">'+esc(dShort(t.due))+'</span> · ':''}${esc(g?g.name:'Вхідні')}</small>`}</button><span class="grip" aria-hidden="true">${ic('grip')}</span></div>`}
 const PX=()=>isDesk()?76:68;
-function vPlan(){if(ui.pmode==='week')return vPlanWeeks();const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px=PX();
+function vPlan(){if(ui.pmode==='week')return vPlanWeeks();if(ui.pmode==='month')return vPlanMonths();if(ui.pmode==='year')return vPlanYears();const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px=PX();
  let h0=7,h1=22;ss.forEach(s=>{h0=Math.min(h0,Math.floor(hm2m(s.start)/60));h1=Math.max(h1,Math.ceil(hm2m(s.end)/60))});h1=Math.min(24,Math.max(h1,h0+1));
  /* hours stretch where a slot holds more tasks than its length fits, so every planned task stays visible */
  const ph={};for(let h=h0;h<h1;h++)ph[h]=px;
@@ -718,7 +747,7 @@ function vPlan(){if(ui.pmode==='week')return vPlanWeeks();const T=today();const 
  <div class="plan">${tray}<div class="tl" id="tl" style="height:${y(h1*60)+2}px">${tl}</div></div>
  ${ss.length?'':'<div class="empty" style="margin-top:-8px">На цей день слотів немає. Натисни на годину на шкалі або «+ Слот».</div>'}`}
 /* ---------- week planning: drag tasks onto a week ---------- */
-const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:280px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тижні']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
+const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:440px;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тижні'],['month','Місяці'],['year','Роки']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
 function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;const n=ui.pwn||14;const ws=[...Array(back+n)].map((_,k)=>addDays(cur,7*(k-back)));
  const all=L('tasks');const open=all.filter(t=>!t.done);
  const free=open.filter(t=>!t.lim).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.name.localeCompare(b.name,'uk'));
@@ -736,6 +765,57 @@ function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;
    <div class="calt">${ts.map(t=>pchip(t,T)).join('')}${ts.length?'':'<div class="emp">Перетягни сюди задачу</div>'}</div></section>`});
  return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">Тижні з неділі по суботу</p><h1>План</h1></div>${back?'':`<button class="btn ghost sm" data-act="pwmore" data-d="-4">${ic('up')}Попередні</button>`}</div>
  <div class="plan">${tray}<div class="wks"><div class="calh" aria-hidden="true"><span></span><div class="cald7">${['Нд','Пн','Вт','Ср','Чт','Пт','Сб'].map(d=>`<span>${d}</span>`).join('')}</div></div>${rows}<div id="wsent" class="sub" style="text-align:center;padding:14px 0">Ще тижні…</div></div></div>`}
+
+/* ---------- plan by months and years: goals and programs ----------
+   placement: an explicit plan (o.pl = {k:'m',v:'YYYY-MM'} | {k:'y',v:'YYYY'}) wins;
+   otherwise a goal goes to the month of its due date; a program with both dates goes to its month
+   (period inside one month) or to every year it touches (2+ months); anything else waits in "Без плану". */
+const mKey=d=>d.slice(0,7);
+const progFull=p=>!!(p.start&&p.end);
+function placeOf(kind,o){if(o.pl&&o.pl.v)return o.pl;
+ if(kind==='g')return o.due?{k:'m',v:mKey(o.due)}:null;
+ if(!progFull(o))return null;const a=o.start<=o.end?o.start:o.end,b=o.start<=o.end?o.end:o.start;
+ if(mKey(a)===mKey(b))return {k:'m',v:mKey(a)};const ys=[];for(let y=+a.slice(0,4);y<=+b.slice(0,4);y++)ys.push(String(y));return {k:'y',v:ys[0],ys}}
+const inMonth=(kind,o,mk)=>{const pl=placeOf(kind,o);return pl&&pl.k==='m'&&pl.v===mk};
+const inYear=(kind,o,y)=>{const pl=placeOf(kind,o);return pl&&pl.k==='y'&&(pl.ys?pl.ys.includes(y):pl.v===y)};
+const unplanned=()=>[...L('goals').filter(g=>!placeOf('g',g)).map(o=>['g',o]),...L('programs').filter(p=>!placeOf('p',p)).map(o=>['p',o])];
+const dMY=d=>{const x=pd(d);return x.getDate()+' '+MSL[x.getMonth()]+' '+String(x.getFullYear()).slice(2)};
+const mLabel=mk=>MFULL[+mk.slice(5)-1]+' '+mk.slice(0,4);
+function mchip(kind,o){const pl=o.pl&&o.pl.v;let meta='';
+ if(pl)meta='<span class="mplan">план</span>';
+ else if(kind==='g'&&o.due)meta=`<small>${pd(o.due).getDate()} ${MSL[pd(o.due).getMonth()]}</small>`;
+ else if(kind==='p'&&progFull(o))meta=`<small>${esc(dMY(o.start))} – ${esc(dMY(o.end))}</small>`;
+ const pr=kind==='g'?prgOf(o):null;
+ return `<div class="pchip mchip ${kind==='p'?'isp':''}" data-drag="${kind}:${o.id}"><span class="mic" aria-hidden="true">${ic(kind==='p'?'layers':'target')}</span><button class="pnm" data-act="${kind==='p'?'editprog':'editgoal'}" data-id="${o.id}">${esc(o.name)}${pr?`<small>${esc(pr.name)}</small>`:''}</button>${meta}<span class="grip" aria-hidden="true">${ic('grip')}</span></div>`}
+function mTray(word){const un=unplanned();
+ return `<section class="ptray" data-drop="mtray" aria-label="Без плану"><button class="pth" data-act="ptray" aria-expanded="${!ui.ptc}"><span>Без плану <span class="sub" style="display:inline">· ${un.length}</span></span><span style="display:flex;transform:rotate(${ui.ptc?90:-90}deg)">${ic('right')}</span></button>
+ ${ui.ptc?'':`<div class="ptb">${un.length?un.map(([k,o])=>mchip(k,o)).join(''):'<p class="hint">Усі цілі й програми розплановані.</p>'}<p class="hint" style="margin-top:8px">${isDesk()?'Перетягни мишкою':'Затисни й перетягни'} ціль чи програму на ${word}. Сюди — щоб прибрати план.</p></div>`}</section>`}
+function vPlanMonths(){const T=today();const t0=pd(T);const back=ui.pmb||0,n=ui.pmn||12;const ms=[...Array(back+n)].map((_,k)=>{const d=new Date(t0.getFullYear(),t0.getMonth()+k-back,1);return ymd(d).slice(0,7)});const cur=mKey(T);
+ const G=L('goals'),P=L('programs');
+ const cards=ms.map(mk=>{const its=[...P.filter(p=>inMonth('p',p,mk)).map(o=>['p',o]),...G.filter(g=>inMonth('g',g,mk)).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).map(o=>['g',o])];const mi=+mk.slice(5)-1;
+  return `<section class="mon ${mk===cur?'cur':''} ${mk<cur?'past':''}" data-drop="month" data-m="${mk}" style="--mc:${MCOL[mi]}" aria-label="${esc(mLabel(mk))}"><div class="mon-h"><i></i><b>${MFULL[mi]}</b><span>${mk.slice(0,4)}</span>${mk===cur?'<em>цей місяць</em>':''}<small>${its.length||''}</small></div>
+   <div class="mon-b">${its.map(([k,o])=>mchip(k,o)).join('')||'<div class="emp">Перетягни сюди</div>'}</div></section>`}).join('');
+ return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">Цілі й програми по місяцях</p><h1>План</h1></div>${back?'':`<button class="btn ghost sm" data-act="pmmore" data-d="-3">${ic('up')}Попередні</button>`}</div>
+ <div class="plan">${mTray('місяць')}<div class="mons">${cards}<button class="btn ghost wide mmore" data-act="pmmore" data-d="6">Ще 6 місяців</button></div></div>`}
+function vPlanYears(){const T=today();const y0=+T.slice(0,4);const P=L('programs'),G=L('goals');
+ let maxY=y0+1;P.forEach(p=>{const pl=placeOf('p',p);if(pl&&pl.k==='y')(pl.ys||[pl.v]).forEach(y=>{maxY=Math.max(maxY,+y)})});G.forEach(g=>{if(g.pl&&g.pl.k==='y')maxY=Math.max(maxY,+g.pl.v)});maxY=Math.min(maxY,y0+10);
+ const back=ui.pyb||0;const ys=[];for(let y=y0-back;y<=maxY;y++)ys.push(String(y));
+ const mh=y=>`<div class="ymh" aria-hidden="true">${MSH.map((m,i)=>`<span style="--mc:${MCOL[i]}" class="${y===String(y0)&&i===pd(T).getMonth()?'now':''}">${m[0]}</span>`).join('')}</div>`;
+ const bar=(p,y)=>{if(!progFull(p)||(p.pl&&p.pl.v))return '';const a=p.start<=p.end?p.start:p.end,b=p.start<=p.end?p.end:p.start;const L0=a.slice(0,4)<y,R0=b.slice(0,4)>y;const m0=L0?0:+a.slice(5,7)-1,m1=R0?11:+b.slice(5,7)-1;
+  return `<div class="ybar" aria-hidden="true"><div style="left:calc(${m0}/12*100%);width:calc(${m1-m0+1}/12*100%);border-radius:${L0?0:8}px ${R0?0:8}px ${R0?0:8}px ${L0?0:8}px">${L0?'<span>←</span>':'<span></span>'}${R0?'<span>→</span>':''}</div></div>`};
+ const cards=ys.map(y=>{const ps=P.filter(p=>inYear('p',p,y)),gs=G.filter(g=>inYear('g',g,y));
+  return `<section class="yc ${y===String(y0)?'cur':''}" data-drop="year" data-y="${y}" aria-label="${y}"><div class="yc-h"><b>${y}</b>${y===String(y0)?'<em>цей рік</em>':''}<small>${ps.length?plw(ps.length,'програма','програми','програм'):''}</small></div>${mh(y)}
+   ${ps.map(p=>`<div class="yrow" data-drag="p:${p.id}"><div class="yrow-h"><span class="mic" aria-hidden="true">${ic('layers')}</span><button class="pnm" data-act="editprog" data-id="${p.id}">${esc(p.name)}</button>${p.pl&&p.pl.v?'<span class="mplan">план</span>':`<small>${esc(dMY(p.start))} – ${esc(dMY(p.end))}</small>`}<span class="grip" aria-hidden="true">${ic('grip')}</span></div>${bar(p,y)}</div>`).join('')}
+   ${gs.length?`<div class="ptg">Цілі на рік</div><div class="mon-b">${gs.map(g=>mchip('g',g)).join('')}</div>`:''}
+   ${ps.length||gs.length?'':'<div class="emp">Перетягни сюди ціль або програму на весь рік</div>'}</section>`}).join('');
+ return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">Програми на кілька місяців і плани на рік</p><h1>План</h1></div><button class="btn ghost sm" data-act="pymore">${ic('up')}${y0-back-1}</button></div>
+ <div class="plan">${mTray('рік')}<div class="yrs">${cards}</div></div>`}
+function planDrop(kind,id,tg){const o=get(kind==='p'?'programs':'goals',id);if(!o)return;const prev=o.pl||null;const nm=o.name;
+ if(tg.dataset.drop==='month'){const v=tg.dataset.m;if(placeOf(kind,o)&&placeOf(kind,o).k==='m'&&placeOf(kind,o).v===v&&!prev)return;o.pl={k:'m',v}}
+ else if(tg.dataset.drop==='year'){const v=tg.dataset.y;o.pl={k:'y',v}}
+ else if(tg.dataset.drop==='mtray'){if(!prev)return;o.pl=null}else return;
+ touch(o);persist();render();const where=o.pl?(o.pl.k==='m'?mLabel(o.pl.v):'рік '+o.pl.v):'без плану';
+ utoast(`«${nm}» → ${o.pl?where:(placeOf(kind,o)?'за датами':'Без плану')}`,()=>{o.pl=prev;touch(o);persist();render()})}
 function bindWeeks(){const s=$('#wsent');if(!s||!('IntersectionObserver' in window))return;const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ui.pwn=(ui.pwn||14)+8;if(ui.pwn<=160)render()}},{root:null,rootMargin:'300px'});io.observe(s)}
 function planJump(){if(!isDesk())return;const v=$('#view'),tl=$('#tl');if(!tl)return;const n=$('#nowl')||tl.querySelector('.slot');if(!n)return;const vr=v.getBoundingClientRect(),r=n.getBoundingClientRect();if(r.top>vr.bottom-120)v.scrollTop+=r.top-vr.top-vr.height*.3}
 function planTask(t,sid,D,idx){const others=inSlot(D,sid).filter(x=>x.id!==t.id);if(idx==null||idx>others.length)idx=others.length;others.splice(idx,0,t);
@@ -747,7 +827,7 @@ function dStart(d){d.on=true;const r=d.el.getBoundingClientRect();d.ox=d.x-r.lef
  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}dMove(d.x,d.y);const loop=()=>{if(!drag||!drag.on)return;const v=$('#view'),vr=v.getBoundingClientRect(),E=70;let sp=0;if(drag.cy<vr.top+E)sp=-(vr.top+E-drag.cy)/4;else if(drag.cy>vr.bottom-E)sp=(drag.cy-(vr.bottom-E))/4;if(sp){v.scrollTop+=sp;dMove(drag.cx,drag.cy)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function dTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('[data-drop]')}
 function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px) rotate(${rm()?0:1.5}deg)`;const t=dTarget(x,y);if(t!==d.over){if(d.over)d.over.classList.remove('over');if(t)t.classList.add('over');d.over=t}}
-function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now();const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
+function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now();if(/^[gp]:/.test(d.id)){if(tg)planDrop(d.id[0],d.id.slice(2),tg);return}const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
  if(tg.dataset.drop==='slot'){const sid=tg.dataset.s;const chips=[...tg.querySelectorAll('[data-drag]')].filter(c=>c.dataset.drag!==t.id);let i=chips.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});if(i<0)i=chips.length;
   const same=t.plan&&t.plan.s===sid&&t.plan.d===D;planTask(t,sid,D,i);persist();render();if(!same)toast('У слот «'+get('slots',sid).name+'»')}
  else if(tg.dataset.drop==='week'){const w=tg.dataset.w;const same=t.lim&&t.lim.k==='week'&&limW(t)===w;t.lim={k:'week',w};touch(t);persist();render();if(!same)toast('На тиждень '+wkName(w))}
@@ -1442,6 +1522,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'editwheel':showSheet('wheel',ds.id);break;
  case 'delwheel':{const w=get('wheels',ds.id);if(!w)break;ask('Видалити колесо «'+w.name+'»? Історія оцінок теж зникне.','Видалити',()=>{w.del=true;touch(w);sectorsOf(w).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Колесо видалено')});break}
  case 'pmode':ui.pmode=ds.m;render();break;
+ case 'pmmore':if(+ds.d<0)ui.pmb=(ui.pmb||0)+3;else ui.pmn=(ui.pmn||12)+6;render();break;
+ case 'pymore':ui.pyb=(ui.pyb||0)+1;render();break;
  case 'pwmore':ui.pwb=(ui.pwb||0)+4;render();break;
  case 'pday':ui.pday=ds.d;render();break;
  case 'ptray':ui.ptc=!ui.ptc;render();break;
@@ -1503,7 +1585,7 @@ document.addEventListener('change',e=>{if(e.target.id==='nfilter'){ui.nf=e.targe
  if(e.target.id==='g_prog'){const sel=[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc);$('#g_crits').innerHTML=goalCritsHtml(e.target.value,sel)}
  if(e.target.id==='s_import'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.goals))throw 0;S=merge(S,Object.assign(EMPTY(),d));persist();closeSheet();render();toast('Копію відновлено')}catch(x){toast('Це не схоже на копію Цілей')}})}});
 document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;if(!k)return;e.preventDefault();const v=s=>($(s)?$(s).value.trim():'');
- if(k==='prog'){const name=v('#p_name');if(!name)return;let p=f.dataset.id?get('programs',f.dataset.id):null;const o={name,desc:v('#p_desc'),start:v('#p_start'),end:v('#p_end')};if(p)Object.assign(p,o),touch(p);else p=add('programs',o);
+ if(k==='prog'){const name=v('#p_name');if(!name)return;let ps=v('#p_start'),pe=v('#p_end');if(!!ps!==!!pe){toast('Вкажи обидві дати програми — або очисти обидві');$(ps?'#p_end':'#p_start').focus();return}if(ps&&pe&&pe<ps)[ps,pe]=[pe,ps];let p=f.dataset.id?get('programs',f.dataset.id):null;const o={name,desc:v('#p_desc'),start:ps,end:pe};if(p)Object.assign(p,o),touch(p);else p=add('programs',o);
   f.querySelectorAll('[data-crit]').forEach(el=>{const q=s=>el.querySelector('[data-k="'+s+'"]');const cn=q('name').value.trim();if(!cn)return;
    let mn=+q('min').value,mx=+q('max').value;if(!(mx>mn)){mn=1;mx=10}
    const co={name:cn,min:mn,max:mx,low:q('low').value.trim(),high:q('high').value.trim(),ba:el.querySelector('[data-k=mode]:checked').value==='ba',remind:{on:el.querySelector('[data-k=mode]:checked').value==='time',days:[...el.querySelectorAll('[data-day]:checked')].map(x=>+x.dataset.day),time:q('time').value||'20:00'}};
@@ -1572,7 +1654,7 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  [[-13,3,5],[-10,4,6],[-7,5,4],[-4,4,6]].forEach(([n,b,a])=>{const t=A('tasks',{goalId:pay.id,listId:docs.id,name:['Знайти довідку про доходи','Заповнити анкету Weiterbewilligung','Розібратися з листом Jobcenter','Скопіювати паспорт і Aufenthaltstitel'][[-13,-10,-7,-4].indexOf(n)],due:d(n),done:true,doneAt:d(n)});M(calm,d(n),b,'before',pay,null,10);M(calm,d(n),a,'after',pay,t,11)});M(calm,d(-1),7,'check',null,null,20);
  M(calm,T,4,'before',kita,null,11);M(calm,T,6,'after',kita,tK1,12);
  /* program 2 */
- const hp=A('programs',{name:'Енергія і сон',desc:'Повернути сили вдень, щоб вистачало на доньку ввечері.',start:d(-25)});
+ const hp=A('programs',{name:'Енергія і сон',desc:'Повернути сили вдень, щоб вистачало на доньку ввечері.'});
  const en=A('criteria',{programId:hp.id,name:'Енергія вдень',low:'без сил',high:'бадьоро',ba:true,remind:{on:false,days:all,time:'07:30'}});
  const mood=A('criteria',{programId:hp.id,name:'Настрій зранку',low:'похмуро',high:'чудово',ba:false,remind:{on:true,days:all,time:'08:00'}});
  const sl=A('criteria',{programId:hp.id,name:'Якість сну',min:0,max:5,low:'не виспалась',high:'чудово',ba:false,remind:{on:true,days:all,time:'09:00'}});
