@@ -208,6 +208,19 @@ body.sdragging,body.sdragging *{cursor:grabbing!important;user-select:none;-webk
 .ybar>div{position:absolute;top:3px;bottom:3px;background:var(--t);display:flex;align-items:center;justify-content:space-between;color:var(--on);font-size:10px;font-weight:800;padding:0 5px;box-sizing:border-box}
 .mmore{margin-top:4px}
 @media (min-width:1024px){.mons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.mons .mmore{grid-column:1/-1}}
+
+/* plan menu + sortable task lists */
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:14px;background:var(--card);color:var(--ink);text-align:left;font:inherit}
+button.mrow{cursor:pointer}button.mrow:hover{background:var(--tl)}
+.mrow>span:not(.mic2):not(.mdot){flex:1;display:flex;flex-direction:column}.mrow b{font-size:15px;font-weight:800}.mrow small{font-size:12px;font-weight:600;color:var(--mut)}
+.mic2{display:flex;color:var(--t)}.mic2 .i{width:20px;height:20px}.mdot{width:12px;height:12px;border-radius:4px;flex:none}
+.mdate{flex-wrap:wrap}.mdate label{display:flex;flex-direction:column}
+.tsort{display:flex;flex-direction:column;border-radius:10px;min-height:8px}.tsort.over{box-shadow:none;background:color-mix(in srgb,var(--tl) 50%,transparent)}
+.tsort .emp{min-height:40px;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mut);margin:4px 0}
+.task.tdrag{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tgrip{display:flex;color:var(--line);margin-left:auto;padding-left:6px;align-self:center}.tgrip .i{width:16px;height:16px}
+.task.tdrag:hover .tgrip{color:var(--mut)}
+.insl{position:fixed;height:3px;border-radius:2px;background:var(--t);z-index:61;pointer-events:none;box-shadow:0 0 0 2px var(--card)}
 /* wheel analytics */
 .wslg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;font-weight:600;color:var(--mut)}
 .wslg span{display:flex;align-items:center;gap:8px}
@@ -448,7 +461,7 @@ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>',
 target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
 layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
-check:'<path d="M5 12l5 5 9-10"/>',inbox:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M6 5h12l2 8v6H4v-6z"/>',ext:'<path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+check:'<path d="M5 12l5 5 9-10"/>',more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',inbox:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M6 5h12l2 8v6H4v-6z"/>',ext:'<path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
 left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
@@ -523,6 +536,7 @@ const sharedChip=o=>{const m=spMeta(o);return m?`<span class="chip c-t" style="g
 const prgOf=g=>g&&g.programId?get('programs',g.programId):null;
 const critsOf=g=>(g.critIds||[]).map(id=>get('criteria',id)).filter(c=>c&&c.programId===g.programId);
 const tasksOf=g=>L('tasks').filter(t=>t.goalId===g.id);
+const byOrd=(a,b)=>(a.done-b.done)||((a.ord??1e9)-(b.ord??1e9))||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||a.name.localeCompare(b.name,'uk');
 const listsOf=g=>L('lists').filter(l=>l.goalId===g.id);
 const goalsOf=p=>L('goals').filter(g=>g.programId===p.id);
 const critsOfP=p=>L('criteria').filter(c=>c.programId===p.id&&!c.wheelId);
@@ -570,7 +584,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210124051';let updAt=0,updWaiting=false;
+const BUILD='20261210134237';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -655,12 +669,12 @@ function taskRow(t){const T=today();return `<div class="task ${t.done?'done':''}
  ${(t.due||t.lim)&&!t.done?`<span style="padding-top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:3px">${t.due?`<span class="due ${t.due<T?'late':''}">${esc(dShort(t.due))}${(()=>{const s=slotOf(t);return s&&t.plan.d===t.due?', '+s.start:''})()}</span>`:''}${limBadge(t)}</span>`:''}</div>`}
 function vTasks(){const T=today();const all=L('tasks');const open=all.filter(t=>!t.done);const wk=(()=>{const d=pd(T);d.setDate(d.getDate()+(6-isoWd(T)));return ymd(d)})();
  const by=(a,b)=>((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.name.localeCompare(b.name,'uk'));
- const sec=(title,list,cls)=>list.length?`<div class="sec" style="${cls||''}">${title} · ${list.length}</div><div class="card" style="padding:6px 14px">${list.sort(by).map(taskRow).join('')}</div>`:'';
+ const sec=(title,list,cls,gk)=>list.length?`<div class="sec" style="${cls||''}">${title} · ${list.length}</div><div class="card" style="padding:6px 14px">${gk==null?list.sort(by).map(taskRow).join(''):`<div class="tsort" data-drop="tlist" data-g="${gk}" data-l="">${list.sort(byOrd).map(t=>taskRow(t).replace('<div class="task ',`<div data-drag="${t.id}" class="task tdrag `).replace(/<\/div>$/,`<span class="grip tgrip" aria-hidden="true">${ic('grip')}</span></div>`)).join('')}</div>`}</div>`:'';
  let body='';
  if(ui.tg==='date'){const T1=addDays(T,1);
   body=sec('Прострочені',open.filter(t=>t.due&&t.due<T),'color:var(--r)')+sec('Сьогодні',open.filter(t=>t.due===T))+sec('Завтра',open.filter(t=>t.due===T1))+sec('Цей тиждень',open.filter(t=>t.due>T1&&t.due<=wk))+sec('Пізніше',open.filter(t=>t.due>wk))+sec('Без дати',open.filter(t=>!t.due&&get('goals',t.goalId)))+sec('Вхідні',open.filter(t=>!t.due&&!get('goals',t.goalId)))}
  else if(ui.tg==='goal'){const gs=L('goals').slice().sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1);
-  body=sec('Вхідні',open.filter(t=>!get('goals',t.goalId)))+gs.map(g=>sec(esc(g.name),open.filter(t=>t.goalId===g.id))).join('')}
+  body=sec('Вхідні',open.filter(t=>!get('goals',t.goalId)),'','')+gs.map(g=>sec(esc(g.name),open.filter(t=>t.goalId===g.id),'',g.id)).join('')}
  else{const ps=L('programs');body=sec('Вхідні',open.filter(t=>!get('goals',t.goalId)))+ps.map(p=>sec(esc(p.name),open.filter(t=>{const g=get('goals',t.goalId);return g&&g.programId===p.id}))).join('')+sec('Без програми',open.filter(t=>{const g=get('goals',t.goalId);return g&&!prgOf(g)}))}
  const done=all.filter(t=>t.done&&t.doneAt&&t.doneAt>=addDays(T,-6)).sort((a,b)=>a.doneAt<b.doneAt?1:-1);
  return `${demoNote()}<h1>Задачі</h1>
@@ -668,7 +682,7 @@ function vTasks(){const T=today();const all=L('tasks');const open=all.filter(t=>
  <div role="group" aria-label="Групування" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:12px">${[['date','Дата'],['goal','Цілі'],['prog','Програми']].map(([k,l])=>`<button data-act="tg" data-k="${k}" aria-pressed="${ui.tg===k}" style="min-height:40px;border:0;border-radius:9px;font-size:13px;font-weight:800;${ui.tg===k?'background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(28,31,36,.08)':'background:transparent;color:var(--mut)'}">${l}</button>`).join('')}</div>
  ${body||'<div class="empty">Відкритих задач немає.</div>'}
  ${done.length?`<button class="card row between" data-act="tdone" aria-expanded="${ui.tdone}" style="border:0;width:100%;margin-top:18px;color:inherit;box-shadow:none;background:var(--soft)"><span style="font-size:15px;font-weight:800">Виконані за 7 днів <span class="sub" style="display:inline">· ${done.length}</span></span><span style="display:flex;transform:rotate(${ui.tdone?-90:90}deg)">${ic('right')}</span></button>${ui.tdone?`<div class="card" style="padding:6px 14px;margin-top:10px">${done.map(taskRow).join('')}</div>`:''}`:''}`}
-function taskLine(t,opt={}){const T=today();return `<div class="task ${t.done?'done':''}" data-tid="${t.id}"><button class="chk ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}"><span>${t.done?ic('check',3):''}</span></button><span class="tt"><span class="tx">${esc(t.name)}</span>${t.rep&&t.rep.type?' '+ic('rep').replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-1px;color:var(--mut)" aria-label="повторюється"'):''}</span>${t.due&&!t.done&&(opt.all||t.due<T)?`<span class="due ${t.due<T?'late':''}">${esc(dShort(t.due))}</span>`:''}${t.lim&&!t.done&&(opt.all||limEnd(t)<=addDays(T,2))?limBadge(t):''}</div>`}
+function taskLine(t,opt={}){const T=today();return `<div class="task ${t.done?'done':''}${opt.drag?' tdrag':''}" data-tid="${t.id}"${opt.drag?` data-drag="${t.id}"`:''}><button class="chk ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}"><span>${t.done?ic('check',3):''}</span></button><span class="tt"><span class="tx">${esc(t.name)}</span>${t.rep&&t.rep.type?' '+ic('rep').replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-1px;color:var(--mut)" aria-label="повторюється"'):''}</span>${t.due&&!t.done&&(opt.all||t.due<T)?`<span class="due ${t.due<T?'late':''}">${esc(dShort(t.due))}</span>`:''}${t.lim&&!t.done&&(opt.all||limEnd(t)<=addDays(T,2))?limBadge(t):''}${opt.drag?`<span class="grip tgrip" aria-hidden="true">${ic('grip')}</span>`:''}</div>`}
 const scoresDone=g=>{const T=today();return critsOf(g).filter(k=>k.ba).every(k=>['before','after'].every(kind=>meas(k.id,x=>x.date===T&&x.goalId===g.id&&x.kind===kind).length))};
 function hillBlock(g,hd){const T=today();const th=L('hills').filter(h=>h.goalId===g.id&&h.date===T).sort((a,b)=>a.ts-b.ts).pop();
   if(th&&!ui.hedit[g.id]){const idx=L('hills').filter(h=>h.goalId===g.id).sort((a,b)=>a.ts-b.ts).findIndex(h=>h.id===th.id);
@@ -685,7 +699,7 @@ function goalCard(c){const g=c.g,p=prgOf(g),T=today();const cr=critsOf(g);const 
   return `<article class="card" data-key="${key}" data-fin="${half?1:2}" aria-label="${esc(g.name)}: ${half?'задачі зроблено, залишився статус':'усе зроблено'}" style="background:var(--soft);box-shadow:none"><div class="row between" style="align-items:flex-start"><div style="flex:1">${p?`<div class="prog">${esc(p.name)}</div>`:''}<div style="font-size:16px;font-weight:800;margin-top:2px">${esc(g.name)}</div></div><button class="btn sm ghost" style="background:var(--card)" data-act="cexp" data-k="${key}">Розгорнути</button></div>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip c-t">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px;margin-right:4px"')}${c.tasks.length} з ${c.tasks.length} ${c.tasks.length===1?'задача':'задач'}</span>${ba}</div>
   ${th&&th.note?`<div class="row" style="gap:8px;margin-top:8px;font-size:14px;align-items:flex-start"><i style="flex:none;width:10px;height:10px;border-radius:5px;margin-top:5px;background:${hcol(hi)}"></i><span>${esc(th.note)}</span></div>`:''}${half?hillBlock(g,ui.hill[g.id]).replace('class="after"','class="after" style="background:var(--card)"'):''}</article>`}
- const lst=l=>{const ts=c.tasks.filter(t=>(t.listId||'')===l);return ts.map(t=>taskLine(t)).join('')};
+ const lst=l=>{const ts=c.tasks.filter(t=>(t.listId||'')===l).sort(byOrd);return ts.length?`<div class="tsort" data-drop="tlist" data-g="${g.id}" data-l="${l}">${ts.map(t=>taskLine(t,{drag:1})).join('')}</div>`:''};
  const lists=listsOf(g).filter(l=>c.tasks.some(t=>t.listId===l.id));
  const hd=ui.hill[g.id];
  return `<article class="card" data-key="${key}" data-fin="0" aria-label="${esc(g.name)}">
@@ -718,7 +732,7 @@ function pchip(t,D,inS){const g=get('goals',t.goalId);
  <button class="pnm" data-act="ptask" data-id="${t.id}">${esc(t.name)}${inS?'':`<small>${t.due&&t.due<D?'<span style="color:var(--r)">'+esc(dShort(t.due))+'</span> · ':''}${esc(g?g.name:'Вхідні')}</small>`}</button><span class="grip" aria-hidden="true">${ic('grip')}</span></div>`}
 const PX=()=>isDesk()?76:68;
 function vPlan(){if(ui.pmode==='week')return vPlanWeeks();if(ui.pmode==='month')return vPlanMonths();if(ui.pmode==='year')return vPlanYears();const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px=PX();
- let h0=7,h1=22;ss.forEach(s=>{h0=Math.min(h0,Math.floor(hm2m(s.start)/60));h1=Math.max(h1,Math.ceil(hm2m(s.end)/60))});h1=Math.min(24,Math.max(h1,h0+1));
+ let h0=ui.pfull?0:7,h1=ui.pfull?24:22;ss.forEach(s=>{h0=Math.min(h0,Math.floor(hm2m(s.start)/60));h1=Math.max(h1,Math.ceil(hm2m(s.end)/60))});h1=Math.min(24,Math.max(h1,h0+1));
  /* hours stretch where a slot holds more tasks than its length fits, so every planned task stays visible */
  const ph={};for(let h=h0;h<h1;h++)ph[h]=px;
  const y=m=>{let o=0;const hm=Math.floor(m/60);for(let h=h0;h<Math.min(hm,h1);h++)o+=ph[h];if(hm>=h0&&hm<h1)o+=(m%60)/60*ph[hm];return o};
@@ -742,12 +756,12 @@ function vPlan(){if(ui.pmode==='week')return vPlanWeeks();if(ui.pmode==='month')
    ${small?'':`<div class="slb">${ts.map(t=>pchip(t,D,true)).join('')||(hh>100?'<div class="emp">Перетягни сюди задачу</div>':'')}</div>`}</section>`});
  if(D===T){const n=new Date();const m=n.getHours()*60+n.getMinutes();if(m>=h0*60&&m<=h1*60)tl+=`<div class="nowl" id="nowl" style="top:${y(m)}px" aria-hidden="true"></div>`}
  return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(dayLong(D))}${D===T?' · сьогодні':''}</p><h1>План</h1></div>
-  <div class="row" style="gap:6px">${D!==T?`<button class="btn ghost sm" data-act="pday" data-d="${T}">Сьогодні</button>`:''}<button class="btn sm" data-act="newslot">${ic('plus')}Слот</button></div></div>
+  <div class="row" style="gap:6px">${D!==T?`<button class="btn ghost sm" data-act="pday" data-d="${T}">Сьогодні</button>`:''}<button class="ib" data-act="pmenu" aria-label="Меню плану" aria-haspopup="dialog">${ic('more')}</button></div></div>
  <div class="wk" role="group" aria-label="Тиждень"><button class="ib" data-act="pday" data-d="${addDays(D,-7)}" aria-label="Попередній тиждень">${ic('left')}</button>${week}<button class="ib" data-act="pday" data-d="${addDays(D,7)}" aria-label="Наступний тиждень">${ic('right')}</button></div>
  <div class="plan">${tray}<div class="tl" id="tl" style="height:${y(h1*60)+2}px">${tl}</div></div>
  ${ss.length?'':'<div class="empty" style="margin-top:-8px">На цей день слотів немає. Натисни на годину на шкалі або «+ Слот».</div>'}`}
 /* ---------- week planning: drag tasks onto a week ---------- */
-const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:440px;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тижні'],['month','Місяці'],['year','Роки']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
+const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:440px;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
 function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;const n=ui.pwn||14;const ws=[...Array(back+n)].map((_,k)=>addDays(cur,7*(k-back)));
  const all=L('tasks');const open=all.filter(t=>!t.done);
  const free=open.filter(t=>!t.lim).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.name.localeCompare(b.name,'uk'));
@@ -826,15 +840,21 @@ const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function dStart(d){d.on=true;const r=d.el.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;const g=d.el.cloneNode(true);g.classList.add('dghost');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('dragging');document.body.classList.add('dnd');
  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}dMove(d.x,d.y);const loop=()=>{if(!drag||!drag.on)return;const v=$('#view'),vr=v.getBoundingClientRect(),E=70;let sp=0;if(drag.cy<vr.top+E)sp=-(vr.top+E-drag.cy)/4;else if(drag.cy>vr.bottom-E)sp=(drag.cy-(vr.bottom-E))/4;if(sp){v.scrollTop+=sp;dMove(drag.cx,drag.cy)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function dTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('[data-drop]')}
-function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px) rotate(${rm()?0:1.5}deg)`;const t=dTarget(x,y);if(t!==d.over){if(d.over)d.over.classList.remove('over');if(t)t.classList.add('over');d.over=t}}
+function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px) rotate(${rm()?0:1.5}deg)`;let t=dTarget(x,y);if(t&&t.dataset.drop==='tlist'&&/^[gp]:/.test(d.id))t=null;if(t!==d.over){if(d.over)d.over.classList.remove('over');if(t)t.classList.add('over');d.over=t}
+ if(t&&t.dataset.drop==='tlist'){const rows=[...t.querySelectorAll(':scope>[data-drag]')].filter(c=>c.dataset.drag!==d.id);const i=rows.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});const tr=t.getBoundingClientRect();let ly;if(!rows.length)ly=tr.top+tr.height/2;else if(i<0){const r=rows[rows.length-1].getBoundingClientRect();ly=r.bottom}else ly=rows[i].getBoundingClientRect().top;
+  if(!d.ln){d.ln=document.createElement('div');d.ln.className='insl';document.body.appendChild(d.ln)}d.ln.style.cssText=`left:${tr.left+6}px;width:${tr.width-12}px;top:${ly-1.5}px`}else if(d.ln){d.ln.remove();d.ln=null}}
 function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now();if(/^[gp]:/.test(d.id)){if(tg)planDrop(d.id[0],d.id.slice(2),tg);return}const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
+ if(tg.dataset.drop==='tlist'){const gid=tg.dataset.g,lid=tg.dataset.l||'';const rows=[...tg.querySelectorAll(':scope>[data-drag]')].map(c=>c.dataset.drag).filter(id=>id!==t.id);let i=[...tg.querySelectorAll(':scope>[data-drag]')].filter(c=>c.dataset.drag!==t.id).findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});if(i<0)i=rows.length;
+  const prev={g:t.goalId,l:t.listId||'',sp:t.sp||'',ords:{}};rows.concat(t.id).forEach(id=>{const x=get('tasks',id);if(x)prev.ords[id]=x.ord});
+  if((t.goalId||'')!==gid){const ng=get('goals',gid);t.goalId=gid;t.sp=ng?(ng.sp||''):''}t.listId=lid;rows.splice(i,0,t.id);rows.forEach((id,k)=>{const x=get('tasks',id);if(x&&x.ord!==k*10){x.ord=k*10;touch(x)}});touch(t);persist();render();
+  if(prev.g!==gid||prev.l!==lid)utoast(`«${t.name}» → ${lid?(get('lists',lid)||{}).name:gid?(get('goals',gid)||{}).name:'Вхідні'}`,()=>{t.goalId=prev.g;t.listId=prev.l;t.sp=prev.sp;Object.entries(prev.ords).forEach(([id,o])=>{const x=get('tasks',id);if(x){x.ord=o;touch(x)}});persist();render()});return}
  if(tg.dataset.drop==='slot'){const sid=tg.dataset.s;const chips=[...tg.querySelectorAll('[data-drag]')].filter(c=>c.dataset.drag!==t.id);let i=chips.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});if(i<0)i=chips.length;
   const same=t.plan&&t.plan.s===sid&&t.plan.d===D;planTask(t,sid,D,i);persist();render();if(!same)toast('У слот «'+get('slots',sid).name+'»')}
  else if(tg.dataset.drop==='week'){const w=tg.dataset.w;const same=t.lim&&t.lim.k==='week'&&limW(t)===w;t.lim={k:'week',w};touch(t);persist();render();if(!same)toast('На тиждень '+wkName(w))}
  else if(tg.dataset.drop==='wtray'&&t.lim&&t.lim.k==='week'){t.lim=null;touch(t);persist();render();toast('Тиждень прибрано')}
  else if(tg.dataset.drop==='tray'&&t.plan){t.plan=null;touch(t);persist();render();toast('Прибрано зі слоту')}}
-function dClean(){const d=drag;if(!d)return;if(d.g)d.g.remove();if(d.over)d.over.classList.remove('over');d.el.classList.remove('dragging');document.body.classList.remove('dnd')}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||e.button>0||e.target.closest('.pck'))return;
+function dClean(){const d=drag;if(!d)return;if(d.ln){d.ln.remove();d.ln=null}if(d.g)d.g.remove();if(d.over)d.over.classList.remove('over');d.el.classList.remove('dragging');document.body.classList.remove('dnd')}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||e.button>0||e.target.closest('.pck,.chk,input,select,textarea'))return;
  const d={el,id:el.dataset.drag,x:e.clientX,y:e.clientY,pid:e.pointerId,touch:e.pointerType!=='mouse',on:false};if(d.touch)d.timer=setTimeout(()=>{if(drag===d)dStart(d)},300);drag=d});
 document.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.pid)return;if(!d.on){const m=Math.hypot(e.clientX-d.x,e.clientY-d.y);if(d.touch){if(m>8){clearTimeout(d.timer);drag=null}return}if(m<5)return;dStart(d)}e.preventDefault();dMove(e.clientX,e.clientY)});
 document.addEventListener('pointerup',e=>{const d=drag;if(!d||e.pointerId!==d.pid)return;clearTimeout(d.timer);if(d.on)dEnd(e.clientX,e.clientY);drag=null});
@@ -1183,7 +1203,7 @@ function vGoals(){if(ui.goal)return vGoal();
  return `${demoNote()}<div class="row between"><h1>Цілі</h1><button class="btn" data-act="newgoal">${ic('plus')}Ціль</button></div>
  ${gs.length?`<div class="stack cards" style="margin-top:16px">${gs.map(g=>goalTile(g)).join('')}</div>`:'<div class="empty">Цілей ще немає.<br><button class="btn" style="margin-top:12px" data-act="newgoal">Створити першу ціль</button></div>'}`}
 function vGoal(){const g=get('goals',ui.goal);if(!g){ui.goal=null;return vGoals()}const p=prgOf(g);const pr=prog(g);const hs=L('hills').filter(h=>h.goalId===g.id).sort((a,b)=>b.ts-a.ts);
- const free=tasksOf(g).filter(t=>!t.listId||!get('lists',t.listId));const ord=a=>a.sort((x,y)=>(x.done-y.done)||((x.due||'9')<(y.due||'9')?-1:1));
+ const free=tasksOf(g).filter(t=>!t.listId||!get('lists',t.listId));const ord=a=>a.sort(byOrd);
  return `<div class="gpage"><div class="row" style="margin:-10px 0 6px -10px"><button class="ib" data-act="back" aria-label="Назад">${ic('left')}</button><span class="sub">${ui.from==='programs'?'Програми':'Цілі'}</span><span style="flex:1"></span><button class="ib" data-act="editgoal" data-id="${g.id}" aria-label="Редагувати ціль">${ic('edit')}</button></div>
  ${p?`<button class="link" data-act="openprog" data-id="${p.id}" style="padding:0;min-height:28px">${esc(p.name)}</button>`:'<div class="prog" style="color:var(--mut)">Без програми</div>'}
  <h1 style="font-size:27px;margin-top:2px">${esc(g.name)}</h1>
@@ -1191,8 +1211,8 @@ function vGoal(){const g=get('goals',ui.goal);if(!g){ui.goal=null;return vGoals(
  ${g.desc?`<p style="font-size:15px;line-height:1.5;margin:12px 0 0">${esc(g.desc)}</p>`:''}
  <div class="gcols"><div>${g.hill?`<div class="sec">Хіл-чарт</div><div class="card">${hill(g)}${hs.length?`<div class="stack" style="gap:8px;margin-top:6px">${hs.map((h,j)=>`<div class="row" style="align-items:flex-start;gap:10px;font-size:14px"><i style="flex:none;width:12px;height:12px;border-radius:6px;margin-top:4px;background:${hcol(hs.length-1-j)}"></i><span><b>${esc(dShort(h.date))}</b>${h.by&&h.by!==me()?' · '+esc(h.by.split('@')[0]):''}${h.note?' — '+esc(h.note):''}</span></div>`).join('')}</div>`:'<p class="sub">Статус зʼявиться після першої виконаної задачі.</p>'}</div>`:''}
  <div class="sec">Задачі</div><div class="card">
- ${ord(free).map(t=>taskLine(t,{all:true})).join('')||(listsOf(g).length?'':'<p class="sub">Задач ще немає.</p>')}
- ${listsOf(g).map(l=>{const ts=ord(tasksOf(g).filter(t=>t.listId===l.id));return `<div class="row between" style="margin-top:14px"><b style="font-size:14px">${esc(l.name)}</b><span class="sub">${ts.filter(t=>t.done).length}/${ts.length}</span></div>${ts.map(t=>taskLine(t,{all:true})).join('')||'<p class="sub">Порожній список</p>'}`}).join('')}
+ <div class="tsort" data-drop="tlist" data-g="${g.id}" data-l="">${ord(free).map(t=>taskLine(t,{all:true,drag:1})).join('')||(listsOf(g).length?'<div class="emp">Перетягни сюди, щоб прибрати зі списку</div>':'<p class="sub">Задач ще немає.</p>')}</div>
+ ${listsOf(g).map(l=>{const ts=ord(tasksOf(g).filter(t=>t.listId===l.id));return `<div class="row between" style="margin-top:14px"><b style="font-size:14px">${esc(l.name)}</b><span class="sub">${ts.filter(t=>t.done).length}/${ts.length}</span></div><div class="tsort" data-drop="tlist" data-g="${g.id}" data-l="${l.id}">${ts.map(t=>taskLine(t,{all:true,drag:1})).join('')||'<div class="emp">Порожній список — перетягни сюди</div>'}</div>`}).join('')}
  <form data-form="addtask" data-g="${g.id}" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"><label for="nt" style="position:absolute;left:-9999px">Нова задача</label><input class="in" id="nt" placeholder="Нова задача…" autocomplete="off">
  <div class="row" style="gap:8px"><select class="in" id="nt_list" aria-label="Список" style="flex:1">${['<option value="">Без списку</option>',...listsOf(g).map(l=>`<option value="${l.id}"${ui.lastList===l.id?' selected':''}>${esc(l.name)}</option>`)].join('')}</select><input class="in" type="date" id="nt_due" aria-label="Дата" style="flex:1"></div>
  <div class="two"><button class="btn" type="submit">${ic('plus')}Задача</button><button class="btn ghost" type="button" data-act="newlist" data-g="${g.id}">Новий список</button></div></form></div></div><div>
@@ -1335,6 +1355,13 @@ slot:(id,ex)=>{const D=ui.pday||today();const s=id?get('slots',id):Object.assign
  ${id?`<button type="button" class="btn danger wide" style="margin-top:6px" data-act="delslot" data-id="${id}">${ic('trash')}${rp.type?'Видалити всю серію':'Видалити слот'}</button>`:''}</form>`},
 list:gid=>`${hdr('Новий список задач')}<form data-form="list" data-g="${gid}"><label class="f">Назва*<input class="in" id="l_name" required placeholder="Напр.: Документи"></label><button class="btn wide" type="submit">Створити</button></form>`,
 smove:key=>{const [k,id]=(key||'').split(':');const o=get(k==='goal'?'goals':'tasks',id);if(!o)return '';return `${hdr(k==='goal'?'Перемістити ціль':'Перемістити задачу')}<p class="sub" style="margin:-6px 0 12px">«${esc(o.name)}»</p><div class="st-tgl">${sTargets(k,id,'sheet')}</div>`},
+pmenu:()=>{const D=ui.pday||today();const n=L('slots').length;const it=(act,icn,lab,sub)=>`<button class="mrow" data-act="${act}"><span class="mic2" aria-hidden="true">${ic(icn)}</span><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+ return `${hdr('План дня')}<div class="mlist">${it('newslot','plus','Новий слот','Назва, час, разово чи з повтором')}${it('pslots','list','Усі слоти',n?n+' · редагувати чи видалити':'Ще немає')}
+ <div class="mrow mdate"><span class="mic2" aria-hidden="true">${ic('cal')}</span><label style="flex:1"><b>Перейти до дати</b><input class="in" type="date" id="pm_date" value="${D}" style="margin-top:6px"></label><button class="btn sm" data-act="pgo">Перейти</button></div>
+ ${it('pmtray','inbox',ui.ptc?'Показати «Не заплановано»':'Сховати «Не заплановано»','Лоток із задачами без слоту')}
+ ${it('phours','clock',ui.pfull?'Години: лише 7:00–22:00':'Години: увесь день','Зараз '+(ui.pfull?'увесь день, 0:00–24:00':'7:00–22:00 (та години ваших слотів)'))}</div>`},
+pslots:()=>{const ss=L('slots').slice().sort((a,b)=>a.start<b.start?-1:1);const rl=s=>s.rep?({daily:'щодня',weekdays:'у будні',weekly:'по днях: '+(s.rep.days||[]).map(i=>WDS[i]).join(', ')}[s.rep.type]||'з повтором'):'разово · '+dShort(s.date||today());
+ return `${hdr('Усі слоти')}${ss.length?`<div class="mlist">${ss.map(s=>`<button class="mrow" data-act="editslot" data-id="${s.id}"><span class="mdot" style="background:${SLC[(s.c||0)%SLC.length]}"></span><span><b>${esc(s.name)}</b><small>${s.start}–${s.end} · ${esc(rl(s))}</small></span>${ic('right')}</button>`).join('')}</div>`:'<p class="sub">Слотів ще немає.</p>'}<button class="btn wide" style="margin-top:12px" data-act="newslot">${ic('plus')}Новий слот</button>`},
 admin:()=>isAdmin()?adminSheet():'',
 settings:()=>`${hdr('Налаштування')}
  ${DEMO?'<p class="demo">Це демо. Справжня версія працює на окремому сайті з входом через Google і зберігає дані в хмарі.</p><button class="btn ghost wide" data-act="resetdemo">Повернути приклади</button>':`<p class="sub">Ти увійшла як <b>${esc(user?user.email:'')}</b> · ${isAdmin()?'адміністратор':'користувач'}. Дані в хмарі, доступні з будь-якого пристрою.</p><button class="btn ghost wide" data-act="logout" style="margin:12px 0 4px">Вийти з акаунта</button>`}
@@ -1523,6 +1550,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'editwheel':showSheet('wheel',ds.id);break;
  case 'delwheel':{const w=get('wheels',ds.id);if(!w)break;ask('Видалити колесо «'+w.name+'»? Історія оцінок теж зникне.','Видалити',()=>{w.del=true;touch(w);sectorsOf(w).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Колесо видалено')});break}
  case 'pmode':ui.pmode=ds.m;render();break;
+ case 'pmenu':showSheet('pmenu');break;
+ case 'pslots':showSheet('pslots');break;
+ case 'pgo':{const d=$('#pm_date')&&$('#pm_date').value;if(d){ui.pday=d;closeSheet();render()}break}
+ case 'pmtray':ui.ptc=!ui.ptc;closeSheet();render();break;
+ case 'phours':ui.pfull=!ui.pfull;closeSheet();render();break;
  case 'pmmore':if(+ds.d<0)ui.pmb=(ui.pmb||0)+3;else ui.pmn=(ui.pmn||12)+6;render();break;
  case 'pymore':ui.pyb=(ui.pyb||0)+1;render();break;
  case 'pwmore':ui.pwb=(ui.pwb||0)+4;render();break;
