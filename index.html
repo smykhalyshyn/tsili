@@ -221,7 +221,7 @@ body.wzon .fab{display:none}
 .wzl{list-style:none;padding:0;margin:0 0 16px;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
 .wzl li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:30px}.wzl li i{width:10px;height:10px;border-radius:3px;flex:none}
 .wzl li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wzl li b{font-size:16px;font-variant-numeric:tabular-nums}
-.wzl small{width:24px;font-weight:800;font-size:12px}.wzl .up{color:var(--up)}.wzl .dn{color:var(--r)}
+.wzl small{width:34px;flex:none;font-weight:800;font-size:12px}.wzl .up{color:var(--up)}.wzl .dn{color:var(--r)}
 @media (max-width:380px){.wzl{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#wiz.on,.wzst.fwd,.wzst.back{animation:none}.wheel .wrot,.wheel .wfill{transition:none}}
 
@@ -496,7 +496,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210111618';let updAt=0,updWaiting=false;
+const BUILD='20261210111750';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -723,7 +723,8 @@ const sectorsOf=w=>L('criteria').filter(c=>c.wheelId===w.id).sort((a,b)=>(a.ord|
 const isWheel=x=>!!x&&S.wheels.includes(x);
 const wheelDone=w=>{const ss=sectorsOf(w);return ss.length>0&&ss.every(c=>checkedToday(c))};
 const remDone=x=>isWheel(x)?wheelDone(x):isQ(x)?!!answeredToday(x):!!checkedToday(x);
-const dueWheels=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return L('wheels').filter(w=>w.remind&&(w.remind.days||[]).includes(isoWd(T))&&(w.remind.time||'00:00')<=hm&&sectorsOf(w).length)};
+const theWheel=()=>L('wheels')[0]||null;
+const dueWheels=()=>{const T=today(),hm=new Date().toTimeString().slice(0,5);return (theWheel()?[theWheel()]:[]).filter(w=>w.remind&&(w.remind.days||[]).includes(isoWd(T))&&(w.remind.time||'00:00')<=hm&&sectorsOf(w).length)};
 function wheelRuns(w){const by={};sectorsOf(w).forEach(c=>meas(c.id,m=>m.kind==='check').forEach(m=>{(by[m.date]=by[m.date]||{})[c.id]=m.value}));return Object.keys(by).sort().map(date=>({date,vals:by[date]}))}
 const wAvg=(w,vals)=>{const xs=sectorsOf(w).map(c=>vals&&vals[c.id]).filter(v=>v!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
 const f1=x=>x==null?'—':String(Math.round(x*10)/10).replace('.',',');
@@ -748,8 +749,8 @@ function wheelSlide(w){const done=wheelDone(w);const {last,prev}=wheelPair(w);
  <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},null,{size:124})}<div style="flex:1;min-width:0">${last?wheelSum(w,last,prev):''}</div></div>
  <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-act="wiz" data-w="${w.id}" aria-label="${last&&last.date===today()?'Змінити оцінку':'Оцінити'}: ${esc(w.name)}">${last&&last.date===today()?'Змінити':'Оцінити'}</button><button class="btn ghost" data-act="wstats" data-w="${w.id}">${ic('chart')}Аналітика</button></div></div></div>`}
 function wheelTile(w){const p=get('programs',w.programId);const {last,prev}=wheelPair(w);const ss=sectorsOf(w);
- return `<section class="card" aria-label="${esc(w.name)}"><div class="row between" style="align-items:flex-start"><div><div class="prog">${p?esc(p.name):'Без програми'}</div><h2 style="margin-top:2px">Колесо балансу</h2><p class="sub" style="margin-top:2px">${esc(remText(w))}</p></div><button class="ib" data-act="editwheel" data-id="${w.id}" aria-label="Редагувати колесо">${ic('edit')}</button></div>
- <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},prev?prev.vals:null,{size:150})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
+ return `<section class="card" aria-label="${esc(w.name)}"><div class="row between" style="align-items:flex-start"><div><h2>Колесо балансу</h2><p class="sub" style="margin-top:2px">${esc(remText(w))}</p></div><button class="ib" data-act="editwheel" data-id="${w.id}" aria-label="Редагувати колесо">${ic('edit')}</button></div>
+ <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},null,{size:150})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
  <ul class="wzl" style="margin-top:12px">${ss.map((c,k)=>{const v=last&&last.vals[c.id];const pv=prev&&prev.vals[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${fv(v)}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+fv(Math.abs(d))}</small></li>`}).join('')}</ul>
  <div class="two"><button class="btn ghost" data-act="wiz" data-w="${w.id}">Оцінити зараз</button><button class="btn ghost" data-act="wstats" data-w="${w.id}">${ic('chart')}Аналітика</button></div></section>`}
 /* wizard */
@@ -934,7 +935,7 @@ function vWheelStats(){const w=get('wheels',ui.wid);const back=`<div class="row"
  const runs=all.filter(x=>x.date>=from);const last=all[all.length-1]||null;const prev=all.length>1?all[all.length-2]:null;const p=get('programs',w.programId);
  const [mn,mx]=rng(w);
  const head=`${back}<div class="wsg"><div class="wsw">
-  <p class="sub" style="margin:0">${p?esc(p.name):'Колесо балансу'}</p><h1 style="margin:2px 0 12px">Колесо балансу</h1>
+  <h1 style="margin:0 0 12px">Колесо балансу</h1>
   <div class="row" style="gap:18px;align-items:center;flex-wrap:wrap">${wheelSvg(w,last?last.vals:{},null,{size:220})}<div style="flex:1;min-width:150px">${wheelSum(w,last,prev)}</div></div>
   <ul class="wzl" style="margin-top:14px">${ss.map((c,k)=>{const v=last&&last.vals[c.id];const pv=prev&&prev.vals[c.id];const d=v!=null&&pv!=null?v-pv:null;return `<li><i style="background:${hcol(k)}"></i><span>${esc(c.name)}</span><b>${fv(v)}</b><small class="${d>0?'up':d<0?'dn':''}">${!d?'':(d>0?'+':'−')+fv(Math.abs(d))}</small></li>`}).join('')}</ul>
   <button class="btn wide" data-act="wiz" data-w="${w.id}" style="margin-top:4px">${wheelDone(w)?'Переглянути й змінити сьогоднішню оцінку':'Оцінити зараз'}</button></div>`;
@@ -1013,8 +1014,8 @@ function vPrograms(){const ps=L('programs');
  ${cs.length?`<div class="sec">Критерії</div>${cs.map(c=>`<div style="margin-bottom:10px"><div class="row between"><b style="font-size:14px">${esc(c.name)}</b><span class="sub" style="font-size:11px">${critMode(c)==='time'?esc(remText(c)):'до і після задач'}</span></div>${chart(c,28)}</div>`).join('')}`:''}
  <div class="sec">Цілі</div>${gs.length?`<div class="stack">${gs.map(g=>{const h=lastHill(g);const pr=prog(g);return `<button class="gl" data-act="opengoal" data-id="${g.id}" data-from="programs" style="background:var(--soft);border-radius:14px;padding:12px;color:inherit"><div class="row between"><b style="font-size:15px">${esc(g.name)}</b>${ic('right')}</div>${g.hill?hill(g):''}<div class="sub">${pr.d} з ${pr.n} задач${g.due?' · до '+esc(dShort(g.due)):''}${h&&h.note?' · '+esc(h.note):''}</div></button>`}).join('')}</div>`:'<p class="sub">Цілей ще немає.</p>'}
  <button class="btn ghost wide" style="margin-top:10px" data-act="newgoal" data-p="${p.id}">${ic('plus')}Ціль у програму</button></section>`}).join('')+'</div>':'<div class="empty">Програм ще немає. Програма обʼєднує цілі й критерії, за якими видно зміни.<br><button class="btn" style="margin-top:12px" data-act="newprog">Створити програму</button></div>'}
- <div class="row between" style="margin-top:32px"><h2 style="font-size:22px">Колеса балансу</h2><button class="btn ghost sm" data-act="newwheel">${ic('plus')}Колесо</button></div>
- ${L('wheels').length?`<div class="pcards stack" style="margin-top:12px">${L('wheels').map(wheelTile).join('')}</div>`:'<p class="sub" style="margin-top:6px">Колесо — кілька сфер, які оцінюєш разом, наприклад колесо життєвого балансу. Оцінка запускається з картки на «Сьогодні» у вибрані дні.</p>'}`}
+ <div class="row between" style="margin-top:32px"><h2 style="font-size:22px">Колесо балансу</h2>${theWheel()?'':`<button class="btn ghost sm" data-act="newwheel">${ic('plus')}Створити</button>`}</div>
+ ${theWheel()?`<div class="pcards stack" style="margin-top:12px">${wheelTile(theWheel())}</div>`:'<p class="sub" style="margin-top:6px">Кілька сфер життя, які оцінюєш разом. Оцінка запускається з картки на «Сьогодні» у вибрані дні.</p>'}`}
 
 /* ---------- render ---------- */
 const demoNote=()=>DEMO&&!ui.noDemo?`<div class="demo">Демо з прикладами. Зміни зберігаються лише на цьому пристрої.</div>`:'';
@@ -1118,7 +1119,7 @@ note:id=>{const n=id?get('notes',id):{text:''};if(!n)return '';const qt=n.q||(n.
 wheel:id=>{const w=id?get('wheels',id):{name:'',programId:'',min:1,max:10,remind:{days:[6],time:'19:00'}};if(!w)return '';const ss=id?sectorsOf(w):WTPL.map(n=>({name:n}));const r0=w.remind||{days:[],time:'19:00'};
  const row=(c,k)=>`<div class="row" data-sec="${c.id||'new'}" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" value="${esc(c.name||'')}" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;
  return `${hdr(id?'Колесо балансу':'Нове колесо')}<form data-form="wheel" data-id="${id||''}">
- <label class="f">Програма<select class="in" id="w_prog"><option value="">Без програми</option>${L('programs').map(p=>`<option value="${p.id}"${w.programId===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+ 
  <div class="sec">Сфери</div><div id="w_secs">${ss.map(row).join('')}</div><button type="button" class="btn ghost wide" data-act="secadd">${ic('plus')}Сфера</button>
  <div class="two" style="margin-top:14px"><label class="f">Шкала від<select class="in" id="w_min">${[...Array(10)].map((_,i)=>`<option${rng(w)[0]===i?' selected':''}>${i}</option>`).join('')}</select></label><label class="f">до<select class="in" id="w_max">${[...Array(10)].map((_,i)=>`<option${rng(w)[1]===i+1?' selected':''}>${i+1}</option>`).join('')}</select></label></div>
  <div style="font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px">Коли оцінювати</div><div class="wd" role="group" aria-label="Дні оцінки">${WDS.map((d,i)=>`<label><input type="checkbox" data-wday="${i}"${(r0.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
@@ -1319,7 +1320,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'wzgo':wzGo(+ds.d);break;
  case 'wzv':wzPick(+ds.v);break;
  case 'wzsave':wzSave();break;
- case 'newwheel':showSheet('wheel');break;
+ case 'newwheel':showSheet('wheel',theWheel()?theWheel().id:undefined);break;
  case 'editwheel':showSheet('wheel',ds.id);break;
  case 'secadd':{const box=$('#w_secs');const k=box.children.length;const d=document.createElement('div');d.innerHTML=`<div class="row" data-sec="new" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;const el=d.firstElementChild;box.appendChild(el);el.querySelector('input').focus();break}
  case 'secdel':{const row=b.closest('[data-sec]');if(row)row.remove();break}
@@ -1396,7 +1397,7 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
   let q=f.dataset.id?get('questions',f.dataset.id):null;if(q){Object.assign(q,o);touch(q)}else{add('questions',o);ui.nqo=true}persist();closeSheet();render();toast('Запитання збережено')}
  if(k==='note'){const text=v('#n_text').slice(0,NMAX);if(!text)return;let n=f.dataset.id?get('notes',f.dataset.id):null;if(n){n.text=text;touch(n)}else add('notes',{qId:'',q:'',text,date:today(),ts:now(),by:me(),sp:''});persist();closeSheet();render();toast('Нотатку збережено')}
  if(k==='wheel'){const name='Колесо балансу';const rows=[...f.querySelectorAll('[data-sec]')].map(el=>({id:el.dataset.sec,name:el.querySelector('input').value.trim()})).filter(x=>x.name);if(!rows.length){toast('Додай хоча б одну сферу');return}
-  let mn=+v('#w_min'),mx=+v('#w_max');if(!(mx>mn)){mn=1;mx=10}const pid=v('#w_prog');const o={name,programId:pid,min:mn,max:mx,remind:{days:[...f.querySelectorAll('[data-wday]:checked')].map(x=>+x.dataset.wday),time:v('#w_time')||'19:00'}};
+  let mn=+v('#w_min'),mx=+v('#w_max');if(!(mx>mn)){mn=1;mx=10}const pid='';const o={name,programId:pid,min:mn,max:mx,remind:{days:[...f.querySelectorAll('[data-wday]:checked')].map(x=>+x.dataset.wday),time:v('#w_time')||'19:00'}};
   let w=f.dataset.id?get('wheels',f.dataset.id):null;if(w){Object.assign(w,o);touch(w)}else w=add('wheels',o);const nsp=pid?((get('programs',pid)||{}).sp||''):'';if((w.sp||'')!==nsp){w.sp=nsp;touch(w)}
   const keep=new Set();rows.forEach((x,i)=>{const co={name:x.name,min:mn,max:mx,ord:i,programId:pid,wheelId:w.id,ba:false,remind:{on:false,days:[],time:''}};let c=x.id!=='new'?get('criteria',x.id):null;if(c){Object.assign(c,co);if((c.sp||'')!==nsp)c.sp=nsp;touch(c)}else c=add('criteria',co);keep.add(c.id)});
   sectorsOf(w).forEach(c=>{if(!keep.has(c.id)){c.del=true;touch(c)}});persist();closeSheet();render();toast('Колесо збережено')}
