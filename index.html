@@ -340,8 +340,8 @@ const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2
 const now=()=>Date.now();
 
 /* ---------- state ---------- */
-const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots','wheels','questions','notes'];
-const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],wheels:[],questions:[],notes:[],settings:{}});
+const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots','wheels','questions','notes','eggs'];
+const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],wheels:[],questions:[],notes:[],eggs:[],settings:{}});
 let S=EMPTY();
 const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
 let user=null;
@@ -764,13 +764,29 @@ function vNotes(){const qs=L('questions');
  <select class="in" id="nfilter" style="flex:0 1 220px;min-width:150px" aria-label="Показати"><option value="">Усі нотатки</option><option value="free"${ui.nf==='free'?' selected':''}>Без запитання</option>${qs.map(q=>`<option value="${q.id}"${ui.nf===q.id?' selected':''}>${esc(q.text.length>40?q.text.slice(0,40)+'…':q.text)}</option>`).join('')}</select></div>
  <div id="nlist">${notesList()}</div></div>`}
 /* ---------- a one-time surprise from Serhii on the next completed task ---------- */
-const EGG={id:'heart-2026-12',not:'serhiy.mykhalyshyn@gmail.com',title:'Ти неймовірна.',text:'Я бачу, скільки ти робиш щодня.\nПишаюся тобою і дуже тебе люблю.',sign:'— С.'};
+const EGG={title:'Ти неймовірна.',text:'Я бачу, скільки ти робиш щодня.\nПишаюся тобою і дуже тебе люблю.',sign:'— С.'};
+const OWNER='serhiy.mykhalyshyn@gmail.com';const isOwnerAcc=()=>DEMO||me()===OWNER;
 const eggPreview=/[?&#]egg=1/.test(location.href);
-const eggDue=()=>eggPreview||(!DEMO&&!!me()&&me()!==EGG.not&&!L('notes').some(n=>n.egg===EGG.id));
-function showEgg(){if(document.getElementById('egg'))return;if(!eggPreview){add('notes',{qId:'',q:'Пасхалка від Сергія',text:EGG.title+'\n'+EGG.text+'\n'+EGG.sign,date:today(),ts:now(),by:me(),sp:'',egg:EGG.id});persist()}
+/* the egg lives in a small shared space with the recipient, so her app sees it and can mark it shown */
+const eggMine=()=>!DEMO&&me()?L('eggs').find(e=>!e.shownAt&&e.to===me()&&e.sp):null;
+const eggDue=()=>eggPreview||!!eggMine();
+function eggBlock(){const e=L('eggs')[0];
+ return `<div class="sec">Пасхалка із серцем</div><div class="card"><p class="sub" style="margin:0 0 10px">Покажеться один раз — на наступній задачі, яку закриють в акаунті з цією поштою.</p>
+ <div class="row" style="gap:8px"><input class="in" id="egg_to" type="email" autocomplete="off" placeholder="name@gmail.com" value="${esc(e?e.to:'')}" style="flex:1;min-width:0" aria-label="Пошта, для якої показати пасхалку"><button type="button" class="btn sm" data-act="eggsave">Зберегти</button></div>
+ ${e?`<p style="margin:12px 0 0;font-size:15px" aria-live="polite">${e.shownAt?`<b style="color:var(--up)">${ic('check',3).replace('class="i"','class="i" style="width:14px;height:14px;vertical-align:-2px"')} Показано</b> ${esc(dayLong(ymd(new Date(e.shownAt))))} о ${fTime(e.shownAt)}`:`<b style="color:var(--am)">Чекає</b> · ще не показувалась`}</p>`:''}
+ <button type="button" class="link" style="margin-top:10px;padding:0" data-act="eggprev">Переглянути, як виглядає</button></div>`}
+async function eggSave(email){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Введи пошту');$('#egg_to').focus();return}
+ if(!DEMO&&email===me()){toast('Це твоя пошта. Введи пошту дружини');return}
+ let e=L('eggs')[0];if(e&&e.to!==email){e.to=email;e.shownAt='';e.shownBy='';touch(e)}
+ if(e&&e.sp&&SPM[e.sp]){persist();if(SPM[e.sp].members.join()!==email)await spMembers(e.sp,[email]);else{drawSheet();toast('Збережено')}return}
+ const mk=sp=>{if(e){e.sp=sp;touch(e)}else e=add('eggs',{to:email,title:EGG.title,text:EGG.text,sign:EGG.sign,shownAt:'',sp})};
+ if(DEMO){const id='demo-'+uid();SPM[id]={owner:'demo',owner_email:me(),members:[email],ver:''};mk(id);persist();drawSheet();toast('Збережено: '+email);return}
+ try{const r=await sb.from('goals_spaces').insert({members:[email],data:{}}).select('*').single();if(r.error)throw r.error;const row=r.data;SPM[row.id]={owner:row.owner,owner_email:row.owner_email,members:row.members,ver:row.updated_at};
+  mk(row.id);persist();await pushCloud();await pushSpaces();drawSheet();toast('Збережено: '+email)}catch(err){console.warn(err);toast('Не вийшло зберегти. Перевір інтернет і спробуй ще раз')}}
+function showEgg(pv){if(document.getElementById('egg'))return;const eg=pv||eggPreview?null:eggMine();const E=eg||EGG;if(eg){eg.shownAt=now();eg.shownBy=me();touch(eg);add('notes',{qId:'',q:'Пасхалка від Сергія',text:E.title+'\n'+E.text+'\n'+E.sign,date:today(),ts:now(),by:me(),sp:'',egg:eg.id});persist()}
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;const H='M85 148 C40 112 6 86 6 50 C6 24 26 6 50 6 C66 6 78 15 85 28 C92 15 104 6 120 6 C144 6 164 24 164 50 C164 86 130 112 85 148 Z';
  const el=document.createElement('div');el.id='egg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Повідомлення від Сергія');
- el.innerHTML=`<svg class="eh" viewBox="0 0 170 156" aria-hidden="true"><g class="ehg"><path class="ehf" d="${H}"/><path class="ehl" d="${H}"/></g></svg><div class="em"><p class="et">${esc(EGG.title)}</p><p class="ex">${esc(EGG.text).replace(/\n/g,'<br>')}</p><p class="es">${esc(EGG.sign)}</p><button class="btn" data-egg-close>Закрити</button></div><div class="esm" aria-hidden="true"></div>`;
+ el.innerHTML=`<svg class="eh" viewBox="0 0 170 156" aria-hidden="true"><g class="ehg"><path class="ehf" d="${H}"/><path class="ehl" d="${H}"/></g></svg><div class="em"><p class="et">${esc(E.title)}</p><p class="ex">${esc(E.text).replace(/\n/g,'<br>')}</p><p class="es">${esc(E.sign)}</p><button class="btn" data-egg-close>Закрити</button></div><div class="esm" aria-hidden="true"></div>`;
  document.body.appendChild(el);const hl=el.querySelector('.ehl'),hf=el.querySelector('.ehf'),g=el.querySelector('.ehg');const Lh=hl.getTotalLength();hl.style.strokeDasharray=Lh;hl.style.strokeDashoffset=rm?0:Lh;
  requestAnimationFrame(()=>{el.classList.add('on');setTimeout(()=>{hl.style.strokeDashoffset=0},rm?0:350)});
  setTimeout(()=>{hf.style.opacity=1},rm?50:1900);
@@ -953,6 +969,7 @@ settings:()=>`${hdr('Налаштування')}
  ${DEMO?'<p class="demo">Це демо. Справжня версія працює на окремому сайті з входом через Google і зберігає дані в хмарі.</p><button class="btn ghost wide" data-act="resetdemo">Повернути приклади</button>':`<p class="sub">Ти увійшла як <b>${esc(user?user.email:'')}</b>. Дані в хмарі, доступні з будь-якого пристрою.</p><button class="btn ghost wide" data-act="logout" style="margin:12px 0 4px">Вийти з акаунта</button>`}
  <label class="f" style="margin-top:16px">Модель помічника<select class="in" id="s_model"><option value="claude-haiku-5-5"${getModel()==='claude-haiku-5-5'?' selected':''}>Haiku — швидко й дешево</option><option value="claude-sonnet-5-5"${getModel()==='claude-sonnet-5-5'?' selected':''}>Sonnet — розумніше, дорожче</option></select></label>
  <div class="sec">Резервна копія</div><div class="two"><button class="btn ghost" data-act="export">${ic('doc')}Зберегти копію</button><label class="btn ghost" style="cursor:pointer">Відновити<input type="file" id="s_import" accept="application/json,.json" hidden></label></div>
+ ${isOwnerAcc()?eggBlock():''}
  <p class="sub" style="margin-top:14px">Нагадування про заміри зʼявляються на екрані «Сьогодні» в заданий день і час.</p>`
 };
 function shareBlock(top,kind){const m=spMeta(top);
@@ -1088,7 +1105,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'vstop':if(vctl)vctl.abort();ui.v={phase:'input',text:ui.v&&ui.v.text};drawSheet();break;
  case 'vagain':{ui.v={phase:'input',text:ui.v&&ui.v.text};drawSheet();const t=$('#vtext');t&&t.focus();break}
  case 'vapply':vApply();break;
- case 'toggle':{const t=get('tasks',ds.id);if(!t)break;t.done=!t.done;if(t.done&&eggDue())setTimeout(showEgg,500);t.doneAt=t.done?today():'';touch(t);if(t.done)completeRecurring(t);else undoRecurring(t);persist();if(t.done){ui.just=t.id;const g0=get('goals',t.goalId);const k=g0&&todayCards().find(c=>c.g.id===g0.id&&c.tasks.some(x=>x.id===t.id));if(k&&k.tasks.every(x=>x.done)&&scoresDone(g0)&&!calm()){const key=g0.id+':'+k.kind;ui.cexp[key]='hold';render();setTimeout(()=>{ui.cexp[key]=false;render()},650)}else render()}else render();if(t.done){const g=get('goals',t.goalId);toast(g&&(g.hill||critsOf(g).some(c=>c.ba))?'Готово! Відміть, як ти після':'Готово!')}break}
+ case 'toggle':{const t=get('tasks',ds.id);if(!t)break;t.done=!t.done;if(t.done&&eggDue())setTimeout(()=>showEgg(),500);t.doneAt=t.done?today():'';touch(t);if(t.done)completeRecurring(t);else undoRecurring(t);persist();if(t.done){ui.just=t.id;const g0=get('goals',t.goalId);const k=g0&&todayCards().find(c=>c.g.id===g0.id&&c.tasks.some(x=>x.id===t.id));if(k&&k.tasks.every(x=>x.done)&&scoresDone(g0)&&!calm()){const key=g0.id+':'+k.kind;ui.cexp[key]='hold';render();setTimeout(()=>{ui.cexp[key]=false;render()},650)}else render()}else render();if(t.done){const g=get('goals',t.goalId);toast(g&&(g.hill||critsOf(g).some(c=>c.ba))?'Готово! Відміть, як ти після':'Готово!')}break}
  case 'meas':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.goalId===ds.g&&m.kind===ds.k&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});
   const task=ds.k==='after'?tasksOf(get('goals',ds.g)).find(t=>t.done&&t.doneAt===T):null;measure(ds.c,+ds.v,ds.k,ds.g,task&&task.id);persist();render();toast((ds.k==='before'?'До: ':'Після: ')+ds.v+' з 10');break}
  case 'check':{const T=today();L('measures').forEach(m=>{if(m.critId===ds.c&&m.kind==='check'&&m.date===T&&(!m.by||m.by===me())){m.del=true;touch(m)}});measure(ds.c,+ds.v,'check');persist();
@@ -1104,6 +1121,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'ndtog':ui.ndOpen=!ui.ndOpen;render();break;
  case 'tg':ui.tg=ds.k;render();break;
  case 'nqtog':ui.nqo=!ui.nqo;render();break;
+ case 'eggsave':eggSave(($('#egg_to').value||'').trim().toLowerCase());break;
+ case 'eggprev':closeSheet();setTimeout(()=>showEgg(true),250);break;
  case 'notes':ui.nf=ds.f||'';ui.nq='';go('notes');break;
  case 'newnote':showSheet('note');setTimeout(()=>{const t=$('#n_text');t&&t.focus()},60);break;
  case 'editnote':showSheet('note',ds.id);break;
