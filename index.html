@@ -99,6 +99,7 @@ nav#tabs button.on{color:var(--t)}
 .rcar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 6px;scroll-padding:0 18px;scrollbar-width:none}.rcar::-webkit-scrollbar{display:none}
 .rslide{flex:0 0 100%;scroll-snap-align:start}
 .after{background:var(--al);border-radius:14px;padding:12px;margin-top:12px}
+.demox{color:inherit;font-weight:800;text-decoration:underline;white-space:nowrap;margin-left:4px}
 .demo{background:var(--al);color:var(--a);font-size:12px;font-weight:700;border-radius:10px;padding:8px 12px;margin-bottom:12px}
 .gl{border:0;width:100%;text-align:left;display:block}
 #auth{position:absolute;inset:0;background:var(--bg);display:none;z-index:40;align-items:center;justify-content:center;padding:24px}
@@ -507,7 +508,7 @@ const now=()=>Date.now();
 const KEYS=['programs','criteria','goals','lists','tasks','measures','hills','slots','wheels','questions','notes','eggs','config'];
 const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measures:[],hills:[],slots:[],wheels:[],questions:[],notes:[],eggs:[],config:[],settings:{}});
 let S=EMPTY();
-const DEMO=!/github\.io$/.test(location.hostname)&&!/[?&]live\b/.test(location.search);
+const DEMO_URL=/[?&]demo\b/.test(location.search);const DEMO=(DEMO_URL||!/github\.io$/.test(location.hostname))&&!/[?&]live\b/.test(location.search);
 let user=null;
 const DEMO_V=16; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
@@ -584,7 +585,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210134237';let updAt=0,updWaiting=false;
+const BUILD='20261210142203';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -1021,7 +1022,7 @@ function vNotes(){const qs=L('questions');
 /* ---------- a one-time surprise from Serhii on the next completed task ---------- */
 const EGG={title:'Ти неймовірна.',text:'Я бачу, скільки ти робиш щодня.\nПишаюся тобою і дуже тебе люблю.',sign:'— С.'};
 /* ---------- roles: one admin account; app-wide settings live in an "app space" shared with every user ---------- */
-const ADMIN='serhiy.mykhalyshyn@gmail.com';const isAdmin=()=>DEMO||me()===ADMIN;
+const ADMIN='serhiy.mykhalyshyn@gmail.com';const isAdmin=()=>(DEMO&&!DEMO_URL)||me()===ADMIN;
 const appCfg=()=>L('config').find(c=>c.kind==='app')||null;
 const appSp=()=>{const c=appCfg();return c&&c.sp&&SPM[c.sp]?c.sp:''};
 const appUsers=()=>{const sp=appSp();return sp?SPM[sp].members:[]};
@@ -1238,7 +1239,7 @@ function vPrograms(){const ps=L('programs');if(ui.pview==='s')return vStruct();
  ${theWheel()?`<div class="pcards stack" style="margin-top:12px">${wheelTile(theWheel())}</div>`:'<p class="sub" style="margin-top:6px">Кілька сфер життя, які оцінюєш разом. Оцінка запускається з картки на «Сьогодні» у вибрані дні.</p>'}`}
 
 /* ---------- render ---------- */
-const demoNote=()=>DEMO&&!ui.noDemo?`<div class="demo">Демо з прикладами. Зміни зберігаються лише на цьому пристрої.</div>`:'';
+const demoNote=()=>DEMO&&!ui.noDemo?`<div class="demo">${DEMO_URL?'Демо з прикладами. Твої справжні дані не змінюються.':'Демо з прикладами. Зміни зберігаються лише на цьому пристрої.'}${DEMO_URL?` <a href="${location.pathname}" class="demox">Вийти з демо</a>`:''}</div>`:'';
 function tabsHtml(){const t=[['today','sun','Сьогодні'],['plan','cal','План'],['tasks','list','Задачі'],['goals','target','Цілі'],['programs','layers','Програми']];
  $('#tabs').innerHTML=`<div class="dbrand"><span>${ic('target')}</span>Цілі</div>`+t.map(([k,i,l])=>`<button data-act="tab" data-t="${k}" class="${ui.tab===k||(ui.goal&&k==='goals'&&ui.tab==='goals')?'on':''}" aria-current="${ui.tab===k?'page':'false'}">${ic(i)}${l}</button>`).join('')}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1364,7 +1365,7 @@ pslots:()=>{const ss=L('slots').slice().sort((a,b)=>a.start<b.start?-1:1);const 
  return `${hdr('Усі слоти')}${ss.length?`<div class="mlist">${ss.map(s=>`<button class="mrow" data-act="editslot" data-id="${s.id}"><span class="mdot" style="background:${SLC[(s.c||0)%SLC.length]}"></span><span><b>${esc(s.name)}</b><small>${s.start}–${s.end} · ${esc(rl(s))}</small></span>${ic('right')}</button>`).join('')}</div>`:'<p class="sub">Слотів ще немає.</p>'}<button class="btn wide" style="margin-top:12px" data-act="newslot">${ic('plus')}Новий слот</button>`},
 admin:()=>isAdmin()?adminSheet():'',
 settings:()=>`${hdr('Налаштування')}
- ${DEMO?'<p class="demo">Це демо. Справжня версія працює на окремому сайті з входом через Google і зберігає дані в хмарі.</p><button class="btn ghost wide" data-act="resetdemo">Повернути приклади</button>':`<p class="sub">Ти увійшла як <b>${esc(user?user.email:'')}</b> · ${isAdmin()?'адміністратор':'користувач'}. Дані в хмарі, доступні з будь-якого пристрою.</p><button class="btn ghost wide" data-act="logout" style="margin:12px 0 4px">Вийти з акаунта</button>`}
+ ${DEMO?(DEMO_URL?'<p class="demo">Це демо з прикладами. Твої справжні дані не змінюються — вони чекають після виходу з демо.</p><button class="btn ghost wide" data-act="resetdemo">Повернути приклади</button><a class="btn wide" style="margin-top:8px;text-decoration:none" href="'+location.pathname+'">Вийти з демо</a>':'<p class="demo">Це демо. Справжня версія працює на окремому сайті з входом через Google і зберігає дані в хмарі.</p><button class="btn ghost wide" data-act="resetdemo">Повернути приклади</button>'):`<p class="sub">Ти увійшла як <b>${esc(user?user.email:'')}</b> · ${isAdmin()?'адміністратор':'користувач'}. Дані в хмарі, доступні з будь-якого пристрою.</p><a class="btn ghost wide" href="${location.pathname}?demo" style="margin-top:12px;text-decoration:none">Подивитись демо з прикладами</a><button class="btn ghost wide" data-act="logout" style="margin:8px 0 4px">Вийти з акаунта</button>`}
  ${(appCfg()||{}).model?'':`<label class="f" style="margin-top:16px">Модель помічника<select class="in" id="s_model"><option value="claude-haiku-5-5"${getModel()==='claude-haiku-5-5'?' selected':''}>Haiku — швидко й дешево</option><option value="claude-sonnet-5-5"${getModel()==='claude-sonnet-5-5'?' selected':''}>Sonnet — розумніше, дорожче</option></select></label>`}
  <div class="sec">Резервна копія</div><div class="two"><button class="btn ghost" data-act="export">${ic('doc')}Зберегти копію</button><label class="btn ghost" style="cursor:pointer">Відновити<input type="file" id="s_import" accept="application/json,.json" hidden></label></div>
  ${isAdmin()?`<div class="sec">Адміністрування</div><button class="btn ghost wide" data-act="admin">${ic('gear')}Загальні налаштування застосунку</button>`:''}
@@ -1784,12 +1785,12 @@ if(window.visualViewport)visualViewport.addEventListener('resize',fitViewport);
 fitViewport();
 /* ---------- auth + boot ---------- */
 function authView(msg,cls){const el=$('#auth');
- el.innerHTML=`<div class="box"><div style="width:64px;height:64px;border-radius:18px;background:var(--tl);color:var(--t);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">${ic('target')}</div><h1>Цілі</h1><p class="sub" style="margin:6px 0 22px">Програми, цілі й задачі — і видно, що вони змінюють.</p>${msg?`<p class="msgx ${cls||''}">${esc(msg)}</p>`:''}<button class="btn wide" data-act="google" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Увійти через Google</button></div>`;
+ el.innerHTML=`<div class="box"><div style="width:64px;height:64px;border-radius:18px;background:var(--tl);color:var(--t);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">${ic('target')}</div><h1>Цілі</h1><p class="sub" style="margin:6px 0 22px">Програми, цілі й задачі — і видно, що вони змінюють.</p>${msg?`<p class="msgx ${cls||''}">${esc(msg)}</p>`:''}<button class="btn wide" data-act="google" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Увійти через Google</button><a class="btn ghost wide" href="${location.pathname}?demo" style="margin-top:10px;text-decoration:none">Подивитись демо з прикладами</a><p class="sub" style="margin-top:8px;font-size:12px">Без входу. Заповнено прикладами — можна все натискати, твої дані не зачіпаються.</p></div>`;
  el.classList.add('on')}
 function onUser(u){user=u;if(!u){authView();return}$('#auth').classList.remove('on');loadSPM();
  try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):EMPTY()}catch(e){S=EMPTY()}render();pullCloud();flushFeedback()}
 if(DEMO){loadSPM();let fresh=false;try{const r=localStorage.getItem(LSK());if(r)S=Object.assign(EMPTY(),JSON.parse(r));else{S=seed();fresh=true}}catch(e){S=seed();fresh=true}if(fresh)demoShare();local();render()}
-else if(!sb){$('#view').innerHTML='<div class="empty">Не вдалося завантажити бібліотеку входу. Перевір інтернет і онови сторінку.</div>'}
+else if(!sb){$('#view').innerHTML='<div class="empty">Не вдалося завантажити бібліотеку входу. Перевір інтернет і онови сторінку.<br><a class="btn ghost" style="margin-top:12px;text-decoration:none" href="'+location.pathname+'?demo">Подивитись демо з прикладами</a></div>'}
 else{sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{if((s&&s.user&&s.user.id)!==(user&&user.id))onUser(s?s.user:null)},0)});
  sb.auth.getSession().then(({data})=>{if(!data.session){onUser(null);const h=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));if(h.get('error_description')){authView(/database error|saving new user/i.test(h.get('error_description'))?'Цей Google-акаунт не має доступу. Увійди тим, якому дозволено.':'Вхід не вдався. Спробуй ще раз.','err');history.replaceState(null,'',location.pathname)}}})}
 }
