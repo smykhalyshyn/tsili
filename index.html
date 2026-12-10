@@ -493,7 +493,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210110502';let updAt=0,updWaiting=false;
+const BUILD='20261210110720';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -740,10 +740,10 @@ function wheelSum(w,last,prev){if(!last)return '<p class="sub" style="margin:0">
  return `<div class="sub" style="margin:0">${last.date===T?'Сьогодні':esc(dShort(last.date))}</div><div style="font-size:28px;font-weight:800;line-height:1.1">${f1(avg)} <span class="sub" style="display:inline;font-size:13px">середнє${d!=null&&Math.abs(d)>=.05?` · <b style="color:${d>0?'var(--up)':'var(--r)'}">${d>0?'+':'−'}${f1(Math.abs(d))}</b>`:''}</span></div>
  ${hi&&lo&&hi!==lo?`<div class="sub" style="margin-top:6px;line-height:1.45">Найвище: <b style="color:var(--ink)">${esc(hi.name)} ${fv(last.vals[hi.id])}</b><br>Найнижче: <b style="color:var(--ink)">${esc(lo.name)} ${fv(last.vals[lo.id])}</b></div>`:''}`}
 function wheelPair(w){const runs=wheelRuns(w);const last=runs[runs.length-1]||null;const prev=runs.length>1?runs[runs.length-2]:null;return {last,prev}}
-function wheelSlide(w){const p=get('programs',w.programId);const done=wheelDone(w);const {last,prev}=wheelPair(w);const N=sectorsOf(w).length;
- return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${done?'var(--line)':'var(--am)'}"><div class="prog">${p?esc(p.name):'Колесо балансу'}</div><div style="font-size:17px;font-weight:800;margin-top:2px">${esc(w.name)}${done?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div>
- <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},prev?prev.vals:null,{size:124})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
- <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-act="wiz" data-w="${w.id}">${done?'Переглянути й змінити':'Оцінити '+plural(N,'сферу','сфери','сфер')}</button><button class="btn ghost" data-act="wstats" data-w="${w.id}">${ic('chart')}Аналітика</button></div></div></div>`}
+function wheelSlide(w){const done=wheelDone(w);const {last,prev}=wheelPair(w);
+ return `<div class="rslide"><div class="card" style="box-shadow:0 0 0 2px ${done?'var(--line)':'var(--am)'}"><div style="font-size:17px;font-weight:800">Колесо балансу${done?` <span class="chip c-t" style="vertical-align:3px">${ic('check',3).replace('class="i"','class="i" style="width:12px;height:12px"')}</span>`:''}</div>
+ <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},null,{size:124})}<div style="flex:1;min-width:0">${last?wheelSum(w,last,prev):''}</div></div>
+ <div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-act="wiz" data-w="${w.id}" aria-label="Оцінити: ${esc(w.name)}">Оцінити</button><button class="btn ghost" data-act="wstats" data-w="${w.id}">${ic('chart')}Аналітика</button></div></div></div>`}
 function wheelTile(w){const p=get('programs',w.programId);const {last,prev}=wheelPair(w);const ss=sectorsOf(w);
  return `<section class="card" aria-label="${esc(w.name)}"><div class="row between" style="align-items:flex-start"><div><div class="prog">${p?esc(p.name):'Без програми'}</div><h2 style="margin-top:2px">${esc(w.name)}</h2><p class="sub" style="margin-top:2px">${esc(remText(w))}</p></div><button class="ib" data-act="editwheel" data-id="${w.id}" aria-label="Редагувати колесо">${ic('edit')}</button></div>
  <div class="row" style="gap:16px;margin-top:12px;align-items:center">${wheelSvg(w,last?last.vals:{},prev?prev.vals:null,{size:150})}<div style="flex:1;min-width:0">${wheelSum(w,last,prev)}</div></div>
