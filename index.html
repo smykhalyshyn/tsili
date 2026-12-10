@@ -145,9 +145,9 @@ nav#tabs button.on{color:var(--t)}
 .calr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;align-items:center}
 .calwn{display:flex;flex-direction:column;align-items:center;line-height:1.05}.calwn b{font-size:13px;color:var(--t)}.calwn span{font-size:22px;font-weight:800}
 .cald{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;border-radius:10px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-.cald small{font-size:10px;font-weight:800;color:var(--t);line-height:1;margin-bottom:1px}
-.cald.oth{color:var(--mut);opacity:.55}.cald.past{color:var(--mut)}
-.cald.td{background:var(--t);color:var(--on);opacity:1}.cald.td small{color:var(--on)}
+.cald small{font-size:10px;font-weight:800;color:var(--mc);line-height:1;margin-bottom:1px}
+.cald{color:var(--mc)}.cald.oth{opacity:.75}.cald.past{opacity:.45}
+.cald.td{background:var(--mc);color:#fff;opacity:1}.cald.td small{color:#fff}
 .cald i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:2px;background:var(--am)}
 .calt{display:flex;flex-direction:column;gap:6px;margin:6px 0 0 42px}
 .calt .emp{font-size:12px;color:var(--mut);font-weight:600;padding:6px 4px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
@@ -251,7 +251,7 @@ body.wzon .fab{display:none}
 .wk .dy.on{background:var(--t);color:var(--on)}.wk .dy.on small{color:var(--on)}
 .wk .dy i{position:absolute;bottom:6px;width:5px;height:5px;border-radius:3px;background:var(--am)}
 .plan{display:flex;flex-direction:column;gap:12px;margin-top:10px}
-.ptray{background:var(--card);border-radius:18px;padding:10px 10px 12px;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s}
+.ptray{position:relative;z-index:5;background:var(--card);border-radius:18px;padding:10px 10px 12px;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s}
 .ptray.over{box-shadow:0 0 0 2px var(--t)}
 .ptray .pth{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:var(--ink);font-size:15px;font-weight:800;padding:4px 6px 8px;min-height:40px;text-align:left}
 .ptray .ptb{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;padding:2px}
@@ -373,6 +373,8 @@ const MSL=['січ','лют','бер','квіт','трав','черв','лип',
 const wkStart=d=>addDays(d,-((isoWd(d)+1)%7));
 const MFULL=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 const wkMonth=sun=>pd(addDays(sun,3));
+/* one colour per calendar month in the week planner */
+const MCOL=['#2F7FC1','#C2457A','#2A8C7F','#D07A1A','#6A5FD6','#7C9A1F','#B8572E','#1E8AA6','#9B4DB0','#C08A12','#3F8F4F','#C0392B'];
 const wkName=w=>{const m=wkMonth(wkStart(w));return MSH[m.getMonth()]+' '+Math.ceil(m.getDate()/7)};
 const limW=t=>wkStart(t.lim.w);
 const dRange=(a,b)=>{const x=pd(a),y=pd(b);return x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear()?`${x.getDate()}–${y.getDate()} ${MSL[y.getMonth()]}`:`${x.getDate()} ${MSL[x.getMonth()]} – ${y.getDate()} ${MSL[y.getMonth()]}`};
@@ -466,7 +468,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210090725';let updAt=0,updWaiting=false;
+const BUILD='20261210090932';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -654,9 +656,9 @@ function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;
  const dueOn={};open.forEach(t=>{if(t.due)dueOn[t.due]=(dueOn[t.due]||0)+1});
  let rows='',lastM=-1;
  ws.forEach(w=>{const m=wkMonth(w);const mk=m.getFullYear()*12+m.getMonth();
-  if(mk!==lastM){rows+=`<div class="calm" role="heading" aria-level="2">${MFULL[m.getMonth()]}${m.getFullYear()!==pd(T).getFullYear()?' '+m.getFullYear():''}</div>`;lastM=mk}
+  if(mk!==lastM){rows+=`<div class="calm" role="heading" aria-level="2" style="color:${MCOL[m.getMonth()]}">${MFULL[m.getMonth()]}${m.getFullYear()!==pd(T).getFullYear()?' '+m.getFullYear():''}</div>`;lastM=mk}
   const ts=all.filter(t=>t.lim&&t.lim.k==='week'&&limW(t)===w).sort((a,b)=>(a.done-b.done));const isCur=w===cur;
-  const days=[...Array(7)].map((_,k)=>{const d=addDays(w,k);const dd=pd(d);const other=dd.getMonth()!==m.getMonth();return `<span class="cald ${d===T?'td':''} ${other?'oth':''} ${d<T?'past':''}">${dd.getDate()===1?`<small>${MSL[dd.getMonth()]}</small>`:''}${dd.getDate()}${dueOn[d]?'<i></i>':''}</span>`}).join('');
+  const days=[...Array(7)].map((_,k)=>{const d=addDays(w,k);const dd=pd(d);const other=dd.getMonth()!==m.getMonth();return `<span class="cald ${d===T?'td':''} ${other?'oth':''} ${d<T?'past':''}" style="--mc:${MCOL[dd.getMonth()]}">${dd.getDate()===1?`<small>${MSL[dd.getMonth()]}</small>`:''}${dd.getDate()}${dueOn[d]?'<i></i>':''}</span>`}).join('');
   rows+=`<section class="calw ${isCur?'cur':''} ${addDays(w,6)<T?'past':''}" data-drop="week" data-w="${w}" aria-label="${esc(wkName(w))}, ${esc(dRange(w,addDays(w,6)))}"><div class="calr"><div class="calwn" title="${esc(wkName(w))}"><span>${esc(wkName(w).split(' ')[1])}</span></div><div class="cald7">${days}</div></div>
    <div class="calt">${ts.map(t=>pchip(t,T)).join('')}${ts.length?'':'<div class="emp">Перетягни сюди задачу</div>'}</div></section>`});
  return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">Тижні з неділі по суботу</p><h1>План</h1></div>${back?'':`<button class="btn ghost sm" data-act="pwmore" data-d="-4">${ic('up')}Попередні</button>`}</div>
