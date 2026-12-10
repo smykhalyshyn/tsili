@@ -488,7 +488,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210105455';let updAt=0,updWaiting=false;
+const BUILD='20261210105833';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -933,11 +933,11 @@ function vWheelStats(){const w=get('wheels',ui.wid);const back=`<div class="row"
  if(!all.length)return head+'<div class="wsr"><div class="empty" style="margin-top:16px">Ще немає жодної оцінки. Після першої тут зʼявиться історія.</div></div></div>';
  const seg=`<div class="segc" role="radiogroup" aria-label="Період" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 12px;max-width:440px">${WSP.map(([k,l])=>`<button class="segb ${per[0]===k?'on':''}" role="radio" aria-checked="${per[0]===k}" data-act="wsp" data-p="${k}">${l}</button>`).join('')}</div>`;
  if(!runs.length)return head+`<div class="wsr">${seg}<div class="empty">За цей період оцінок немає. Остання — ${esc(dShort(last.date))}.</div></div></div>`;
- const cell=v=>{if(v==null)return '<td class="hmc nil">·</td>';const f=Math.max(0,Math.min(1,(v-mn)/(mx-mn)));const pc=Math.round(12+f*78);return `<td class="hmc" style="background:color-mix(in srgb,var(--t) ${pc}%,var(--card));color:${pc>55?'#fff':'var(--ink)'}">${fv(v)}</td>`};
+ const hcl=f=>`hsl(${Math.round(Math.max(0,Math.min(1,f))*125)} 72% 62%)`;const cell=v=>{if(v==null)return '<td class="hmc nil">·</td>';const f=(v-mn)/(mx-mn);return `<td class="hmc" style="background:${hcl(f)};color:#1C1F24">${fv(v)}</td>`};
  const heat=`<div class="card wshm"><div class="sec" style="margin:0 0 8px">Усі оцінки · ${runs.length}</div><div class="hmw"><table class="hm"><thead><tr><th></th>${runs.map(x=>`<th>${esc(pd(x.date).getDate()+' '+MSL[pd(x.date).getMonth()])}</th>`).join('')}</tr></thead>
   <tbody>${ss.map((c,k)=>`<tr data-act="wss" data-c="${c.id}" class="${ui.wss===c.id?'sel':''}"><th><i style="background:${hcol(k)}"></i>${esc(c.name)}</th>${runs.map(x=>cell(x.vals[c.id])).join('')}</tr>`).join('')}
   <tr class="avg"><th>Середнє</th>${runs.map(x=>`<td>${f1(wAvg(w,x.vals))}</td>`).join('')}</tr></tbody></table></div>
-  <div class="row" style="gap:8px;margin-top:10px;font-size:12px;color:var(--mut)">${mn}<span style="display:flex;gap:2px">${[0,.2,.4,.6,.8,1].map(f=>`<span style="width:16px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--t) ${Math.round(12+f*78)}%,var(--card))"></span>`).join('')}</span>${mx} · задоволення</div></div>`;
+  <div class="row" style="gap:8px;margin-top:10px;font-size:12px;color:var(--mut);flex-wrap:wrap">${mn} · зовсім не задоволена<span style="display:flex;gap:2px">${[0,.2,.4,.6,.8,1].map(f=>`<span style="width:16px;height:9px;border-radius:2px;background:${hcl(f)}"></span>`).join('')}</span>${mx} · повністю задоволена</div></div>`;
  const spark=(c,k)=>{const pts=runs.map(x=>x.vals[c.id]).map((v,i)=>({v,i})).filter(o=>o.v!=null);if(!pts.length)return '';const W=140,H=36,n=Math.max(1,runs.length-1);
   const xy=pts.map(o=>[runs.length>1?o.i/n*W:W/2,H-(o.v-mn)/(mx-mn)*H]);const lv=pts[pts.length-1].v,d=lv-pts[0].v;
   return `<button class="wsp ${ui.wss===c.id?'sel':''}" data-act="wss" data-c="${c.id}" style="--c:${hcol(k)}" aria-label="${esc(c.name)}: ${pts.map(o=>fv(o.v)).join(', ')}"><span class="sub" style="display:block;text-align:left">${esc(c.name)}</span><span class="row" style="gap:6px;align-items:baseline"><b>${fv(lv)}</b>${pts.length>1?`<small style="color:${d>0?'var(--up)':d<0?'var(--r)':'var(--mut)'}">${d>0?'+':d<0?'−':'±'}${fv(Math.abs(d))}</small>`:''}</span>
