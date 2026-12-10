@@ -418,6 +418,16 @@ async function pushCloud(){if(!sb||!user||pushing)return;pushing=true;
 async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals_state').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(r.error)throw r.error;
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
+/* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
+const BUILD='20261210074032';let updAt=0,updWaiting=false;
+try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
+function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
+async function checkUpdate(force){if(DEMO||BUILD==='__BUILD__'||!navigator.onLine)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
+ try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1]==='__BUILD__')return;
+  if(updSafe())updGo(m[1]);else if(!updWaiting){updWaiting=true;const t=$('#toast');toast('Є нова версія — оновиться, щойно закриєш вікно');const iv=setInterval(()=>{if(updSafe()){clearInterval(iv);updGo(m[1])}},3000)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+window.addEventListener('focus',()=>checkUpdate());window.addEventListener('pageshow',()=>checkUpdate(true));setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},15*60000);setTimeout(()=>checkUpdate(true),4000);
 
 /* ---------- pictures ---------- */
 /* one criterion: same picture as the card chart, without legend */
@@ -995,7 +1005,7 @@ const critMode=c=>c.ba||!(c.remind&&c.remind.on)?'ba':'time';
 const goalCritsHtml=(pid,sel)=>{const cs=pid?L('criteria').filter(c=>c.programId===pid):[];return cs.length?`<div class="f" style="margin-bottom:4px">Критерії програми, повʼязані з ціллю</div>${cs.map(c=>`<label class="cb"><input type="checkbox" data-gc="${c.id}"${sel.includes(c.id)?' checked':''}>${esc(c.name)}</label>`).join('')}`:pid?'<p class="sub" style="margin-bottom:10px">У цієї програми ще немає критеріїв.</p>':''};
 
 /* ---------- voice assistant (as in Кухня) ---------- */
-const BUILD='2026-12-08v';const MS='tsili-model';
+const MS='tsili-model';
 const getModel=()=>{const g=(appCfg()||{}).model;if(g)return g;try{return localStorage.getItem(MS)||'claude-haiku-5-5'}catch(e){return 'claude-haiku-5-5'}};
 async function askClaude(prompt,signal){const {data:{session}}=await sb.auth.getSession();if(!session)throw {code:'auth'};
  const res=await fetch(SB_URL+'/functions/v1/claude',{method:'POST',signal,headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+session.access_token},body:JSON.stringify({prompt,model:getModel()})});
