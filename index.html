@@ -468,7 +468,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210095911';let updAt=0,updWaiting=false;
+const BUILD='20261210100446';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -869,22 +869,21 @@ function adminSheet(){const us=appUsers();const c=appCfg()||{};const e=L('eggs')
  ${eggBlock(us)}`}
 /* one egg object per recipient, so each recipient's app marks only its own row as shown */
 const eggRows=()=>L('eggs').filter(e=>e.to).sort((a,b)=>a.to.localeCompare(b.to));
-function eggBlock(us){const rows=eggRows();const cands=us.filter(u=>!rows.some(e=>e.to===u));
+function eggBlock(us){const rows=eggRows();const cands=[ADMIN,...us].filter(u=>!rows.some(e=>e.to===u));
  const st=e=>e.shownAt?`<span style="color:var(--up);font-weight:700">${ic('check',3).replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-2px"')} Показано</span> · ${esc(dayLong(ymd(new Date(e.shownAt))))} о ${fTime(e.shownAt)}`:`<span style="color:var(--am);font-weight:700">Чекає</span> · ще не показувалась`;
  return `<div class="sec">Пасхалка із серцем</div><div class="card"><p class="sub" style="margin:0 0 6px">Покажеться один раз кожному з цих людей — на наступній задачі, яку він закриє.</p>
  <div style="font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 4px">Для кого відкрита · ${rows.length}</div>
- ${rows.length?rows.map(e=>`<div class="row between" style="min-height:52px;gap:8px;border-top:1px solid var(--line)"><div style="min-width:0;padding:6px 0"><div style="font-size:15px;overflow-wrap:anywhere">${esc(e.to)}</div><div class="sub" style="margin-top:2px">${st(e)}</div></div>
+ ${rows.length?rows.map(e=>`<div class="row between" style="min-height:52px;gap:8px;border-top:1px solid var(--line)"><div style="min-width:0;padding:6px 0"><div style="font-size:15px;overflow-wrap:anywhere">${esc(e.to)}${e.to===ADMIN?' <span class="sub" style="display:inline">· ти</span>':''}</div><div class="sub" style="margin-top:2px">${st(e)}</div></div>
   <div class="row" style="gap:0;flex:none">${e.shownAt?`<button type="button" class="ib" data-act="eggrearm" data-id="${e.id}" aria-label="Показати ${esc(e.to)} ще раз">${ic('rep')}</button>`:''}<button type="button" class="ib" data-act="eggdel" data-id="${e.id}" aria-label="Прибрати ${esc(e.to)}">${ic('x')}</button></div></div>`).join(''):'<p class="sub" style="margin:0">Поки ні для кого.</p>'}
  <div style="font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 6px">Додати</div>
- ${cands.map(u=>`<label class="cb" style="min-height:40px"><input type="checkbox" data-eggu value="${esc(u)}">${esc(u)}</label>`).join('')}
+ ${cands.map(u=>`<label class="cb" style="min-height:40px"><input type="checkbox" data-eggu value="${esc(u)}">${esc(u)}${u===ADMIN?' <span class="sub" style="display:inline">· ти</span>':''}</label>`).join('')}
  <div class="row" style="gap:8px;margin-top:6px"><input class="in" id="egg_new" type="email" autocomplete="off" placeholder="${cands.length?'або інша пошта':'name@gmail.com'}" style="flex:1;min-width:0" aria-label="Пошта, для якої відкрити пасхалку"><button type="button" class="btn sm" data-act="eggadd">${ic('plus')}Додати</button></div>
  <p class="sub" style="margin:8px 0 0">Нова пошта автоматично додається й до користувачів.</p>
  <button type="button" class="link" style="margin-top:10px;padding:0" data-act="eggprev">Переглянути, як виглядає</button></div>`}
 async function eggAdd(){const picked=[...document.querySelectorAll('[data-eggu]:checked')].map(x=>x.value);const raw=($('#egg_new').value||'').trim().toLowerCase();
  const extra=raw?raw.split(/[\s,;]+/).filter(Boolean):[];const bad=extra.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(bad.length){toast('Перевір пошту: '+bad[0]);$('#egg_new').focus();return}
- if(extra.includes(ADMIN)){toast('Це пошта адміністратора');return}
  const all=[...new Set([...picked,...extra])].filter(x=>!eggRows().some(e=>e.to===x));if(!all.length){toast('Вибери когось або введи пошту');return}
- try{const newUsers=all.filter(x=>!appUsers().includes(x));if(newUsers.length)await adminUsers([...appUsers(),...newUsers]);const sp=await ensureAppSp(appUsers());
+ try{const newUsers=all.filter(x=>x!==ADMIN&&!appUsers().includes(x));if(newUsers.length)await adminUsers([...appUsers(),...newUsers]);const sp=await ensureAppSp(appUsers());
   all.forEach(to=>add('eggs',{to,title:EGG.title,text:EGG.text,sign:EGG.sign,shownAt:'',sp}));persist();drawSheet();toast(all.length>1?'Додано: '+all.length:'Додано: '+all[0])}
  catch(err){console.warn(err);toast('Не вийшло зберегти. Перевір інтернет і спробуй ще раз')}}
 function showEgg(pv){if(document.getElementById('egg'))return;const eg=pv||eggPreview?null:eggMine();const E=eg||EGG;if(eg){eg.shownAt=now();eg.shownBy=me();touch(eg);add('notes',{qId:'',q:'Пасхалка від Сергія',text:E.title+'\n'+E.text+'\n'+E.sign,date:today(),ts:now(),by:me(),sp:'',egg:eg.id});persist()}
