@@ -135,21 +135,21 @@ nav#tabs button.on{color:var(--t)}
 .segb{border:0;background:transparent;min-height:38px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut)}
 .segb.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(28,31,36,.12)}
 .wks{display:flex;flex-direction:column;order:1;min-width:0}
-.calh{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 6px;margin-top:-8px;box-shadow:0 -40px 0 var(--bg)}
+.calh{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 6px;margin-top:-8px;box-shadow:0 -40px 0 var(--bg)}
 .calh .cald7 span{font-size:12px;font-weight:800;color:var(--mut);text-align:center}
 .calm{position:sticky;top:34px;z-index:3;background:var(--bg);font-size:20px;font-weight:800;padding:14px 2px 6px}
 .cald7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .calw{background:var(--card);border-radius:14px;padding:8px 8px 8px 6px;margin-bottom:8px;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s}
 .calw.cur{box-shadow:0 0 0 2px var(--tl)}.calw.past{opacity:.7}
 .calw.over{box-shadow:0 0 0 2px var(--t),0 6px 18px rgba(28,31,36,.12);opacity:1}
-.calr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;align-items:center}
+.calr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;align-items:center}
 .calwn{display:flex;flex-direction:column;align-items:center;line-height:1.05}.calwn b{font-size:13px;color:var(--t)}.calwn span{font-size:22px;font-weight:800}
 .cald{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;border-radius:10px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .cald small{font-size:10px;font-weight:800;color:var(--t);line-height:1;margin-bottom:1px}
 .cald.oth{color:var(--mut);opacity:.55}.cald.past{color:var(--mut)}
 .cald.td{background:var(--t);color:var(--on);opacity:1}.cald.td small{color:var(--on)}
 .cald i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:2px;background:var(--am)}
-.calt{display:flex;flex-direction:column;gap:6px;margin:6px 0 0 58px}
+.calt{display:flex;flex-direction:column;gap:6px;margin:6px 0 0 42px}
 .calt .emp{font-size:12px;color:var(--mut);font-weight:600;padding:6px 4px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
 .calw:not(.over) .calt .emp{display:none}
 .calw.cur .calt .emp,.calw.over .calt .emp{display:block}
@@ -466,7 +466,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210085925';let updAt=0,updWaiting=false;
+const BUILD='20261210090725';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -657,7 +657,7 @@ function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;
   if(mk!==lastM){rows+=`<div class="calm" role="heading" aria-level="2">${MFULL[m.getMonth()]}${m.getFullYear()!==pd(T).getFullYear()?' '+m.getFullYear():''}</div>`;lastM=mk}
   const ts=all.filter(t=>t.lim&&t.lim.k==='week'&&limW(t)===w).sort((a,b)=>(a.done-b.done));const isCur=w===cur;
   const days=[...Array(7)].map((_,k)=>{const d=addDays(w,k);const dd=pd(d);const other=dd.getMonth()!==m.getMonth();return `<span class="cald ${d===T?'td':''} ${other?'oth':''} ${d<T?'past':''}">${dd.getDate()===1?`<small>${MSL[dd.getMonth()]}</small>`:''}${dd.getDate()}${dueOn[d]?'<i></i>':''}</span>`}).join('');
-  rows+=`<section class="calw ${isCur?'cur':''} ${addDays(w,6)<T?'past':''}" data-drop="week" data-w="${w}" aria-label="${esc(wkName(w))}, ${esc(dRange(w,addDays(w,6)))}"><div class="calr"><div class="calwn"><b>${esc(wkName(w).split(' ')[0])}</b><span>${esc(wkName(w).split(' ')[1])}</span></div><div class="cald7">${days}</div></div>
+  rows+=`<section class="calw ${isCur?'cur':''} ${addDays(w,6)<T?'past':''}" data-drop="week" data-w="${w}" aria-label="${esc(wkName(w))}, ${esc(dRange(w,addDays(w,6)))}"><div class="calr"><div class="calwn" title="${esc(wkName(w))}"><span>${esc(wkName(w).split(' ')[1])}</span></div><div class="cald7">${days}</div></div>
    <div class="calt">${ts.map(t=>pchip(t,T)).join('')}${ts.length?'':'<div class="emp">Перетягни сюди задачу</div>'}</div></section>`});
  return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">Тижні з неділі по суботу</p><h1>План</h1></div>${back?'':`<button class="btn ghost sm" data-act="pwmore" data-d="-4">${ic('up')}Попередні</button>`}</div>
  <div class="plan">${tray}<div class="wks"><div class="calh" aria-hidden="true"><span></span><div class="cald7">${['Нд','Пн','Вт','Ср','Чт','Пт','Сб'].map(d=>`<span>${d}</span>`).join('')}</div></div>${rows}<div id="wsent" class="sub" style="text-align:center;padding:14px 0">Ще тижні…</div></div></div>`}
