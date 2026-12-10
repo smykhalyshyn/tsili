@@ -131,6 +131,17 @@ nav#tabs button.on{color:var(--t)}
 #egg .esm svg{width:100%;height:100%;display:block}
 @keyframes eup{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-260px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#egg,#egg .em,#egg .ehl{transition:none}}
+/* week planning */
+.segb{border:0;background:transparent;min-height:38px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut)}
+.segb.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(28,31,36,.12)}
+.wks{display:flex;flex-direction:column;gap:10px;order:1}
+.wkc{background:var(--card);border-radius:16px;padding:12px 12px 10px;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s;min-height:88px}
+.wkc.cur{box-shadow:0 0 0 2px var(--tl)}
+.wkc.over{box-shadow:0 0 0 2px var(--t),0 6px 18px rgba(28,31,36,.12)}
+.wkn{font-size:17px}
+.wkb{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.wkb .emp{font-size:13px;color:var(--mut);font-weight:600;padding:8px 4px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
+@media (min-width:1024px){.wks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
 /* task time frame */
 .segc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
 .segc label{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;text-align:center}
@@ -439,7 +450,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210085111';let updAt=0,updWaiting=false;
+const BUILD='20261210085409';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -586,7 +597,7 @@ function pchip(t,D,inS){const g=get('goals',t.goalId);
  return `<div class="pchip ${t.done?'done':''}" data-drag="${t.id}"><button class="pck ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}"><span>${t.done?ic('check',3):''}</span></button>
  <button class="pnm" data-act="ptask" data-id="${t.id}">${esc(t.name)}${inS?'':`<small>${t.due&&t.due<D?'<span style="color:var(--r)">'+esc(dShort(t.due))+'</span> · ':''}${esc(g?g.name:'Вхідні')}</small>`}</button><span class="grip" aria-hidden="true">${ic('grip')}</span></div>`}
 const PX=()=>isDesk()?76:68;
-function vPlan(){const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px=PX();
+function vPlan(){if(ui.pmode==='week')return vPlanWeeks();const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px=PX();
  let h0=7,h1=22;ss.forEach(s=>{h0=Math.min(h0,Math.floor(hm2m(s.start)/60));h1=Math.max(h1,Math.ceil(hm2m(s.end)/60))});h1=Math.min(24,Math.max(h1,h0+1));
  /* hours stretch where a slot holds more tasks than its length fits, so every planned task stays visible */
  const ph={};for(let h=h0;h<h1;h++)ph[h]=px;
@@ -610,11 +621,26 @@ function vPlan(){const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px
    <button class="slh" data-act="editslot" data-id="${s.id}" aria-label="Змінити слот «${esc(s.name)}»"><span class="nm">${esc(s.name)}</span><small>${slotTime(s)}${s.rep&&s.rep.type?ic('rep').replace('class="i"','class="i" style="width:12px;height:12px;flex:none;color:var(--mut)"'):''}</small></button>
    ${small?'':`<div class="slb">${ts.map(t=>pchip(t,D,true)).join('')||(hh>100?'<div class="emp">Перетягни сюди задачу</div>':'')}</div>`}</section>`});
  if(D===T){const n=new Date();const m=n.getHours()*60+n.getMinutes();if(m>=h0*60&&m<=h1*60)tl+=`<div class="nowl" id="nowl" style="top:${y(m)}px" aria-hidden="true"></div>`}
- return `${demoNote()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(dayLong(D))}${D===T?' · сьогодні':''}</p><h1>План</h1></div>
+ return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(dayLong(D))}${D===T?' · сьогодні':''}</p><h1>План</h1></div>
   <div class="row" style="gap:6px">${D!==T?`<button class="btn ghost sm" data-act="pday" data-d="${T}">Сьогодні</button>`:''}<button class="btn sm" data-act="newslot">${ic('plus')}Слот</button></div></div>
  <div class="wk" role="group" aria-label="Тиждень"><button class="ib" data-act="pday" data-d="${addDays(D,-7)}" aria-label="Попередній тиждень">${ic('left')}</button>${week}<button class="ib" data-act="pday" data-d="${addDays(D,7)}" aria-label="Наступний тиждень">${ic('right')}</button></div>
  <div class="plan">${tray}<div class="tl" id="tl" style="height:${y(h1*60)+2}px">${tl}</div></div>
  ${ss.length?'':'<div class="empty" style="margin-top:-8px">На цей день слотів немає. Натисни на годину на шкалі або «+ Слот».</div>'}`}
+/* ---------- week planning: drag tasks onto a week ---------- */
+const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:280px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тижні']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
+function vPlanWeeks(){const T=today();const cur=wkStart(T);const off=ui.pwo||0;const N=6;const ws=[...Array(N)].map((_,k)=>addDays(cur,7*(off+k)));
+ const open=L('tasks').filter(t=>!t.done);
+ const free=open.filter(t=>!t.lim).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.name.localeCompare(b.name,'uk'));
+ const stale=open.filter(t=>t.lim&&t.lim.k==='week'&&t.lim.w<cur);
+ const tray=`<section class="ptray" data-drop="wtray" aria-label="Задачі без тижня"><button class="pth" data-act="ptray" aria-expanded="${!ui.ptc}"><span>Без тижня <span class="sub" style="display:inline">· ${free.length+stale.length}</span></span><span style="display:flex;transform:rotate(${ui.ptc?90:-90}deg)">${ic('right')}</span></button>
+  ${ui.ptc?'':`<div class="ptb">${stale.length?`<div class="ptg" style="color:var(--r)">Минулі тижні</div>${stale.map(t=>pchip(t,T)).join('')}`:''}${free.length?(stale.length?'<div class="ptg">Без терміну</div>':'')+free.map(t=>pchip(t,T)).join(''):'<p class="hint">Усі відкриті задачі вже мають термін.</p>'}
+  <p class="hint" style="margin-top:8px">${isDesk()?'Перетягни задачу на тиждень мишкою.':'Затисни задачу й перетягни її на тиждень.'} Задачі з терміном «до дати» чи «період» тут не показуються.</p></div>`}</section>`;
+ const cards=ws.map(w=>{const ts=open.filter(t=>t.lim&&t.lim.k==='week'&&t.lim.w===w).concat(L('tasks').filter(t=>t.done&&t.lim&&t.lim.k==='week'&&t.lim.w===w));const isCur=w===cur;
+  return `<section class="wkc ${isCur?'cur':''}" data-drop="week" data-w="${w}" aria-label="${esc(wkName(w))}, ${esc(dRange(w,addDays(w,6)))}"><div class="row between" style="align-items:baseline"><div><b class="wkn">${esc(wkName(w))}</b> <span class="sub" style="display:inline">${esc(dRange(w,addDays(w,6)))}${isCur?' · цей тиждень':w===addDays(cur,7)?' · наступний':''}</span></div><span class="sub">${ts.filter(t=>!t.done).length||''}</span></div>
+  <div class="wkb">${ts.map(t=>pchip(t,T)).join('')||'<div class="emp">Перетягни сюди задачу</div>'}</div></section>`}).join('');
+ return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(wkName(ws[0]))} – ${esc(wkName(ws[N-1]))}</p><h1>План</h1></div>
+  <div class="row" style="gap:6px">${off?`<button class="btn ghost sm" data-act="pwo" data-d="0">Цей тиждень</button>`:''}<button class="ib" data-act="pwo" data-d="${off-N}" aria-label="Попередні тижні">${ic('left')}</button><button class="ib" data-act="pwo" data-d="${off+N}" aria-label="Наступні тижні">${ic('right')}</button></div></div>
+ <div class="plan">${tray}<div class="wks">${cards}</div></div>`}
 function planJump(){if(!isDesk())return;const v=$('#view'),tl=$('#tl');if(!tl)return;const n=$('#nowl')||tl.querySelector('.slot');if(!n)return;const vr=v.getBoundingClientRect(),r=n.getBoundingClientRect();if(r.top>vr.bottom-120)v.scrollTop+=r.top-vr.top-vr.height*.3}
 function planTask(t,sid,D,idx){const others=inSlot(D,sid).filter(x=>x.id!==t.id);if(idx==null||idx>others.length)idx=others.length;others.splice(idx,0,t);
  others.forEach((x,i)=>{x.plan={s:sid,d:D,o:i};touch(x)});if(!t.due||t.plan.d!==t.due)t.due=D;touch(t)}
@@ -628,6 +654,8 @@ function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=
 function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now();const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
  if(tg.dataset.drop==='slot'){const sid=tg.dataset.s;const chips=[...tg.querySelectorAll('[data-drag]')].filter(c=>c.dataset.drag!==t.id);let i=chips.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});if(i<0)i=chips.length;
   const same=t.plan&&t.plan.s===sid&&t.plan.d===D;planTask(t,sid,D,i);persist();render();if(!same)toast('У слот «'+get('slots',sid).name+'»')}
+ else if(tg.dataset.drop==='week'){const w=tg.dataset.w;const same=t.lim&&t.lim.k==='week'&&t.lim.w===w;t.lim={k:'week',w};touch(t);persist();render();if(!same)toast('На тиждень '+wkName(w))}
+ else if(tg.dataset.drop==='wtray'&&t.lim&&t.lim.k==='week'){t.lim=null;touch(t);persist();render();toast('Тиждень прибрано')}
  else if(tg.dataset.drop==='tray'&&t.plan){t.plan=null;touch(t);persist();render();toast('Прибрано зі слоту')}}
 function dClean(){const d=drag;if(!d)return;if(d.g)d.g.remove();if(d.over)d.over.classList.remove('over');d.el.classList.remove('dragging');document.body.classList.remove('dnd')}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||e.button>0||e.target.closest('.pck'))return;
@@ -1194,6 +1222,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'secadd':{const box=$('#w_secs');const k=box.children.length;const d=document.createElement('div');d.innerHTML=`<div class="row" data-sec="new" style="gap:8px;margin-bottom:8px"><i style="width:12px;height:12px;border-radius:4px;flex:none;background:${hcol(k)}" aria-hidden="true"></i><input class="in" placeholder="Назва сфери" aria-label="Сфера ${k+1}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="secdel" aria-label="Прибрати сферу">${ic('x')}</button></div>`;const el=d.firstElementChild;box.appendChild(el);el.querySelector('input').focus();break}
  case 'secdel':{const row=b.closest('[data-sec]');if(row)row.remove();break}
  case 'delwheel':{const w=get('wheels',ds.id);if(!w)break;ask('Видалити колесо «'+w.name+'»? Історія оцінок теж зникне.','Видалити',()=>{w.del=true;touch(w);sectorsOf(w).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Колесо видалено')});break}
+ case 'pmode':ui.pmode=ds.m;render();break;
+ case 'pwo':ui.pwo=+ds.d;render();break;
  case 'pday':ui.pday=ds.d;render();break;
  case 'ptray':ui.ptc=!ui.ptc;render();break;
  case 'pnd':ui.pnd=!ui.pnd;render();break;
