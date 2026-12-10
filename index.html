@@ -134,14 +134,25 @@ nav#tabs button.on{color:var(--t)}
 /* week planning */
 .segb{border:0;background:transparent;min-height:38px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut)}
 .segb.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(28,31,36,.12)}
-.wks{display:flex;flex-direction:column;gap:10px;order:1}
-.wkc{background:var(--card);border-radius:16px;padding:12px 12px 10px;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s;min-height:88px}
-.wkc.cur{box-shadow:0 0 0 2px var(--tl)}
-.wkc.over{box-shadow:0 0 0 2px var(--t),0 6px 18px rgba(28,31,36,.12)}
-.wkn{font-size:17px}
-.wkb{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.wkb .emp{font-size:13px;color:var(--mut);font-weight:600;padding:8px 4px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
-@media (min-width:1024px){.wks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}}
+.wks{display:flex;flex-direction:column;order:1;min-width:0}
+.calh{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 6px;margin-top:-8px;box-shadow:0 -40px 0 var(--bg)}
+.calh .cald7 span{font-size:12px;font-weight:800;color:var(--mut);text-align:center}
+.calm{position:sticky;top:34px;z-index:3;background:var(--bg);font-size:20px;font-weight:800;padding:14px 2px 6px}
+.cald7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.calw{background:var(--card);border-radius:14px;padding:8px 8px 8px 6px;margin-bottom:8px;box-shadow:0 1px 2px rgba(28,31,36,.06);transition:box-shadow .15s}
+.calw.cur{box-shadow:0 0 0 2px var(--tl)}.calw.past{opacity:.7}
+.calw.over{box-shadow:0 0 0 2px var(--t),0 6px 18px rgba(28,31,36,.12);opacity:1}
+.calr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;align-items:center}
+.calwn{display:flex;flex-direction:column;align-items:center;line-height:1.05}.calwn b{font-size:13px;color:var(--t)}.calwn span{font-size:22px;font-weight:800}
+.cald{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;border-radius:10px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.cald small{font-size:10px;font-weight:800;color:var(--t);line-height:1;margin-bottom:1px}
+.cald.oth{color:var(--mut);opacity:.55}.cald.past{color:var(--mut)}
+.cald.td{background:var(--t);color:var(--on);opacity:1}.cald.td small{color:var(--on)}
+.cald i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:2px;background:var(--am)}
+.calt{display:flex;flex-direction:column;gap:6px;margin:6px 0 0 58px}
+.calt .emp{font-size:12px;color:var(--mut);font-weight:600;padding:6px 4px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
+.calw:not(.over) .calt .emp{display:none}
+.calw.cur .calt .emp,.calw.over .calt .emp{display:block}
 /* task time frame */
 .segc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
 .segc label{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;text-align:center}
@@ -327,6 +338,7 @@ body.dnd,body.dnd *{cursor:grabbing!important}
 {
 /* ---------- helpers ---------- */
 const I={
+up:'<path d="M6 15l6-6 6 6"/>',
 flag:'<path d="M5.5 21V4.5M5.5 4.5h11l-2 4 2 4h-11"/>',
 note:'<path d="M6 3.5h9l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14.5 3.5V8H19M8.5 12h7M8.5 15.5h5"/>',
 grip:'<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
@@ -357,13 +369,17 @@ const dShort=s=>{if(!isDate(s))return '';if(s===today())return 'сьогодні
 /* weeks are named by the month that holds most of their days (= the month of their Thursday): «Груд 2» */
 const MSH=['Січ','Лют','Бер','Квіт','Трав','Черв','Лип','Серп','Вер','Жовт','Лист','Груд'];
 const MSL=['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'];
-const wkStart=d=>addDays(d,-isoWd(d));
-const wkName=mon=>{const th=pd(addDays(mon,3));return MSH[th.getMonth()]+' '+Math.ceil(th.getDate()/7)};
+/* calendar weeks run Sunday to Saturday */
+const wkStart=d=>addDays(d,-((isoWd(d)+1)%7));
+const MFULL=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const wkMonth=sun=>pd(addDays(sun,3));
+const wkName=w=>{const m=wkMonth(wkStart(w));return MSH[m.getMonth()]+' '+Math.ceil(m.getDate()/7)};
+const limW=t=>wkStart(t.lim.w);
 const dRange=(a,b)=>{const x=pd(a),y=pd(b);return x.getMonth()===y.getMonth()&&x.getFullYear()===y.getFullYear()?`${x.getDate()}–${y.getDate()} ${MSL[y.getMonth()]}`:`${x.getDate()} ${MSL[x.getMonth()]} – ${y.getDate()} ${MSL[y.getMonth()]}`};
 /* optional time frame on top of the do date: by a date, for a week, or for a period */
-const limEnd=t=>{const l=t.lim;if(!l)return '';return l.k==='date'?l.to:l.k==='week'?addDays(l.w,6):l.to};
-const limLabel=t=>{const l=t.lim;if(!l)return '';const T=today();if(l.k==='date')return 'до '+(l.to===T?'сьогодні':l.to===addDays(T,1)?'завтра':(pd(l.to).getDate()+' '+MSL[pd(l.to).getMonth()]));if(l.k==='week')return wkName(l.w)+(wkStart(T)===l.w?' · цей тиждень':'');return dRange(l.from,l.to)};
-const limBadge=t=>t.lim&&!t.done?`<span class="due lim ${limEnd(t)<today()?'late':''}" title="${t.lim.k==='week'?esc(dRange(t.lim.w,addDays(t.lim.w,6))):''}">${ic(t.lim.k==='date'?'flag':'cal').replace('class="i"','class="i" style="width:12px;height:12px;vertical-align:-1px"')} ${esc(limLabel(t))}</span>`:'';
+const limEnd=t=>{const l=t.lim;if(!l)return '';return l.k==='date'?l.to:l.k==='week'?addDays(wkStart(l.w),6):l.to};
+const limLabel=t=>{const l=t.lim;if(!l)return '';const T=today();if(l.k==='date')return 'до '+(l.to===T?'сьогодні':l.to===addDays(T,1)?'завтра':(pd(l.to).getDate()+' '+MSL[pd(l.to).getMonth()]));if(l.k==='week')return wkName(l.w)+(wkStart(T)===wkStart(l.w)?' · цей тиждень':'');return dRange(l.from,l.to)};
+const limBadge=t=>t.lim&&!t.done?`<span class="due lim ${limEnd(t)<today()?'late':''}" title="${t.lim.k==='week'?esc(dRange(limW(t),addDays(limW(t),6))):''}">${ic(t.lim.k==='date'?'flag':'cal').replace('class="i"','class="i" style="width:12px;height:12px;vertical-align:-1px"')} ${esc(limLabel(t))}</span>`:'';
 function wkOpts(sel){const T=today();const cur=wkStart(T);const ws=[];for(let k=-2;k<=16;k++)ws.push(addDays(cur,7*k));if(sel&&!ws.includes(sel)){ws.push(sel);ws.sort()}
  return ws.map(w=>`<option value="${w}"${(sel||cur)===w?' selected':''}>${wkName(w)} · ${dRange(w,addDays(w,6))}${w===cur?' · цей тиждень':w===addDays(cur,7)?' · наступний':''}</option>`).join('')}
 const isoWd=s=>(pd(s).getDay()+6)%7; /* 0 = Пн */
@@ -450,7 +466,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210085409';let updAt=0,updWaiting=false;
+const BUILD='20261210085925';let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
@@ -628,19 +644,24 @@ function vPlan(){if(ui.pmode==='week')return vPlanWeeks();const T=today();const 
  ${ss.length?'':'<div class="empty" style="margin-top:-8px">На цей день слотів немає. Натисни на годину на шкалі або «+ Слот».</div>'}`}
 /* ---------- week planning: drag tasks onto a week ---------- */
 const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:280px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тижні']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
-function vPlanWeeks(){const T=today();const cur=wkStart(T);const off=ui.pwo||0;const N=6;const ws=[...Array(N)].map((_,k)=>addDays(cur,7*(off+k)));
- const open=L('tasks').filter(t=>!t.done);
+function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;const n=ui.pwn||14;const ws=[...Array(back+n)].map((_,k)=>addDays(cur,7*(k-back)));
+ const all=L('tasks');const open=all.filter(t=>!t.done);
  const free=open.filter(t=>!t.lim).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.name.localeCompare(b.name,'uk'));
- const stale=open.filter(t=>t.lim&&t.lim.k==='week'&&t.lim.w<cur);
+ const stale=open.filter(t=>t.lim&&t.lim.k==='week'&&limW(t)<addDays(cur,-7*back));
  const tray=`<section class="ptray" data-drop="wtray" aria-label="Задачі без тижня"><button class="pth" data-act="ptray" aria-expanded="${!ui.ptc}"><span>Без тижня <span class="sub" style="display:inline">· ${free.length+stale.length}</span></span><span style="display:flex;transform:rotate(${ui.ptc?90:-90}deg)">${ic('right')}</span></button>
   ${ui.ptc?'':`<div class="ptb">${stale.length?`<div class="ptg" style="color:var(--r)">Минулі тижні</div>${stale.map(t=>pchip(t,T)).join('')}`:''}${free.length?(stale.length?'<div class="ptg">Без терміну</div>':'')+free.map(t=>pchip(t,T)).join(''):'<p class="hint">Усі відкриті задачі вже мають термін.</p>'}
-  <p class="hint" style="margin-top:8px">${isDesk()?'Перетягни задачу на тиждень мишкою.':'Затисни задачу й перетягни її на тиждень.'} Задачі з терміном «до дати» чи «період» тут не показуються.</p></div>`}</section>`;
- const cards=ws.map(w=>{const ts=open.filter(t=>t.lim&&t.lim.k==='week'&&t.lim.w===w).concat(L('tasks').filter(t=>t.done&&t.lim&&t.lim.k==='week'&&t.lim.w===w));const isCur=w===cur;
-  return `<section class="wkc ${isCur?'cur':''}" data-drop="week" data-w="${w}" aria-label="${esc(wkName(w))}, ${esc(dRange(w,addDays(w,6)))}"><div class="row between" style="align-items:baseline"><div><b class="wkn">${esc(wkName(w))}</b> <span class="sub" style="display:inline">${esc(dRange(w,addDays(w,6)))}${isCur?' · цей тиждень':w===addDays(cur,7)?' · наступний':''}</span></div><span class="sub">${ts.filter(t=>!t.done).length||''}</span></div>
-  <div class="wkb">${ts.map(t=>pchip(t,T)).join('')||'<div class="emp">Перетягни сюди задачу</div>'}</div></section>`}).join('');
- return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(wkName(ws[0]))} – ${esc(wkName(ws[N-1]))}</p><h1>План</h1></div>
-  <div class="row" style="gap:6px">${off?`<button class="btn ghost sm" data-act="pwo" data-d="0">Цей тиждень</button>`:''}<button class="ib" data-act="pwo" data-d="${off-N}" aria-label="Попередні тижні">${ic('left')}</button><button class="ib" data-act="pwo" data-d="${off+N}" aria-label="Наступні тижні">${ic('right')}</button></div></div>
- <div class="plan">${tray}<div class="wks">${cards}</div></div>`}
+  <p class="hint" style="margin-top:8px">${isDesk()?'Перетягни задачу на тиждень мишкою.':'Затисни задачу й перетягни її на тиждень.'}</p></div>`}</section>`;
+ const dueOn={};open.forEach(t=>{if(t.due)dueOn[t.due]=(dueOn[t.due]||0)+1});
+ let rows='',lastM=-1;
+ ws.forEach(w=>{const m=wkMonth(w);const mk=m.getFullYear()*12+m.getMonth();
+  if(mk!==lastM){rows+=`<div class="calm" role="heading" aria-level="2">${MFULL[m.getMonth()]}${m.getFullYear()!==pd(T).getFullYear()?' '+m.getFullYear():''}</div>`;lastM=mk}
+  const ts=all.filter(t=>t.lim&&t.lim.k==='week'&&limW(t)===w).sort((a,b)=>(a.done-b.done));const isCur=w===cur;
+  const days=[...Array(7)].map((_,k)=>{const d=addDays(w,k);const dd=pd(d);const other=dd.getMonth()!==m.getMonth();return `<span class="cald ${d===T?'td':''} ${other?'oth':''} ${d<T?'past':''}">${dd.getDate()===1?`<small>${MSL[dd.getMonth()]}</small>`:''}${dd.getDate()}${dueOn[d]?'<i></i>':''}</span>`}).join('');
+  rows+=`<section class="calw ${isCur?'cur':''} ${addDays(w,6)<T?'past':''}" data-drop="week" data-w="${w}" aria-label="${esc(wkName(w))}, ${esc(dRange(w,addDays(w,6)))}"><div class="calr"><div class="calwn"><b>${esc(wkName(w).split(' ')[0])}</b><span>${esc(wkName(w).split(' ')[1])}</span></div><div class="cald7">${days}</div></div>
+   <div class="calt">${ts.map(t=>pchip(t,T)).join('')}${ts.length?'':'<div class="emp">Перетягни сюди задачу</div>'}</div></section>`});
+ return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">Тижні з неділі по суботу</p><h1>План</h1></div>${back?'':`<button class="btn ghost sm" data-act="pwmore" data-d="-4">${ic('up')}Попередні</button>`}</div>
+ <div class="plan">${tray}<div class="wks"><div class="calh" aria-hidden="true"><span></span><div class="cald7">${['Нд','Пн','Вт','Ср','Чт','Пт','Сб'].map(d=>`<span>${d}</span>`).join('')}</div></div>${rows}<div id="wsent" class="sub" style="text-align:center;padding:14px 0">Ще тижні…</div></div></div>`}
+function bindWeeks(){const s=$('#wsent');if(!s||!('IntersectionObserver' in window))return;const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ui.pwn=(ui.pwn||14)+8;if(ui.pwn<=160)render()}},{root:null,rootMargin:'300px'});io.observe(s)}
 function planJump(){if(!isDesk())return;const v=$('#view'),tl=$('#tl');if(!tl)return;const n=$('#nowl')||tl.querySelector('.slot');if(!n)return;const vr=v.getBoundingClientRect(),r=n.getBoundingClientRect();if(r.top>vr.bottom-120)v.scrollTop+=r.top-vr.top-vr.height*.3}
 function planTask(t,sid,D,idx){const others=inSlot(D,sid).filter(x=>x.id!==t.id);if(idx==null||idx>others.length)idx=others.length;others.splice(idx,0,t);
  others.forEach((x,i)=>{x.plan={s:sid,d:D,o:i};touch(x)});if(!t.due||t.plan.d!==t.due)t.due=D;touch(t)}
@@ -654,7 +675,7 @@ function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=
 function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now();const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
  if(tg.dataset.drop==='slot'){const sid=tg.dataset.s;const chips=[...tg.querySelectorAll('[data-drag]')].filter(c=>c.dataset.drag!==t.id);let i=chips.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});if(i<0)i=chips.length;
   const same=t.plan&&t.plan.s===sid&&t.plan.d===D;planTask(t,sid,D,i);persist();render();if(!same)toast('У слот «'+get('slots',sid).name+'»')}
- else if(tg.dataset.drop==='week'){const w=tg.dataset.w;const same=t.lim&&t.lim.k==='week'&&t.lim.w===w;t.lim={k:'week',w};touch(t);persist();render();if(!same)toast('На тиждень '+wkName(w))}
+ else if(tg.dataset.drop==='week'){const w=tg.dataset.w;const same=t.lim&&t.lim.k==='week'&&limW(t)===w;t.lim={k:'week',w};touch(t);persist();render();if(!same)toast('На тиждень '+wkName(w))}
  else if(tg.dataset.drop==='wtray'&&t.lim&&t.lim.k==='week'){t.lim=null;touch(t);persist();render();toast('Тиждень прибрано')}
  else if(tg.dataset.drop==='tray'&&t.plan){t.plan=null;touch(t);persist();render();toast('Прибрано зі слоту')}}
 function dClean(){const d=drag;if(!d)return;if(d.g)d.g.remove();if(d.over)d.over.classList.remove('over');d.el.classList.remove('dragging');document.body.classList.remove('dnd')}
@@ -937,7 +958,7 @@ const isDesk=()=>matchMedia('(min-width:1024px)').matches;
 function renderNow(){const ae=document.activeElement;const keep=ae&&ae.dataset&&ae.dataset.keep?{k:ae.dataset.keep,a:ae.selectionStart,b:ae.selectionEnd}:null;const v=$('#view');const st=v.scrollTop;const cs=[...v.querySelectorAll('.dcol')].map(c=>c.scrollTop);tabsHtml();
  const split=isDesk()&&ui.tab==='today';v.classList.toggle('split',split);
  if(split){v.innerHTML=`<section class="dcol" aria-label="Сьогодні">${vToday()}</section><section class="dcol" aria-label="Задачі">${(()=>{ui.noDemo=true;try{return vTasks()}finally{ui.noDemo=false}})()}</section>`;v.querySelectorAll('.dcol').forEach((c,i)=>{if(cs[i]!=null)c.scrollTop=cs[i]})}
- else{v.innerHTML=({today:vToday,plan:vPlan,tasks:vTasks,goals:vGoals,programs:vPrograms,notes:vNotes}[ui.tab])();v.scrollTop=st;if(ui.tab==='plan'&&ui.pjump){ui.pjump=false;planJump()}}
+ else{v.innerHTML=({today:vToday,plan:vPlan,tasks:vTasks,goals:vGoals,programs:vPrograms,notes:vNotes}[ui.tab])();v.scrollTop=st;if(ui.tab==='plan'&&ui.pjump){ui.pjump=false;planJump()}if(ui.tab==='plan'&&ui.pmode==='week')bindWeeks()}
  const rc=$('#rcar');if(rc){const w=()=>rc.clientWidth-36+10;ui.rs=Math.min(ui.rs,rc.children.length-1);rc.scrollLeft=ui.rs*w();rc.onscroll=()=>{const i=Math.round(rc.scrollLeft/w());if(i!==ui.rs){ui.rs=i;const l=$('#rsl');if(l)l.textContent=i+1}}}
  bindHills();if(keep){const el=document.querySelector(`[data-keep="${keep.k}"]`);if(el)try{el.focus({preventScroll:true});el.setSelectionRange(keep.a,keep.b)}catch(e){}}}
 function go(tab){if(tab==='plan'&&ui.tab!=='plan')ui.pjump=true;if(tab==='tasks'&&isDesk()&&ui.tab==='today'){const c=document.querySelectorAll('.dcol')[1];if(c){c.scrollTo({top:0,behavior:'smooth'});return}}ui.tab=tab;ui.goal=null;closeSheet();$('#view').scrollTop=0;render()}
@@ -997,7 +1018,7 @@ task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);
  return `${hdr('Задача')}<form data-form="task" data-id="${id}"><label class="f">Назва*<input class="in" id="t_name" value="${esc(t.name)}" required></label>
  <label class="f">День виконання<input class="in" type="date" id="t_due" value="${esc(t.due||'')}"></label>
  <div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 12px">${[['Сьогодні',T],['Завтра',addDays(T,1)],['Через тиждень',addDays(T,7)],['Без дати','']].map(([l,d])=>`<button type="button" class="btn ghost sm" data-act="qdate" data-d="${d}">${l}</button>`).join('')}</div>
- ${(()=>{const l=t.lim||{};const k=l.k||'';const W=k==='week'?l.w:'';
+ ${(()=>{const l=t.lim||{};const k=l.k||'';const W=k==='week'?wkStart(l.w):'';
   return `<div style="font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px">Термін</div><div class="segc" role="radiogroup" aria-label="Термін">${[['','Немає'],['date','До дати'],['week','Тиждень'],['per','Період']].map(([v,lb])=>`<label><input type="radio" name="t_lk" value="${v}"${k===v?' checked':''}>${lb}</label>`).join('')}</div>
   <div data-lk="date" style="${k==='date'?'':'display:none'}"><label class="f">Зробити до<input class="in" type="date" id="t_lto" value="${esc(k==='date'?l.to:'')}"></label></div>
   <div data-lk="week" style="${k==='week'?'':'display:none'}"><label class="f">Тиждень<select class="in" id="t_lw">${wkOpts(W)}</select></label></div>
@@ -1223,7 +1244,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'secdel':{const row=b.closest('[data-sec]');if(row)row.remove();break}
  case 'delwheel':{const w=get('wheels',ds.id);if(!w)break;ask('Видалити колесо «'+w.name+'»? Історія оцінок теж зникне.','Видалити',()=>{w.del=true;touch(w);sectorsOf(w).forEach(c=>{c.del=true;touch(c)});persist();render();toast('Колесо видалено')});break}
  case 'pmode':ui.pmode=ds.m;render();break;
- case 'pwo':ui.pwo=+ds.d;render();break;
+ case 'pwmore':ui.pwb=(ui.pwb||0)+4;render();break;
  case 'pday':ui.pday=ds.d;render();break;
  case 'ptray':ui.ptc=!ui.ptc;render();break;
  case 'pnd':ui.pnd=!ui.pnd;render();break;
