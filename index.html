@@ -222,6 +222,17 @@ button.mrow{cursor:pointer}button.mrow:hover{background:var(--tl)}
 .task.tdrag{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tgrip{display:flex;color:var(--line);margin-left:auto;padding-left:6px;align-self:center}.tgrip .i{width:16px;height:16px}
 .task.tdrag:hover .tgrip{color:var(--mut)}
 .insl{position:fixed;height:3px;border-radius:2px;background:var(--t);z-index:61;pointer-events:none;box-shadow:0 0 0 2px var(--card)}
+
+/* release notes overlay */
+#relov{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;justify-content:center;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+.relb{width:100%;max-width:520px;display:flex;flex-direction:column}
+.relic{width:56px;height:56px;border-radius:16px;background:var(--tl);color:var(--t);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.rell{display:flex;flex-direction:column;gap:12px;flex:1;margin-bottom:16px}
+.rell section{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(28,31,36,.06)}
+.reld{font-size:12px;font-weight:700;color:var(--mut)}.rell h2{font-size:17px;margin:2px 0 6px}
+.rell ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}.rell li{font-size:15px;line-height:1.45}
+.relgo:focus:not(:focus-visible){outline:none}
+.relgo{position:sticky;bottom:0;min-height:52px;font-size:16px;box-shadow:0 -10px 20px var(--bg)}
 /* wheel analytics */
 .wslg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;font-weight:600;color:var(--mut)}
 .wslg span{display:flex;align-items:center;gap:8px}
@@ -586,13 +597,37 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261210183828';let updAt=0,updWaiting=false;
+const BUILD='20261211102941';
+const RELNOTES=[
+{"n":1,"d":"10 грудня","t":"Колесо балансу","i":["Новий екран «Аналітика»: колесо останньої оцінки, теплова карта від червоного (не задоволена) до зеленого (повністю задоволена) і графіки по кожній сфері за місяць, 3 місяці, рік або весь час.","Картка Колеса на «Сьогодні» простіша: одна кнопка «Оцінити», а після оцінки — «Змінити».","Колесо одне на весь застосунок, з 8 сталими сферами й шкалою 1–10."]},
+{"n":2,"d":"10 грудня","t":"Програми — Структура","i":["На екрані «Програми» є перемикач «Картки / Структура»: дерево програма → цілі → задачі.","Ціль можна перетягнути в іншу програму, а задачу — в іншу ціль. Поки тягнеш, видно лише місця, куди можна відпустити.","Швидке створення: набери назву й натисни Enter — і одразу можна додавати наступний рівень.","Після кожного перенесення 5 секунд доступна кнопка «Скасувати»."]},
+{"n":3,"d":"10 грудня","t":"План на місяць і рік","i":["У Плані тепер чотири масштаби: День, Тиждень, Місяць, Рік.","Цілі з датою самі стають у свій місяць, а програми — у свій місяць чи рік.","Ціль чи програму можна перетягнути на місяць або рік — це план, дати не змінюються.","У програми тепер або обидві дати (початок і кінець), або жодної.","Кнопка «Слот» переїхала в меню ⋯ разом з «Усі слоти», «Перейти до дати» і вибором годин."]},
+{"n":4,"d":"10 грудня","t":"Порядок задач","i":["У будь-якому списку задачу можна перетягнути вище чи нижче: на телефоні затисни її, на комп'ютері тягни мишкою.","Порядок зберігається й однаковий на всіх екранах."]},
+{"n":5,"d":"11 грудня","t":"Опис змін","i":["Коли виходить нова версія, ти бачиш, що змінилося, і оновлюєш застосунок однією кнопкою."]}
+];
+const RELMAX=RELNOTES.reduce((a,x)=>Math.max(a,x.n),0);let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 const updSafe=()=>!ui.sheet&&!ui.wz&&!document.getElementById('egg')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))&&!pending;
 function updGo(nb){location.replace(location.pathname+'?v='+encodeURIComponent(nb)+location.hash)}
-async function checkUpdate(force){if(DEMO||BUILD==='__BUILD__'||!navigator.onLine)return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
- try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1]==='__BUILD__')return;
-  if(updSafe())updGo(m[1]);else if(!updWaiting){updWaiting=true;const t=$('#toast');toast('Є нова версія — оновиться, щойно закриєш вікно');const iv=setInterval(()=>{if(updSafe()){clearInterval(iv);updGo(m[1])}},3000)}}catch(e){}}
+/* release notes: a new build is announced full-screen with what changed; the app reloads only when the button is pressed.
+   Notes already seen are remembered per device (tsili-notes-seen), so after the reload they are not shown again. */
+const NSK='tsili-notes-seen';
+const notesSeen=()=>{try{return +localStorage.getItem(NSK)||0}catch(e){return 0}};
+const notesMark=n=>{try{localStorage.setItem(NSK,String(n))}catch(e){}};
+function relOverlay(list,nb){if(document.getElementById('relov'))return;const el=document.createElement('div');el.id='relov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','relh');
+ el.innerHTML=`<div class="relb"><div class="relic" aria-hidden="true">${ic('target')}</div><h1 id="relh">${nb?'Нова версія Цілей':'Що нового в Цілях'}</h1><p class="sub" style="margin:4px 0 18px">${nb?'Онови застосунок, щоб отримати ці зміни.':'Ось що змінилося з минулого разу.'}</p>
+ <div class="rell">${list.length?list.map(x=>`<section><div class="reld">${esc(x.d)}</div><h2>${esc(x.t)}</h2><ul>${x.i.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join(''):'<section><h2>Дрібні покращення</h2><ul><li>Виправлення й шліфування, щоб усе працювало стабільніше.</li></ul></section>'}</div>
+ <button class="btn wide relgo">${nb?'Оновити застосунок':'Зрозуміло'}</button></div>`;
+ document.body.appendChild(el);const b=el.querySelector('.relgo');setTimeout(()=>b.focus(),50);
+ b.onclick=async()=>{const top=list.reduce((a,x)=>Math.max(a,x.n),RELMAX);notesMark(top);if(!nb){el.remove();return}b.disabled=true;b.textContent='Оновлюю…';try{if(typeof pending!=='undefined'&&pending&&typeof pushCloud==='function')await pushCloud()}catch(e){}updGo(nb)}}
+async function checkUpdate(force){if(DEMO||BUILD==='__BUILD__'||!navigator.onLine)return;if(document.getElementById('relov'))return;if(!force&&Date.now()-updAt<60000)return;updAt=Date.now();
+ try{const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const html=await r.text();const m=html.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1]==='__BUILD__')return;
+  let notes=[];const j=html.match(/const RELNOTES=(\[[\s\S]*?\]);\nconst RELMAX/);if(j){try{notes=JSON.parse(j[1])}catch(e){}}
+  const seen=Math.max(notesSeen(),RELMAX);relOverlay(notes.filter(x=>x.n>seen).sort((a,b)=>a.n-b.n),m[1])}catch(e){}}
+/* after an update (or the first time this build runs on a device that had older data) show what it brought */
+function notesOnStart(){if(DEMO)return;const seen=notesSeen();if(seen>=RELMAX)return;
+ const hasData=S&&['goals','tasks','programs'].some(k=>(S[k]||[]).some(x=>!x.del));if(!hasData){notesMark(RELMAX);return}
+ const list=RELNOTES.filter(x=>x.n>seen).sort((a,b)=>a.n-b.n);if(list.length)relOverlay(list,null);else notesMark(RELMAX)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 window.addEventListener('focus',()=>checkUpdate());window.addEventListener('pageshow',()=>checkUpdate(true));setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},15*60000);setTimeout(()=>checkUpdate(true),4000);
 
@@ -1790,7 +1825,7 @@ function authView(msg,cls){const el=$('#auth');
  el.innerHTML=`<div class="box"><div style="width:64px;height:64px;border-radius:18px;background:var(--tl);color:var(--t);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">${ic('target')}</div><h1>Цілі</h1><p class="sub" style="margin:6px 0 22px">Програми, цілі й задачі — і видно, що вони змінюють.</p>${msg?`<p class="msgx ${cls||''}">${esc(msg)}</p>`:''}<button class="btn wide" data-act="google" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Увійти через Google</button><a class="btn ghost wide" href="${location.pathname}?demo" style="margin-top:10px;text-decoration:none">Подивитись демо з прикладами</a><p class="sub" style="margin-top:8px;font-size:12px">Без входу. Заповнено прикладами — можна все натискати, твої дані не зачіпаються.</p></div>`;
  el.classList.add('on')}
 function onUser(u){user=u;if(!u){authView();return}$('#auth').classList.remove('on');loadSPM();
- try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):EMPTY()}catch(e){S=EMPTY()}render();pullCloud();flushFeedback()}
+ try{const r=localStorage.getItem(LSK());S=r?Object.assign(EMPTY(),JSON.parse(r)):EMPTY()}catch(e){S=EMPTY()}render();pullCloud();flushFeedback();setTimeout(notesOnStart,1200)}
 if(DEMO){loadSPM();let fresh=false;try{const r=localStorage.getItem(LSK());if(r)S=Object.assign(EMPTY(),JSON.parse(r));else{S=seed();fresh=true}}catch(e){S=seed();fresh=true}if(fresh)demoShare();local();render()}
 else if(!sb){$('#view').innerHTML='<div class="empty">Не вдалося завантажити бібліотеку входу. Перевір інтернет і онови сторінку.<br><a class="btn ghost" style="margin-top:12px;text-decoration:none" href="'+location.pathname+'?demo">Подивитись демо з прикладами</a></div>'}
 else{sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{if((s&&s.user&&s.user.id)!==(user&&user.id))onUser(s?s.user:null)},0)});
