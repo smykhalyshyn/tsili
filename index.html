@@ -409,6 +409,13 @@ body.wzon .fab{display:none}
 .grip{color:var(--mut);opacity:.55;display:flex;padding:0 6px}.grip svg{width:14px;height:14px}
 .pchip.dragging{opacity:.3}
 .dghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.22);opacity:.96;cursor:grabbing}
+.tblk{position:absolute;z-index:2;display:flex;align-items:flex-start;border-radius:10px;background:var(--card);border:1px solid color-mix(in srgb,var(--t) 45%,var(--line));border-left:4px solid var(--t);box-shadow:0 1px 2px rgba(28,31,36,.08);overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tblk .pck{height:36px;flex:none}.tblk .pnm{flex:1;min-width:0;border:0;background:none;text-align:left;padding:5px 2px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.tblk .pnm b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tblk .pnm small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tblk.sm .pnm{flex-direction:row;align-items:baseline;gap:6px;padding-top:7px}.tblk.sm .pck{height:28px}.tblk .grip{align-self:center}
+.tblk.done .pnm b{text-decoration:line-through;color:var(--mut)}.tblk.dragging{opacity:.35}
+.tl.over{background:color-mix(in srgb,var(--t) 5%,transparent);border-radius:12px}
+.tmk{position:fixed;height:2px;background:var(--t);z-index:61;pointer-events:none}.tmk span{position:absolute;left:0;top:-11px;background:var(--t);color:#fff;font-size:11px;font-weight:700;padding:3px 6px;border-radius:6px;line-height:1}
 .nowl{position:absolute;left:44px;right:0;height:2px;background:var(--r);z-index:3;pointer-events:none}
 .nowl::before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:5px;background:var(--r)}
 body.dnd,body.dnd *{cursor:grabbing!important}
@@ -521,7 +528,7 @@ const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measure
 let S=EMPTY();
 const DEMO_URL=/[?&]demo\b/.test(location.search);const DEMO=(DEMO_URL||!/github\.io$/.test(location.hostname))&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=16; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=17; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
 const ui={pview:'c',sx:{},scp:null,scg:null,qd:{},qe:{},nq:'',nf:'',tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
@@ -597,13 +604,14 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261211102941';
+const BUILD='20261213193014';
 const RELNOTES=[
 {"n":1,"d":"10 грудня","t":"Колесо балансу","i":["Новий екран «Аналітика»: колесо останньої оцінки, теплова карта від червоного (не задоволена) до зеленого (повністю задоволена) і графіки по кожній сфері за місяць, 3 місяці, рік або весь час.","Картка Колеса на «Сьогодні» простіша: одна кнопка «Оцінити», а після оцінки — «Змінити».","Колесо одне на весь застосунок, з 8 сталими сферами й шкалою 1–10."]},
 {"n":2,"d":"10 грудня","t":"Програми — Структура","i":["На екрані «Програми» є перемикач «Картки / Структура»: дерево програма → цілі → задачі.","Ціль можна перетягнути в іншу програму, а задачу — в іншу ціль. Поки тягнеш, видно лише місця, куди можна відпустити.","Швидке створення: набери назву й натисни Enter — і одразу можна додавати наступний рівень.","Після кожного перенесення 5 секунд доступна кнопка «Скасувати»."]},
 {"n":3,"d":"10 грудня","t":"План на місяць і рік","i":["У Плані тепер чотири масштаби: День, Тиждень, Місяць, Рік.","Цілі з датою самі стають у свій місяць, а програми — у свій місяць чи рік.","Ціль чи програму можна перетягнути на місяць або рік — це план, дати не змінюються.","У програми тепер або обидві дати (початок і кінець), або жодної.","Кнопка «Слот» переїхала в меню ⋯ разом з «Усі слоти», «Перейти до дати» і вибором годин."]},
 {"n":4,"d":"10 грудня","t":"Порядок задач","i":["У будь-якому списку задачу можна перетягнути вище чи нижче: на телефоні затисни її, на комп'ютері тягни мишкою.","Порядок зберігається й однаковий на всіх екранах."]},
-{"n":5,"d":"11 грудня","t":"Опис змін","i":["Коли виходить нова версія, ти бачиш, що змінилося, і оновлюєш застосунок однією кнопкою."]}
+{"n":5,"d":"11 грудня","t":"Опис змін","i":["Коли виходить нова версія, ти бачиш, що змінилося, і оновлюєш застосунок однією кнопкою."]},
+{"n":6,"d":"13 грудня","t":"Задача на конкретний час","i":["У Плані дня задачу можна перетягнути не лише в слот, а й на будь-яку годину шкали — з кроком 15 хвилин.","Задача стає окремим блоком на свій час; її можна перетягнути на інший час або назад у «Не заплановано».","У формі задачі в полі «План дня» є «На конкретний час» — там можна змінити початок і тривалість."]}
 ];
 const RELMAX=RELNOTES.reduce((a,x)=>Math.max(a,x.n),0);let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
@@ -703,7 +711,7 @@ function undoRecurring(t){const n=t.nextId&&get('tasks',t.nextId);if(n&&!n.done)
 const goalLabel=t=>{const g=get('goals',t.goalId);if(!g)return 'Вхідні';const p=prgOf(g);return g.name+(p?' · '+p.name:'')};
 function taskRow(t){const T=today();return `<div class="task ${t.done?'done':''}" data-tid="${t.id}" style="align-items:flex-start;padding:4px 0"><button class="chk ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}" style="margin-top:-6px"><span>${t.done?ic('check',3):''}</span></button>
  <span class="tt" style="padding-top:5px"><span class="tx">${esc(t.name)}</span><span class="sub" style="display:block;font-size:12px;margin-top:2px;text-decoration:none">${t.rep&&t.rep.type?ic('rep').replace('class="i"','class="i" style="width:12px;height:12px;vertical-align:-1px"')+' ':''}${esc(goalLabel(t))}</span></span>
- ${(t.due||t.lim)&&!t.done?`<span style="padding-top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:3px">${t.due?`<span class="due ${t.due<T?'late':''}">${esc(dShort(t.due))}${(()=>{const s=slotOf(t);return s&&t.plan.d===t.due?', '+s.start:''})()}</span>`:''}${limBadge(t)}</span>`:''}</div>`}
+ ${(t.due||t.lim)&&!t.done?`<span style="padding-top:7px;display:flex;flex-direction:column;align-items:flex-end;gap:3px">${t.due?`<span class="due ${t.due<T?'late':''}">${esc(dShort(t.due))}${(()=>{const s=slotOf(t);const a=atOf(t);return a&&a.d===t.due?', '+a.at:s&&t.plan.d===t.due?', '+s.start:''})()}</span>`:''}${limBadge(t)}</span>`:''}</div>`}
 function vTasks(){const T=today();const all=L('tasks');const open=all.filter(t=>!t.done);const wk=(()=>{const d=pd(T);d.setDate(d.getDate()+(6-isoWd(T)));return ymd(d)})();
  const by=(a,b)=>((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:a.name.localeCompare(b.name,'uk'));
  const sec=(title,list,cls,gk)=>list.length?`<div class="sec" style="${cls||''}">${title} · ${list.length}</div><div class="card" style="padding:6px 14px">${`<div class="tsort" data-drop="tlist" ${gk==null?'data-keep="1"':`data-g="${gk}"`}>${list.sort(byOrd).map(t=>taskRow(t).replace('<div class="task ',`<div data-drag="${t.id}" class="task tdrag `).replace(/<\/div>$/,`<span class="grip tgrip" aria-hidden="true">${ic('grip')}</span></div>`)).join('')}</div>`}</div>`:'';
@@ -756,24 +764,27 @@ function slotOn(s,D){if(!s||(s.skip||[]).includes(D))return false;if(!s.rep||!s.
  case 'monthly':return pd(D).getDate()===pd(f).getDate();case 'yearly':return D.slice(5)===f.slice(5)}return false}
 const slotsOn=D=>L('slots').filter(s=>slotOn(s,D)).sort((a,b)=>hm2m(a.start)-hm2m(b.start)||hm2m(b.end)-hm2m(a.end));
 const inSlot=(D,sid)=>L('tasks').filter(t=>t.plan&&t.plan.d===D&&t.plan.s===sid).sort((a,b)=>(a.plan.o||0)-(b.plan.o||0));
-const isPlanned=(t,D)=>!!(t.plan&&t.plan.d===D&&slotOn(get('slots',t.plan.s),D));
-const slotOf=t=>t.plan&&isPlanned(t,t.plan.d)?get('slots',t.plan.s):null;
+const isPlanned=(t,D)=>!!(t.plan&&t.plan.d===D&&(t.plan.at||slotOn(get('slots',t.plan.s),D)));
+const atOf=t=>t.plan&&t.plan.at?t.plan:null;const atTime=p=>p.at+'–'+m2hm(Math.min(1439,hm2m(p.at)+(p.dur||30)));
+const slotOf=t=>t.plan&&!t.plan.at&&isPlanned(t,t.plan.d)?get('slots',t.plan.s):null;
 const slotTime=s=>s.start+'–'+s.end;
-function slotOpts(D,t){const ss=slotsOn(D);return '<option value="">Не заплановано</option>'+ss.map(s=>`<option value="${s.id}"${t&&t.plan&&t.plan.d===D&&t.plan.s===s.id?' selected':''}>${esc(s.name)} · ${slotTime(s)}</option>`).join('')}
-function refreshSlotOpts(){const sel=$('#t_slot');if(!sel)return;const t=get('tasks',($('[data-form=task]')||{dataset:{}}).dataset.id);const D=$('#t_due').value||today();sel.innerHTML=slotOpts(D,t);$('#t_slot_w').style.display=slotsOn(D).length?'':'none'}
+function slotOpts(D,t){const ss=slotsOn(D);const at=t&&t.plan&&t.plan.at&&t.plan.d===D;return '<option value="">Не заплановано</option>'+ss.map(s=>`<option value="${s.id}"${t&&t.plan&&!t.plan.at&&t.plan.d===D&&t.plan.s===s.id?' selected':''}>${esc(s.name)} · ${slotTime(s)}</option>`).join('')+`<option value="@"${at?' selected':''}>На конкретний час</option>`}
+function atToggle(){const w=$('#t_at_w'),sel=$('#t_slot');if(w&&sel)w.style.display=sel.value==='@'?'':'none'}
+function refreshSlotOpts(){const sel=$('#t_slot');if(!sel)return;const t=get('tasks',($('[data-form=task]')||{dataset:{}}).dataset.id);const D=$('#t_due').value||today();const pv=sel.value;sel.innerHTML=slotOpts(D,t);if(pv==='@')sel.value='@';atToggle()}
 /* side-by-side columns for overlapping slots */
 function laySlots(ss){const out=[];let grp=[],end=-1;const flush=()=>{const cols=[];grp.forEach(o=>{let c=cols.findIndex(e=>e<=o.a);if(c<0){c=cols.length;cols.push(0)}cols[c]=o.b;o.col=c});grp.forEach(o=>o.n=cols.length);out.push(...grp);grp=[]};
- ss.forEach(s=>{const a=hm2m(s.start),b=Math.max(hm2m(s.end),a+15);if(a>=end&&grp.length)flush();grp.push({s,a,b});end=Math.max(end,b)});if(grp.length)flush();return out}
+ ss.map(s=>s.at?{t:s.t,a:s.a,b:s.b}:{s,a:hm2m(s.start),b:Math.max(hm2m(s.end),hm2m(s.start)+15)}).sort((x,y)=>x.a-y.a||y.b-x.b).forEach(o=>{if(o.a>=end&&grp.length)flush();grp.push(o);end=Math.max(end,o.b)});if(grp.length)flush();return out}
 function pchip(t,D,inS){const g=get('goals',t.goalId);
  return `<div class="pchip ${t.done?'done':''}" data-drag="${t.id}"><button class="pck ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}"><span>${t.done?ic('check',3):''}</span></button>
  <button class="pnm" data-act="ptask" data-id="${t.id}">${esc(t.name)}${inS?'':`<small>${t.due&&t.due<D?'<span style="color:var(--r)">'+esc(dShort(t.due))+'</span> · ':''}${esc(g?g.name:'Вхідні')}</small>`}</button><span class="grip" aria-hidden="true">${ic('grip')}</span></div>`}
 const PX=()=>isDesk()?76:68;
 function vPlan(){if(ui.pmode==='week')return vPlanWeeks();if(ui.pmode==='month')return vPlanMonths();if(ui.pmode==='year')return vPlanYears();const T=today();const D=ui.pday||T;const ss=slotsOn(D);const px=PX();
- let h0=ui.pfull?0:7,h1=ui.pfull?24:22;ss.forEach(s=>{h0=Math.min(h0,Math.floor(hm2m(s.start)/60));h1=Math.max(h1,Math.ceil(hm2m(s.end)/60))});h1=Math.min(24,Math.max(h1,h0+1));
+ const tt=L('tasks').filter(t=>t.plan&&t.plan.at&&t.plan.d===D).map(t=>{const a=hm2m(t.plan.at);return{at:1,t,a,b:Math.min(1440,a+Math.max(15,t.plan.dur||30))}});
+ let h0=ui.pfull?0:7,h1=ui.pfull?24:22;ss.forEach(s=>{h0=Math.min(h0,Math.floor(hm2m(s.start)/60));h1=Math.max(h1,Math.ceil(hm2m(s.end)/60))});tt.forEach(o=>{h0=Math.min(h0,Math.floor(o.a/60));h1=Math.max(h1,Math.ceil(o.b/60))});h1=Math.min(24,Math.max(h1,h0+1));
  /* hours stretch where a slot holds more tasks than its length fits, so every planned task stays visible */
  const ph={};for(let h=h0;h<h1;h++)ph[h]=px;
  const y=m=>{let o=0;const hm=Math.floor(m/60);for(let h=h0;h<Math.min(hm,h1);h++)o+=ph[h];if(hm>=h0&&hm<h1)o+=(m%60)/60*ph[hm];return o};
- const lay=laySlots(ss),ncol={};lay.forEach(o=>ncol[o.s.id]=o.n);
+ const lay=laySlots(ss.concat(tt)),ncol={};lay.forEach(o=>{if(o.s)ncol[o.s.id]=o.n});
  for(let pass=0;pass<2;pass++)ss.forEach(s=>{const a=hm2m(s.start),b=Math.max(hm2m(s.end),a+15);const n=inSlot(D,s.id).length;const hd=ncol[s.id]>1?56:36;const need=n?hd+n*40:hd-6;const cur=y(b)-y(a);if(need<=cur+1)return;
   let cov=0;const ov={};for(let h=Math.floor(a/60);h<Math.ceil(b/60);h++){const o=Math.min(b,(h+1)*60)-Math.max(a,h*60);if(o>0&&ph[h]!=null){ov[h]=o/60;cov+=o/60}}if(!cov)return;const dd=(need-cur)/cov;Object.keys(ov).forEach(h=>ph[h]+=dd)});
  const wk0=addDays(D,-isoWd(D));
@@ -782,12 +793,14 @@ function vPlan(){if(ui.pmode==='week')return vPlanWeeks();if(ui.pmode==='month')
  const day=open.filter(t=>t.due===D||(D===T&&t.due&&t.due<T)).sort(byOrd);
  const nod=open.filter(t=>!t.due).sort(byOrd);
  const tray=`<section class="ptray" data-drop="tray" aria-label="Незаплановані задачі"><button class="pth" data-act="ptray" aria-expanded="${!ui.ptc}"><span>Не заплановано <span class="sub" style="display:inline">· ${day.length}</span></span><span style="display:flex;transform:rotate(${ui.ptc?90:-90}deg)">${ic('right')}</span></button>
-  ${ui.ptc?'':`<div class="ptb">${day.length?day.map(t=>pchip(t,D)).join(''):`<p class="hint">${ss.length?'Усі задачі цього дня розкладено по слотах.':'На цей день задач немає.'}</p>`}
+  ${ui.ptc?'':`<div class="ptb">${day.length?day.map(t=>pchip(t,D)).join(''):`<p class="hint">${ss.length||tt.length?'Усі задачі цього дня розкладено.':'На цей день задач немає.'}</p>`}
   ${nod.length?`<button class="ptg" data-act="pnd" aria-expanded="${!!ui.pnd}" style="border:0;background:none;text-align:left;padding:6px 0;display:flex;gap:4px;align-items:center">Без дати · ${nod.length} <span style="display:flex;transform:rotate(${ui.pnd?-90:90}deg)">${ic('right').replace('class="i"','class="i" style="width:12px;height:12px"')}</span></button>${ui.pnd?nod.map(t=>pchip(t,D)).join(''):''}`:''}
-  <p class="hint" style="margin-top:8px">${isDesk()?'Перетягни задачу в слот мишкою.':'Затисни задачу й перетягни її в слот.'}</p></div>`}</section>`;
- let tl='';for(let h=h0;h<h1;h++)tl+=`<div class="hr" style="top:${y(h*60)}px"><span>${String(h).padStart(2,'0')}:00</span></div><button class="hb" data-act="newslot" data-t="${String(h).padStart(2,'0')}:00" style="top:${y(h*60)+2}px;height:${ph[h]-4}px" aria-label="Новий слот о ${h}:00"></button>`;
- tl+=`<div class="hr" style="top:${y(h1*60)}px"><span>${String(h1).padStart(2,'0')}:00</span></div>`;
- lay.forEach(o=>{const s=o.s;const top=y(o.a)+1,hh=Math.max(26,y(o.b)-y(o.a)-3);const ts=inSlot(D,s.id);const small=hh<56&&!ts.length;
+  <p class="hint" style="margin-top:8px">${isDesk()?'Перетягни задачу в слот або на потрібну годину.':'Затисни задачу й перетягни в слот або на потрібну годину.'}</p></div>`}</section>`;
+ let tl='';for(let h=h0;h<h1;h++)tl+=`<div class="hr" data-m="${h*60}" style="top:${y(h*60)}px"><span>${String(h).padStart(2,'0')}:00</span></div><button class="hb" data-act="newslot" data-t="${String(h).padStart(2,'0')}:00" style="top:${y(h*60)+2}px;height:${ph[h]-4}px" aria-label="Новий слот о ${h}:00"></button>`;
+ tl+=`<div class="hr" data-m="${h1*60}" style="top:${y(h1*60)}px"><span>${String(h1).padStart(2,'0')}:00</span></div>`;
+ lay.forEach(o=>{if(o.t){const t=o.t,top=y(o.a)+1,hh=Math.max(30,y(o.b)-y(o.a)-3),g=get('goals',t.goalId);
+  tl+=`<div class="tblk ${t.done?'done':''} ${hh<44?'sm':''}" data-drag="${t.id}" style="top:${top}px;height:${hh}px;left:calc(50px + (100% - 52px) * ${o.col} / ${o.n});width:calc((100% - 52px) / ${o.n} - 4px)"><button class="pck ${t.done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${t.done?'Позначити невиконаною':'Позначити виконаною'}: ${esc(t.name)}"><span>${t.done?ic('check',3):''}</span></button><button class="pnm" data-act="ptask" data-id="${t.id}" aria-label="${esc(t.name)}, ${atTime(t.plan)}"><b>${esc(t.name)}</b><small>${atTime(t.plan)}${g?' · '+esc(g.name):''}</small></button><span class="grip" aria-hidden="true">${ic('grip')}</span></div>`;return}
+  const s=o.s;const top=y(o.a)+1,hh=Math.max(26,y(o.b)-y(o.a)-3);const ts=inSlot(D,s.id);const small=hh<56&&!ts.length;
   tl+=`<section class="slot" data-drop="slot" data-s="${s.id}" style="--c:${SLC[(s.c||0)%SLC.length]};top:${top}px;height:${hh}px;left:calc(50px + (100% - 52px) * ${o.col} / ${o.n});width:calc((100% - 52px) / ${o.n} - 4px)" aria-label="${esc(s.name)}, ${slotTime(s)}">
    <button class="slh" data-act="editslot" data-id="${s.id}" aria-label="Змінити слот «${esc(s.name)}»"><span class="nm">${esc(s.name)}</span><small>${slotTime(s)}${s.rep&&s.rep.type?ic('rep').replace('class="i"','class="i" style="width:12px;height:12px;flex:none;color:var(--mut)"'):''}</small></button>
    ${small?'':`<div class="slb">${ts.map(t=>pchip(t,D,true)).join('')||(hh>100?'<div class="emp">Перетягни сюди задачу</div>':'')}</div>`}</section>`});
@@ -795,8 +808,8 @@ function vPlan(){if(ui.pmode==='week')return vPlanWeeks();if(ui.pmode==='month')
  return `${demoNote()}${pmodeSeg()}<div class="row between" style="align-items:flex-end"><div><p class="sub">${esc(dayLong(D))}${D===T?' · сьогодні':''}</p><h1>План</h1></div>
   <div class="row" style="gap:6px">${D!==T?`<button class="btn ghost sm" data-act="pday" data-d="${T}">Сьогодні</button>`:''}<button class="ib" data-act="pmenu" aria-label="Меню плану" aria-haspopup="dialog">${ic('more')}</button></div></div>
  <div class="wk" role="group" aria-label="Тиждень"><button class="ib" data-act="pday" data-d="${addDays(D,-7)}" aria-label="Попередній тиждень">${ic('left')}</button>${week}<button class="ib" data-act="pday" data-d="${addDays(D,7)}" aria-label="Наступний тиждень">${ic('right')}</button></div>
- <div class="plan">${tray}<div class="tl" id="tl" style="height:${y(h1*60)+2}px">${tl}</div></div>
- ${ss.length?'':'<div class="empty" style="margin-top:-8px">На цей день слотів немає. Натисни на годину на шкалі або «+ Слот».</div>'}`}
+ <div class="plan">${tray}<div class="tl" id="tl" data-drop="time" style="height:${y(h1*60)+2}px">${tl}</div></div>
+ ${ss.length||tt.length?'':'<div class="empty" style="margin-top:-8px">План порожній. Перетягни задачу на потрібну годину або натисни на годину, щоб створити слот.</div>'}`}
 /* ---------- week planning: drag tasks onto a week ---------- */
 const pmodeSeg=()=>`<div class="segc" role="radiogroup" aria-label="Режим плану" style="max-width:440px;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px">${[['day','День'],['week','Тиждень'],['month','Місяць'],['year','Рік']].map(([v,l])=>`<button class="segb ${(ui.pmode||'day')===v?'on':''}" role="radio" aria-checked="${(ui.pmode||'day')===v}" data-act="pmode" data-m="${v}">${l}</button>`).join('')}</div>`;
 function vPlanWeeks(){const T=today();const cur=wkStart(T);const back=ui.pwb||0;const n=ui.pwn||14;const ws=[...Array(back+n)].map((_,k)=>addDays(cur,7*(k-back)));
@@ -877,10 +890,14 @@ const rm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function dStart(d){d.on=true;const r=d.el.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;const g=d.el.cloneNode(true);g.classList.add('dghost');g.style.width=r.width+'px';document.body.appendChild(g);d.g=g;d.el.classList.add('dragging');document.body.classList.add('dnd');
  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}dMove(d.x,d.y);const loop=()=>{if(!drag||!drag.on)return;const v=$('#view'),vr=v.getBoundingClientRect(),E=70;let sp=0;if(drag.cy<vr.top+E)sp=-(vr.top+E-drag.cy)/4;else if(drag.cy>vr.bottom-E)sp=(drag.cy-(vr.bottom-E))/4;if(sp){v.scrollTop+=sp;dMove(drag.cx,drag.cy)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function dTarget(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest('[data-drop]')}
+/* pointer y over the day timeline → minutes, snapped to 15 */
+function tlMin(tl,y){const hs=[...tl.querySelectorAll('.hr[data-m]')].map(h=>({m:+h.dataset.m,y:parseFloat(h.style.top)}));if(hs.length<2)return null;const r=y-tl.getBoundingClientRect().top;let i=hs.findIndex((h,k)=>k<hs.length-1&&r<hs[k+1].y);if(i<0)i=hs.length-2;const a=hs[i],b=hs[i+1];let m=a.m+Math.max(0,(r-a.y))/(b.y-a.y)*60;m=Math.round(m/15)*15;return Math.max(hs[0].m,Math.min(hs[hs.length-1].m-15,m))}
+function tlY(tl,m){const hs=[...tl.querySelectorAll('.hr[data-m]')].map(h=>({m:+h.dataset.m,y:parseFloat(h.style.top)}));const i=Math.max(0,hs.findIndex((h,k)=>k<hs.length-1&&m<hs[k+1].m));const a=hs[i],b=hs[i+1]||a;return tl.getBoundingClientRect().top+a.y+(b.m>a.m?(m-a.m)/(b.m-a.m)*(b.y-a.y):0)}
 function dMove(x,y){const d=drag;if(!d)return;d.cx=x;d.cy=y;d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px) rotate(${rm()?0:1.5}deg)`;let t=dTarget(x,y);if(t&&t.dataset.drop==='tlist'&&/^[gp]:/.test(d.id))t=null;if(t!==d.over){if(d.over)d.over.classList.remove('over');if(t)t.classList.add('over');d.over=t}
  if(t&&['tlist','tray','wtray','week'].includes(t.dataset.drop)){const rows=[...t.querySelectorAll('[data-drag]')].filter(c=>c.dataset.drag!==d.id);const i=rows.findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});const tr=t.getBoundingClientRect();let ly;if(!rows.length)ly=tr.top+tr.height/2;else if(i<0){const r=rows[rows.length-1].getBoundingClientRect();ly=r.bottom}else ly=rows[i].getBoundingClientRect().top;
-  if(!d.ln){d.ln=document.createElement('div');d.ln.className='insl';document.body.appendChild(d.ln)}d.ln.style.cssText=`left:${tr.left+6}px;width:${tr.width-12}px;top:${ly-1.5}px`}else if(d.ln){d.ln.remove();d.ln=null}}
-function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now();if(/^[gp]:/.test(d.id)){if(tg)planDrop(d.id[0],d.id.slice(2),tg);return}const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
+  if(!d.ln){d.ln=document.createElement('div');d.ln.className='insl';document.body.appendChild(d.ln)}d.ln.style.cssText=`left:${tr.left+6}px;width:${tr.width-12}px;top:${ly-1.5}px`}else if(d.ln){d.ln.remove();d.ln=null}
+ if(t&&t.dataset.drop==='time'){const ty=y-d.oy+3;const m=tlMin(t,ty);if(m!=null){const tr=t.getBoundingClientRect();if(!d.tm){d.tm=document.createElement('div');d.tm.className='tmk';document.body.appendChild(d.tm)}d.tm.style.cssText=`left:${tr.left}px;width:${tr.width}px;top:${tlY(t,m)-1}px`;d.tm.innerHTML=`<span>${m2hm(m)}</span>`;d.tmin=m}}else if(d.tm){d.tm.remove();d.tm=null;d.tmin=null}}
+function dEnd(x,y){const d=drag;const tg=dTarget(x,y);const tmin=d.tmin;dClean();swallow=Date.now();if(/^[gp]:/.test(d.id)){if(tg)planDrop(d.id[0],d.id.slice(2),tg);return}const t=get('tasks',d.id);if(!t||!tg)return;const D=ui.pday||today();
  if(tg.dataset.drop==='tlist'){if(tg.dataset.keep){if(![...tg.querySelectorAll('[data-drag]')].some(c=>c.dataset.drag===t.id)){toast('Тут можна лише міняти порядок');return}ordAt(tg,t,y);persist();render();return}
   const gid=tg.dataset.g;const lid=tg.hasAttribute('data-l')?(tg.dataset.l||''):((t.goalId||'')===gid?(t.listId||''):'');const rows=[...tg.querySelectorAll(':scope>[data-drag]')].map(c=>c.dataset.drag).filter(id=>id!==t.id);let i=[...tg.querySelectorAll(':scope>[data-drag]')].filter(c=>c.dataset.drag!==t.id).findIndex(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2});if(i<0)i=rows.length;
   const prev={g:t.goalId,l:t.listId||'',sp:t.sp||'',ords:{}};rows.concat(t.id).forEach(id=>{const x=get('tasks',id);if(x)prev.ords[id]=x.ord});
@@ -890,8 +907,10 @@ function dEnd(x,y){const d=drag;const tg=dTarget(x,y);dClean();swallow=Date.now(
   const same=t.plan&&t.plan.s===sid&&t.plan.d===D;planTask(t,sid,D,i);persist();render();if(!same)toast('У слот «'+get('slots',sid).name+'»')}
  else if(tg.dataset.drop==='week'){const w=tg.dataset.w;const same=t.lim&&t.lim.k==='week'&&limW(t)===w;t.lim={k:'week',w};touch(t);ordAt(tg,t,y);persist();render();if(!same)toast('На тиждень '+wkName(w))}
  else if(tg.dataset.drop==='wtray'){const had=t.lim&&t.lim.k==='week';if(had){t.lim=null;touch(t)}ordAt(tg,t,y);persist();render();if(had)toast('Тиждень прибрано')}
- else if(tg.dataset.drop==='tray'){const had=!!t.plan;if(had){t.plan=null;touch(t)}ordAt(tg,t,y);persist();render();if(had)toast('Прибрано зі слоту')}}
-function dClean(){const d=drag;if(!d)return;if(d.ln){d.ln.remove();d.ln=null}if(d.g)d.g.remove();if(d.over)d.over.classList.remove('over');d.el.classList.remove('dragging');document.body.classList.remove('dnd')}
+ else if(tg.dataset.drop==='time'){const m=tmin!=null?tmin:tlMin(tg,y);if(m==null)return;const at=m2hm(m);const dur=t.plan&&t.plan.at?t.plan.dur||30:30;const prev=t.plan?Object.assign({},t.plan):null,pdue=t.due;t.plan={d:D,at,dur};if(t.due!==D)t.due=D;touch(t);persist();render();
+  if(!(prev&&prev.at===at&&prev.d===D))utoast(`«${t.name}» на ${at}`,()=>{t.plan=prev;t.due=pdue;touch(t);persist();render()})}
+ else if(tg.dataset.drop==='tray'){const had=!!t.plan;if(had){t.plan=null;touch(t)}ordAt(tg,t,y);persist();render();if(had)toast('Прибрано з плану')}}
+function dClean(){const d=drag;if(!d)return;if(d.ln){d.ln.remove();d.ln=null}if(d.tm){d.tm.remove();d.tm=null}if(d.g)d.g.remove();if(d.over)d.over.classList.remove('over');d.el.classList.remove('dragging');document.body.classList.remove('dnd')}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-drag]');if(!el||e.button>0||e.target.closest('.pck,.chk,input,select,textarea,[data-sgrip]'))return;
  const d={el,id:el.dataset.drag,x:e.clientX,y:e.clientY,pid:e.pointerId,touch:e.pointerType!=='mouse',on:false};if(d.touch)d.timer=setTimeout(()=>{if(drag===d)dStart(d)},300);drag=d});
 document.addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.pid)return;if(!d.on){const m=Math.hypot(e.clientX-d.x,e.clientY-d.y);if(d.touch){if(m>8){clearTimeout(d.timer);drag=null}return}if(m<5)return;dStart(d)}e.preventDefault();dMove(e.clientX,e.clientY)});
@@ -1360,7 +1379,8 @@ task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);
   <div data-lk="per" class="two" style="${k==='per'?'':'display:none'}"><label class="f">З<input class="in" type="date" id="t_pa" value="${esc(k==='per'?l.from:'')}"></label><label class="f">По<input class="in" type="date" id="t_pb" value="${esc(k==='per'?l.to:'')}"></label></div>`})()}
  <label class="f">Ціль<select class="in" id="t_goal">${['<option value="">Вхідні (без цілі)</option>',...L('goals').map(x=>`<option value="${x.id}"${t.goalId===x.id?' selected':''}>${esc(x.name)}</option>`)].join('')}</select></label>
  <label class="f" id="t_list_w" style="${g&&listsOf(g).length?'':'display:none'}">Список<select class="in" id="t_list">${listOpts(g,t.listId)}</select></label>
- <label class="f" id="t_slot_w" style="${slotsOn(t.due||T).length?'':'display:none'}">Слот у плані дня<select class="in" id="t_slot">${slotOpts(t.due||T,t)}</select></label>
+ <label class="f" id="t_slot_w">План дня<select class="in" id="t_slot">${slotOpts(t.due||T,t)}</select></label>
+ <div class="row" id="t_at_w" style="gap:10px;${t.plan&&t.plan.at?'':'display:none'}"><label class="f" style="flex:1">Початок<input class="in" type="time" id="t_at" step="900" value="${t.plan&&t.plan.at?t.plan.at:'09:00'}"></label><label class="f" style="flex:1">Тривалість<select class="in" id="t_dur">${[15,30,45,60,90,120,180].map(m=>`<option value="${m}"${((t.plan&&t.plan.dur)||30)===m?' selected':''}>${m<60?m+' хв':(m/60)+' год'}</option>`).join('')}</select></label></div>
  <label class="f">Повтор<select class="in" id="t_rep"><option value="">Не повторювати</option>${Object.keys(REP).map(k=>`<option value="${k}"${rp.type===k?' selected':''}>${REP[k]}</option>`).join('')}</select></label>
  <div class="wd" id="t_days" role="group" aria-label="Дні тижня" style="margin:-4px 0 12px;${rp.type==='weekly'?'':'display:none'}">${WDS.map((d,i)=>`<label><input type="checkbox" data-rday="${i}"${(rp.days||[]).includes(i)?' checked':''}>${d}</label>`).join('')}</div>
  <button class="btn wide" type="submit">Зберегти</button><button type="button" class="btn danger wide" style="margin-top:6px" data-act="deltask" data-id="${id}">${ic('trash')}Видалити задачу</button></form>`},
@@ -1647,7 +1667,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.q
  if(t.id==='nsearch'){ui.nq=t.value;const l=$('#nlist');if(l)l.innerHTML=notesList()}});
 document.addEventListener('change',e=>{if(e.target.id==='nfilter'){ui.nf=e.target.value;const l=$('#nlist');if(l)l.innerHTML=notesList()}if(e.target.dataset&&e.target.dataset.k==='mode'){const box=e.target.closest('[data-crit]').querySelector('[data-sched]');box.style.display=e.target.value==='time'?'':'none'}
  if(e.target.id==='t_goal'){const g=get('goals',e.target.value);$('#t_list').innerHTML=listOpts(g,'');$('#t_list_w').style.display=g&&listsOf(g).length?'':'none'}
- if(e.target.id==='t_due')refreshSlotOpts();
+ if(e.target.id==='t_due')refreshSlotOpts();if(e.target.id==='t_slot')atToggle();
  if(e.target.name==='t_lk'){document.querySelectorAll('[data-lk]').forEach(x=>x.style.display=x.dataset.lk===e.target.value?'':'none');const f=document.querySelector(`[data-lk="${e.target.value}"] input`);if(f&&!f.value)try{f.focus()}catch(x){}}
  if(e.target.id==='sl_rep'){$('#sl_days').style.display=e.target.value==='weekly'?'':'none';$('#sl_dl').textContent=e.target.value?'Починаючи з':'Дата'}
  if(e.target.id==='t_rep'){$('#t_days').style.display=e.target.value==='weekly'?'':'none'}
@@ -1671,7 +1691,7 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
   if(lk==='date'){const to=v('#t_lto');if(!to){toast('Вкажи дату, до якої зробити');$('#t_lto').focus();return}lim={k:'date',to}}
   else if(lk==='week')lim={k:'week',w:v('#t_lw')||wkStart(today())};
   else if(lk==='per'){let a=v('#t_pa'),b=v('#t_pb');if(!a||!b){toast('Вкажи обидві дати періоду');$(a?'#t_pb':'#t_pa').focus();return}if(b<a)[a,b]=[b,a];lim={k:'per',from:a,to:b}}
-  Object.assign(t,{name,due,goalId:gid,listId:ng?v('#t_list'):'',rep,lim});if(sl){if(!(t.plan&&t.plan.s===sl&&t.plan.d===due))planTask(t,sl,due)}else if(t.plan&&isPlanned(t,t.plan.d))t.plan=null;if(rep&&!t.due)t.due=today();t.sp=ng?(ng.sp||''):'';touch(t);persist();closeSheet();render();toast('Збережено')}
+  Object.assign(t,{name,due,goalId:gid,listId:ng?v('#t_list'):'',rep,lim});if(sl==='@'){const at=v('#t_at');if(!at){toast('Вкажи час');$('#t_at').focus();return}t.plan={d:due,at,dur:+v('#t_dur')||30}}else if(sl){if(!(t.plan&&t.plan.s===sl&&t.plan.d===due))planTask(t,sl,due)}else if(t.plan&&isPlanned(t,t.plan.d))t.plan=null;if(rep&&!t.due)t.due=today();t.sp=ng?(ng.sp||''):'';touch(t);persist();closeSheet();render();toast('Збережено')}
  if(k==='sadd'){const inp=f.querySelector('input');const name=(inp.value||'').trim();if(!name)return;const kk=f.dataset.k,pk=f.dataset.p;let focus='';
   if(kk==='prog'){const pp=add('programs',{name,desc:'',start:'',end:''});ui.sx['p'+pp.id]=true;ui.scp=pp.id;ui.scg=null;focus=`[data-form=sadd][data-k=goal][data-p="${pp.id}"] input`;toast('Програму створено')}
   else if(kk==='goal'){const g=add('goals',{name,desc:'',due:'',programId:pk,critIds:[],hill:false});ui.sx['p'+(pk||'_np')]=true;ui.sx['g'+g.id]=true;ui.scg=g.id;focus=`[data-form=sadd][data-k=task][data-p="${g.id}"] input`;toast('Ціль створено')}
@@ -1810,6 +1830,7 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  const pl=(name,slot,o)=>{const t=D.tasks.find(x=>x.name===name&&x.due===T);if(t&&slot.rep&&(slot.rep.type!=='weekly'||slot.rep.days.includes(isoWd(T))))t.plan={s:slot.id,d:T,o}};
  pl('Присідання й планка',sMorn,0);pl('Розтяжка 5 хвилин',sMorn,1);pl('Скласти пакет документів для Jobcenter',sDeep,0);pl('Нагадати Ausländerbehörde про лист',sCalls,0);pl('Оплатити інтернет',sCalls,1);
  pl('Урок у Duolingo 15 хв',sGer,0);pl('Послухати 1 епізод подкасту',sGer,1);pl('Телефон на зарядку о 22:15',sEve,0);
+ {const ft=D.tasks.find(t=>t.due===T&&!t.plan&&!t.done&&!t.rep);if(ft)ft.plan={d:T,at:'15:30',dur:45}}
  if(isoWd(T)>4){[sDeep,sCalls].forEach(x=>D.tasks.forEach(t=>{if(t.plan&&t.plan.s===x.id)t.plan=null}))}
  return D}
 
