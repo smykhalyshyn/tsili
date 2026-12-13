@@ -409,6 +409,7 @@ body.wzon .fab{display:none}
 .grip{color:var(--mut);opacity:.55;display:flex;padding:0 6px}.grip svg{width:14px;height:14px}
 .pchip.dragging{opacity:.3}
 .dghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.22);opacity:.96;cursor:grabbing}
+.dclr{display:flex;gap:6px;align-items:center}.dclr .in{flex:1;min-width:0}
 .tblk{position:absolute;z-index:2;display:flex;align-items:flex-start;border-radius:10px;background:var(--card);border:1px solid color-mix(in srgb,var(--t) 45%,var(--line));border-left:4px solid var(--t);box-shadow:0 1px 2px rgba(28,31,36,.08);overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tblk .pck{height:36px;flex:none}.tblk .pnm{flex:1;min-width:0;border:0;background:none;text-align:left;padding:5px 2px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px}
 .tblk .pnm b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tblk .pnm small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -604,14 +605,15 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261213193014';
+const BUILD='20261213205043';
 const RELNOTES=[
 {"n":1,"d":"10 грудня","t":"Колесо балансу","i":["Новий екран «Аналітика»: колесо останньої оцінки, теплова карта від червоного (не задоволена) до зеленого (повністю задоволена) і графіки по кожній сфері за місяць, 3 місяці, рік або весь час.","Картка Колеса на «Сьогодні» простіша: одна кнопка «Оцінити», а після оцінки — «Змінити».","Колесо одне на весь застосунок, з 8 сталими сферами й шкалою 1–10."]},
 {"n":2,"d":"10 грудня","t":"Програми — Структура","i":["На екрані «Програми» є перемикач «Картки / Структура»: дерево програма → цілі → задачі.","Ціль можна перетягнути в іншу програму, а задачу — в іншу ціль. Поки тягнеш, видно лише місця, куди можна відпустити.","Швидке створення: набери назву й натисни Enter — і одразу можна додавати наступний рівень.","Після кожного перенесення 5 секунд доступна кнопка «Скасувати»."]},
 {"n":3,"d":"10 грудня","t":"План на місяць і рік","i":["У Плані тепер чотири масштаби: День, Тиждень, Місяць, Рік.","Цілі з датою самі стають у свій місяць, а програми — у свій місяць чи рік.","Ціль чи програму можна перетягнути на місяць або рік — це план, дати не змінюються.","У програми тепер або обидві дати (початок і кінець), або жодної.","Кнопка «Слот» переїхала в меню ⋯ разом з «Усі слоти», «Перейти до дати» і вибором годин."]},
 {"n":4,"d":"10 грудня","t":"Порядок задач","i":["У будь-якому списку задачу можна перетягнути вище чи нижче: на телефоні затисни її, на комп'ютері тягни мишкою.","Порядок зберігається й однаковий на всіх екранах."]},
 {"n":5,"d":"11 грудня","t":"Опис змін","i":["Коли виходить нова версія, ти бачиш, що змінилося, і оновлюєш застосунок однією кнопкою."]},
-{"n":6,"d":"13 грудня","t":"Задача на конкретний час","i":["У Плані дня задачу можна перетягнути не лише в слот, а й на будь-яку годину шкали — з кроком 15 хвилин.","Задача стає окремим блоком на свій час; її можна перетягнути на інший час або назад у «Не заплановано».","У формі задачі в полі «План дня» є «На конкретний час» — там можна змінити початок і тривалість."]}
+{"n":6,"d":"13 грудня","t":"Задача на конкретний час","i":["У Плані дня задачу можна перетягнути не лише в слот, а й на будь-яку годину шкали — з кроком 15 хвилин.","Задача стає окремим блоком на свій час; її можна перетягнути на інший час або назад у «Не заплановано».","У формі задачі в полі «План дня» є «На конкретний час» — там можна змінити початок і тривалість."]},
+{"n":7,"d":"13 грудня","t":"Прибрати дату задачі","i":["Дату виконання задачі тепер можна прибрати: кнопкою × біля дати або «Скинути» в календарі iPhone.","Якщо задача була в плані дня, разом із датою вона повертається в «Не заплановано»."]}
 ];
 const RELMAX=RELNOTES.reduce((a,x)=>Math.max(a,x.n),0);let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
@@ -770,7 +772,7 @@ const slotOf=t=>t.plan&&!t.plan.at&&isPlanned(t,t.plan.d)?get('slots',t.plan.s):
 const slotTime=s=>s.start+'–'+s.end;
 function slotOpts(D,t){const ss=slotsOn(D);const at=t&&t.plan&&t.plan.at&&t.plan.d===D;return '<option value="">Не заплановано</option>'+ss.map(s=>`<option value="${s.id}"${t&&t.plan&&!t.plan.at&&t.plan.d===D&&t.plan.s===s.id?' selected':''}>${esc(s.name)} · ${slotTime(s)}</option>`).join('')+`<option value="@"${at?' selected':''}>На конкретний час</option>`}
 function atToggle(){const w=$('#t_at_w'),sel=$('#t_slot');if(w&&sel)w.style.display=sel.value==='@'?'':'none'}
-function refreshSlotOpts(){const sel=$('#t_slot');if(!sel)return;const t=get('tasks',($('[data-form=task]')||{dataset:{}}).dataset.id);const D=$('#t_due').value||today();const pv=sel.value;sel.innerHTML=slotOpts(D,t);if(pv==='@')sel.value='@';atToggle()}
+function refreshSlotOpts(){const sel=$('#t_slot');if(!sel)return;const t=get('tasks',($('[data-form=task]')||{dataset:{}}).dataset.id);const D=$('#t_due').value||today();const pv=sel.value;sel.innerHTML=slotOpts(D,t);if(pv==='@')sel.value='@';if(!$('#t_due').value)sel.value='';atToggle()}
 /* side-by-side columns for overlapping slots */
 function laySlots(ss){const out=[];let grp=[],end=-1;const flush=()=>{const cols=[];grp.forEach(o=>{let c=cols.findIndex(e=>e<=o.a);if(c<0){c=cols.length;cols.push(0)}cols[c]=o.b;o.col=c});grp.forEach(o=>o.n=cols.length);out.push(...grp);grp=[]};
  ss.map(s=>s.at?{t:s.t,a:s.a,b:s.b}:{s,a:hm2m(s.start),b:Math.max(hm2m(s.end),hm2m(s.start)+15)}).sort((x,y)=>x.a-y.a||y.b-x.b).forEach(o=>{if(o.a>=end&&grp.length)flush();grp.push(o);end=Math.max(end,o.b)});if(grp.length)flush();return out}
@@ -1333,7 +1335,9 @@ document.addEventListener('input',e=>{const g=e.target.dataset&&e.target.dataset
 /* ---------- sheets ---------- */
 function showSheet(type,id,extra){ui.sheet={type,id,extra};drawSheet();$('#sheet').classList.add('on')}
 function closeSheet(){ui.sheet=null;$('#sheet').classList.remove('on')}
-function drawSheet(){const s=ui.sheet;if(!s)return;$('#pane').innerHTML=(SHEETS[s.type]||(()=>''))(s.id,s.extra)}
+function drawSheet(){const s=ui.sheet;if(!s)return;$('#pane').innerHTML=(SHEETS[s.type]||(()=>''))(s.id,s.extra);noDefDates($('#pane'))}
+/* iOS «Reset»/«Скинути» in the date picker restores the field's default value (the HTML value attribute), so a saved date could never be cleared. Keep the value, empty the default. */
+function noDefDates(root){root.querySelectorAll('input[type=date],input[type=time],input[type=month]').forEach(el=>{const v=el.value;el.removeAttribute('value');el.value=v})}
 function ask(text,ok,fn){ui.ask={text,ok,fn};showSheet('ask')}
 const hdr=t=>`<div class="hd"><h2>${t}</h2><button class="ib" data-act="close" aria-label="Закрити">${ic('x')}</button></div>`;
 const critForm=c=>{const r=c.remind||{on:false,days:[0,1,2,3,4,5,6],time:'20:00'};const mode=critMode(c);const cid=c.id||uid();return `<div class="card" data-crit="${c.id||'new'}" style="margin-bottom:10px">
@@ -1370,8 +1374,8 @@ goal:(id,pre)=>{const g=id?get('goals',id):{programId:pre||'',hill:true,critIds:
  ${id?`<button type="button" class="btn danger wide" style="margin-top:6px" data-act="delgoal" data-id="${id}">${ic('trash')}Видалити ціль</button>`:''}</form>`},
 task:id=>{const t=get('tasks',id);if(!t)return '';const g=get('goals',t.goalId);const rp=t.rep||{};const T=today();
  return `${hdr('Задача')}<form data-form="task" data-id="${id}"><label class="f">Назва*<input class="in" id="t_name" value="${esc(t.name)}" required></label>
- <label class="f">День виконання<input class="in" type="date" id="t_due" value="${esc(t.due||'')}"></label>
- <div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 12px">${[['Сьогодні',T],['Завтра',addDays(T,1)],['Через тиждень',addDays(T,7)],['Без дати','']].map(([l,d])=>`<button type="button" class="btn ghost sm" data-act="qdate" data-d="${d}">${l}</button>`).join('')}</div>
+ <label class="f">День виконання<span class="dclr"><input class="in" type="date" id="t_due" value="${esc(t.due||'')}"><button type="button" class="ib" data-act="qdate" data-d="" aria-label="Прибрати дату">${ic('x')}</button></span></label>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 12px">${[['Сьогодні',T],['Завтра',addDays(T,1)],['Через тиждень',addDays(T,7)]].map(([l,d])=>`<button type="button" class="btn ghost sm" data-act="qdate" data-d="${d}">${l}</button>`).join('')}</div>
  ${(()=>{const l=t.lim||{};const k=l.k||'';const W=k==='week'?wkStart(l.w):'';
   return `<div style="font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px">Термін</div><div class="segc" role="radiogroup" aria-label="Термін">${[['','Немає'],['date','До дати'],['week','Тиждень'],['per','Період']].map(([v,lb])=>`<label><input type="radio" name="t_lk" value="${v}"${k===v?' checked':''}>${lb}</label>`).join('')}</div>
   <div data-lk="date" style="${k==='date'?'':'display:none'}"><label class="f">Зробити до<input class="in" type="date" id="t_lto" value="${esc(k==='date'?l.to:'')}"></label></div>
@@ -1625,7 +1629,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'slskip':{const s=get('slots',ds.id);if(!s)break;s.skip=[...(s.skip||[]),ds.d];touch(s);inSlot(ds.d,s.id).forEach(t=>{t.plan=null;touch(t)});persist();closeSheet();render();toast('Слот прибрано з '+dShort(ds.d));break}
  case 'delslot':{const s=get('slots',ds.id);if(!s)break;ask('Видалити '+(s.rep&&s.rep.type?'всю серію «':'слот «')+s.name+'»? Задачі з нього повернуться в незаплановані.','Видалити',()=>{s.del=true;touch(s);L('tasks').forEach(t=>{if(t.plan&&t.plan.s===s.id){t.plan=null;touch(t)}});persist();render();toast('Слот видалено')});break}
  case 'tdone':ui.tdone=!ui.tdone;render();break;
- case 'qdate':{$('#t_due').value=ds.d;refreshSlotOpts();break}
+ case 'qdate':{$('#t_due').value=ds.d;refreshSlotOpts();if(!ds.d)toast('Дату прибрано');break}
  case 'cexp':ui.cexp[ds.k]=true;render();break;
  case 'ccol':ui.cexp[ds.k]=false;render();break;
  case 'hilledit':{const h=get('hills',ds.h);ui.hill[ds.g]={pos:h.pos,note:h.note||''};ui.hedit[ds.g]=true;render();break}
@@ -1667,7 +1671,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.q
  if(t.id==='nsearch'){ui.nq=t.value;const l=$('#nlist');if(l)l.innerHTML=notesList()}});
 document.addEventListener('change',e=>{if(e.target.id==='nfilter'){ui.nf=e.target.value;const l=$('#nlist');if(l)l.innerHTML=notesList()}if(e.target.dataset&&e.target.dataset.k==='mode'){const box=e.target.closest('[data-crit]').querySelector('[data-sched]');box.style.display=e.target.value==='time'?'':'none'}
  if(e.target.id==='t_goal'){const g=get('goals',e.target.value);$('#t_list').innerHTML=listOpts(g,'');$('#t_list_w').style.display=g&&listsOf(g).length?'':'none'}
- if(e.target.id==='t_due')refreshSlotOpts();if(e.target.id==='t_slot')atToggle();
+ if(e.target.id==='t_due')refreshSlotOpts();if(e.target.id==='t_slot')atToggle();if(e.target.id==='t_due'&&!e.target.value)toast('Дату прибрано');
  if(e.target.name==='t_lk'){document.querySelectorAll('[data-lk]').forEach(x=>x.style.display=x.dataset.lk===e.target.value?'':'none');const f=document.querySelector(`[data-lk="${e.target.value}"] input`);if(f&&!f.value)try{f.focus()}catch(x){}}
  if(e.target.id==='sl_rep'){$('#sl_days').style.display=e.target.value==='weekly'?'':'none';$('#sl_dl').textContent=e.target.value?'Починаючи з':'Дата'}
  if(e.target.id==='t_rep'){$('#t_days').style.display=e.target.value==='weekly'?'':'none'}
