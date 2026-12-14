@@ -79,6 +79,7 @@ textarea.in{min-height:70px;resize:vertical;line-height:1.4}
 input.in[type=date],input.in[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;height:46px;text-align:left;line-height:24px}
 input.in::-webkit-date-and-time-value{text-align:left;margin:0}
 .two>*,label.f>*{min-width:0;max-width:100%}
+div.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:12px}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:12px}
 label.cb{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;font-weight:600}
 label.cb input{width:22px;height:22px;accent-color:var(--t)}
@@ -410,6 +411,46 @@ body.wzon .fab{display:none}
 .pchip.dragging{opacity:.3}
 .dghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.22);opacity:.96;cursor:grabbing}
 .dclr{display:flex;gap:6px;align-items:center}.dclr .in{flex:1;min-width:0}
+.rmap{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rhd{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--card)}
+.rhl{width:270px;flex:none;border-right:1px solid var(--line);padding:0 14px;display:flex;align-items:center;font-size:12px;font-weight:800;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+.rht{flex:1;position:relative;height:54px}.rht .rq{position:absolute;top:8px;padding-left:6px;font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
+.rht .rc{position:absolute;top:27px;text-align:center;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}.rht .rc.on{color:var(--t);font-weight:800}
+.rht .rtd{position:absolute;bottom:-9px;z-index:6;transform:translateX(-50%);background:var(--r);color:#fff;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.rbody{position:relative;padding:6px 0 10px}
+.rlines{position:absolute;left:270px;right:0;top:0;bottom:0;pointer-events:none}.rlines i{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}.rlines i.y{border-left:1.5px solid color-mix(in srgb,var(--mut) 40%,var(--line))}.rlines b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--r);z-index:1;opacity:.85}
+.rrow{display:flex;min-height:40px;position:relative}.rrow.t{min-height:30px}.rrow.add{min-height:30px}
+.rrow.g.ex,.rrow.t{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+.rl{width:270px;flex:none;display:flex;align-items:center;gap:4px;padding:0 10px 0 6px;box-sizing:border-box;min-width:0;border-right:1px solid var(--line)}
+.rrow.g .rl{padding-left:22px}.rrow.t .rl{padding-left:40px}.rrow.add .rl{padding-left:26px}
+.rtg{width:26px;height:26px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none;padding:0;border-radius:6px;transition:transform .15s}.rtg svg{width:14px;height:14px}
+.rsw{width:10px;height:10px;border-radius:3px;flex:none;margin:0 4px 0 2px}
+.rnm{flex:1;min-width:0;border:0;background:none;text-align:left;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 2px;cursor:pointer}.rnm.b{font-weight:800;font-size:14px}.rnm.mut{color:var(--mut);cursor:default}.rnm.done{text-decoration:line-through;color:var(--mut)}
+.rrow.t .rnm{font-size:12.5px}.rrow.t .pck{width:30px;height:30px}
+.rn{font-size:11.5px;font-weight:700;color:var(--mut);flex:none}
+.rbd{font-size:11px;font-weight:700;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:0 6px;flex:none;white-space:nowrap}
+.radd{border:0;background:none;display:flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);padding:6px 4px;cursor:pointer;border-radius:8px}.radd svg{width:13px;height:13px}.radd:hover{color:var(--t)}.radd.r{margin-left:auto}
+.radf{flex:1}.radf .in{min-height:32px;height:32px;padding:0 10px;font-size:13.5px}
+.rt{flex:1;position:relative;min-width:0}
+.rbar{position:absolute;top:50%;transform:translateY(-50%);height:20px;border-radius:7px;background:var(--bg);border:1.5px solid var(--c);box-sizing:border-box;display:flex;align-items:center;cursor:grab;z-index:2;touch-action:none}
+.rbar.p{height:28px;border-radius:8px;background:var(--c)}.rbar span{padding:0 10px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.rbar.p span{color:#fff;font-weight:800;font-size:13px}
+.rbar .re{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize}.rbar .re.l{left:-2px}.rbar .re.r{right:-2px}.rbar:hover .re::after{content:'';position:absolute;top:4px;bottom:4px;left:3px;width:3px;border-radius:2px;background:var(--c)}.rbar.p:hover .re::after{background:rgba(255,255,255,.75)}
+.rbar.ghost{border-style:dashed;cursor:default}
+.rbar.rdg,.rdia.rdg,.rdot.rdg{box-shadow:0 8px 20px rgba(28,31,36,.22);z-index:6;cursor:grabbing}
+.rdia{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);border-radius:2px;background:var(--c);border:2px solid var(--card);box-shadow:0 0 0 1px var(--c);box-sizing:border-box;z-index:3;cursor:grab;touch-action:none}
+.rdia.big{width:16px;height:16px;margin:-8px 0 0 -8px;border:0}.rdia.done{background:var(--card);border:2px solid var(--c)}.rdia.late{background:var(--r);box-shadow:0 0 0 1px var(--r)}
+.rdia.rdg{transform:rotate(45deg) translate(0,0)}
+.rdot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--card);border:2.5px solid var(--c);box-sizing:border-box;z-index:3;cursor:grab;touch-action:none}.rdot.late{border-color:var(--r)}.rdot.done{background:var(--c);cursor:default}
+.rlim{position:absolute;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:var(--bg);border:1px solid var(--c);box-sizing:border-box}
+.rlb{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2}.rlb.done{text-decoration:line-through;color:var(--mut)}.rlb.tl{font-size:12px;font-weight:600}.rlb em{font-style:normal;color:var(--mut);font-weight:700}.rlb.hint{font-size:12px;color:var(--mut);font-weight:600}.rlb.pl{font-weight:800}
+.roff{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}.roff.l{right:auto;left:8px}
+.rhov{cursor:copy}.rhov .rhc{position:absolute;top:3px;bottom:3px;border-radius:7px;border:1.5px dashed var(--c);display:none;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;color:var(--c);box-sizing:border-box}.rhov:hover .rhc{display:flex}
+.rtray{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,31,36,.08);border-radius:14px;padding:10px 90px 10px 12px;margin-top:12px;position:sticky;bottom:8px;z-index:7}.rtray>b{font-size:13px;color:var(--mut)}
+.rchip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:6px 10px;font-size:13px;cursor:grab;touch-action:none;user-select:none}.rchip svg{width:14px;height:14px;color:var(--mut)}.rchip em{font-style:normal;color:var(--mut);font-size:12px}.rchip.rdg{opacity:.4}
+.rghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;box-shadow:0 12px 28px rgba(28,31,36,.25)}
+.rleg{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.rleg i{display:inline-block}.rleg .lp{width:22px;height:10px;border-radius:4px;background:color-mix(in srgb,#3E6FB0 18%,var(--card));border:1.5px solid #3E6FB0}.rleg .ld{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:#3E6FB0;margin-left:8px}
+#rtip{position:fixed;z-index:90;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:12px;font-weight:700;border-radius:7px;padding:4px 8px;white-space:nowrap;pointer-events:none}
+body.rdrag,body.rdrag *{user-select:none;-webkit-user-select:none}
 .tblk{position:absolute;z-index:2;display:flex;align-items:flex-start;border-radius:10px;background:var(--card);border:1px solid color-mix(in srgb,var(--t) 45%,var(--line));border-left:4px solid var(--t);box-shadow:0 1px 2px rgba(28,31,36,.08);overflow:hidden;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tblk .pck{height:36px;flex:none}.tblk .pnm{flex:1;min-width:0;border:0;background:none;text-align:left;padding:5px 2px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px}
 .tblk .pnm b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tblk .pnm small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -480,7 +521,7 @@ grip:'<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx=
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/>',
 target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',road:'<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/>',
 check:'<path d="M5 12l5 5 9-10"/>',more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',inbox:'<path d="M4 13h4l2 3h4l2-3h4"/><path d="M6 5h12l2 8v6H4v-6z"/>',ext:'<path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
 left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -529,7 +570,7 @@ const EMPTY=()=>({v:2,programs:[],criteria:[],goals:[],lists:[],tasks:[],measure
 let S=EMPTY();
 const DEMO_URL=/[?&]demo\b/.test(location.search);const DEMO=(DEMO_URL||!/github\.io$/.test(location.hostname))&&!/[?&]live\b/.test(location.search);
 let user=null;
-const DEMO_V=17; /* bump when the demo examples change, so an old saved demo is replaced */
+const DEMO_V=18; /* bump when the demo examples change, so an old saved demo is replaced */
 const LSK=()=>'tsili-v2-'+(DEMO?'demo-'+DEMO_V:(user?user.id:'anon'));
 const ui={pview:'c',sx:{},scp:null,scg:null,qd:{},qe:{},nq:'',nf:'',tg:'date',tdone:false,pgc:{},ndOpen:false,cexp:{},hedit:{},hide:{},rs:0,remOpen:false,rch:{},tab:'today',goal:null,from:null,sheet:null,hill:{},ask:null};
 const L=k=>S[k].filter(x=>!x.del);
@@ -605,7 +646,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261213205043';
+const BUILD='20261214092653';
 const RELNOTES=[
 {"n":1,"d":"10 грудня","t":"Колесо балансу","i":["Новий екран «Аналітика»: колесо останньої оцінки, теплова карта від червоного (не задоволена) до зеленого (повністю задоволена) і графіки по кожній сфері за місяць, 3 місяці, рік або весь час.","Картка Колеса на «Сьогодні» простіша: одна кнопка «Оцінити», а після оцінки — «Змінити».","Колесо одне на весь застосунок, з 8 сталими сферами й шкалою 1–10."]},
 {"n":2,"d":"10 грудня","t":"Програми — Структура","i":["На екрані «Програми» є перемикач «Картки / Структура»: дерево програма → цілі → задачі.","Ціль можна перетягнути в іншу програму, а задачу — в іншу ціль. Поки тягнеш, видно лише місця, куди можна відпустити.","Швидке створення: набери назву й натисни Enter — і одразу можна додавати наступний рівень.","Після кожного перенесення 5 секунд доступна кнопка «Скасувати»."]},
@@ -613,7 +654,8 @@ const RELNOTES=[
 {"n":4,"d":"10 грудня","t":"Порядок задач","i":["У будь-якому списку задачу можна перетягнути вище чи нижче: на телефоні затисни її, на комп'ютері тягни мишкою.","Порядок зберігається й однаковий на всіх екранах."]},
 {"n":5,"d":"11 грудня","t":"Опис змін","i":["Коли виходить нова версія, ти бачиш, що змінилося, і оновлюєш застосунок однією кнопкою."]},
 {"n":6,"d":"13 грудня","t":"Задача на конкретний час","i":["У Плані дня задачу можна перетягнути не лише в слот, а й на будь-яку годину шкали — з кроком 15 хвилин.","Задача стає окремим блоком на свій час; її можна перетягнути на інший час або назад у «Не заплановано».","У формі задачі в полі «План дня» є «На конкретний час» — там можна змінити початок і тривалість."]},
-{"n":7,"d":"13 грудня","t":"Прибрати дату задачі","i":["Дату виконання задачі тепер можна прибрати: кнопкою × біля дати або «Скинути» в календарі iPhone.","Якщо задача була в плані дня, разом із датою вона повертається в «Не заплановано»."]}
+{"n":7,"d":"13 грудня","t":"Прибрати дату задачі","i":["Дату виконання задачі тепер можна прибрати: кнопкою × біля дати або «Скинути» в календарі iPhone.","Якщо задача була в плані дня, разом із датою вона повертається в «Не заплановано»."]},
+{"n":8,"d":"14 грудня","t":"Дорожня карта","i":["На комп’ютері в меню з’явилася «Дорожня карта»: програми й цілі на шкалі часу — місяці на рік або тижні на квартал.","У цілі тепер є «Період планування» (з — по), окремо від терміну. Період — смуга на карті, термін — ромб.","Смуги можна перетягувати й тягнути за край, ромб — переносити на інший день. Ціль можна розгорнути й побачити її задачі.","Нову ціль можна додати просто з карти, а програми й цілі без дат — перетягнути на шкалу з рядка «Без дат»."]}
 ];
 const RELMAX=RELNOTES.reduce((a,x)=>Math.max(a,x.n),0);let updAt=0,updWaiting=false;
 try{if(/[?&]v=/.test(location.search)){const u=new URL(location.href);u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
@@ -1296,9 +1338,101 @@ function vPrograms(){const ps=L('programs');if(ui.pview==='s')return vStruct();
  <div class="row between" style="margin-top:32px"><h2 style="font-size:22px">Колесо балансу</h2>${theWheel()?'':`<button class="btn ghost sm" data-act="newwheel">${ic('plus')}Створити</button>`}</div>
  ${theWheel()?`<div class="pcards stack" style="margin-top:12px">${wheelTile(theWheel())}</div>`:'<p class="sub" style="margin-top:6px">Кілька сфер життя, які оцінюєш разом. Оцінка запускається з картки на «Сьогодні» у вибрані дні.</p>'}`}
 
+/* ---------- roadmap (desktop only): programs → goals → tasks on a timeline ---------- */
+const MNOM=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const RPC=['#C2833A','#3E6FB0','#2E8B6F','#7A5BA6','#B5506B','#4D8A9C'];
+const rds=s=>pd(s).getDate()+' '+MSH[pd(s).getMonth()].toLowerCase();
+const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const mAdd=(s,n)=>{const d=pd(s);return ymd(new Date(d.getFullYear(),d.getMonth()+n,1))};
+const mEnd=s=>addDays(mAdd(s,1),-1);
+function rRange(){const T=today();if(!ui.rmode)ui.rmode='m';
+ if(ui.rmode==='m'){if(!ui.ram)ui.ram=mAdd(T.slice(0,8)+'01',-1);return{a:ui.ram,b:mAdd(ui.ram,12)}}
+ if(!ui.raw)ui.raw=addDays(wkStart(T),-7);return{a:ui.raw,b:addDays(ui.raw,91)}}
+const rColor=p=>{const ps=L('programs');const i=p?ps.findIndex(x=>x.id===p.id):-1;return i<0?'#6B7280':RPC[i%RPC.length]};
+const gPer=g=>g.per&&g.per.from&&g.per.to?g.per:null;
+function vRoad(){const {a,b}=rRange();const span=dd(a,b);const T=today();const P=d=>(dd(a,d)/span*100).toFixed(3)+'%';const W=(x,y)=>(Math.max(dd(x,y),0)/span*100).toFixed(3)+'%';
+ const inR=d=>d>=a&&d<b;const clip=(x,y)=>[x<a?a:x,y>=b?b:addDays(y,1)];
+ const cols=[];if(ui.rmode==='m'){for(let i=0;i<12;i++){const s=mAdd(a,i),d=pd(s);cols.push([s,mAdd(a,i+1),MSH[d.getMonth()]+(d.getMonth()===0?' ’'+String(d.getFullYear()).slice(2):'')])}}
+ else for(let i=0;i<13;i++){const s=addDays(a,i*7);cols.push([s,addDays(s,7),wkName(s)])}
+ const top=[];if(ui.rmode==='m'){for(let i=0;i<12;i++){const s=mAdd(a,i),m=pd(s).getMonth();if(m%3===0||i===0)top.push([s,['I','II','III','IV'][Math.floor(m/3)]+' кв '+pd(s).getFullYear()])}}
+ else{let last=-1;cols.forEach(([s])=>{const th=addDays(s,4),m=pd(th).getMonth();if(m!==last){last=m;top.push([s<a?a:s,MNOM[m]+' '+pd(th).getFullYear()])}})}
+ const head=`<div class="rhd"><div class="rhl">Програми й цілі</div><div class="rht">${top.map(([s,l])=>`<span class="rq" style="left:${P(s)}">${l}</span>`).join('')}${cols.map(([s,e,l])=>`<span class="rc ${T>=s&&T<e?'on':''}" style="left:${P(s)};width:${W(s,e)}">${l}</span>`).join('')}${inR(T)?`<span class="rtd" style="left:${P(T)}">${rds(T)}</span>`:''}</div></div>`;
+ const lines=`<div class="rlines" aria-hidden="true">${cols.map(([s])=>`<i style="left:${P(s)}" class="${ui.rmode==='m'&&pd(s).getMonth()===0?'y':''}"></i>`).join('')}${inR(T)?`<b style="left:${P(T)}"></b>`:''}</div>`;
+ const after=(d,c,bg)=>`<span class="roff" style="color:${c};background:${bg}">${rds(d)} →</span>`;
+ const before=(d,c,bg)=>`<span class="roff l" style="color:${c};background:${bg}">← ${rds(d)}</span>`;
+ const lbl=(x,txt,cls='')=>`<span class="rlb ${cls}" style="left:calc(${x} + 8px)">${txt}</span>`;
+ let rows='';
+ const goalRows=(g,c,bg)=>{const ex=ui.rexp&&ui.rexp[g.id];const ts=L('tasks').filter(t=>t.goalId===g.id);const open=ts.filter(t=>!t.done).sort(byOrd),dn=ts.filter(t=>t.done);
+  const per=gPer(g);let tr='',endD=null,wide=false;
+  if(per&&per.to>=a&&per.from<b){const [x,y]=clip(per.from,per.to);wide=dd(x,y)/span>=.14;tr+=`<div class="rbar g" data-rb="g:${g.id}" style="left:${P(x)};width:${W(x,y)};--c:${c};--bg:${bg}" title="${esc(g.name)}: період ${rds(per.from)} — ${rds(per.to)}">${per.from<a?'':'<i class="re l"></i>'}${wide?`<span>${esc(g.name)}</span>`:''}${per.to>=b?'':'<i class="re r"></i>'}</div>`;endD=y}
+  const dueIn=g.due&&inR(g.due);
+  if(dueIn){const late=per&&per.to>g.due&&!g.done;tr+=`<div class="rdia ${per?'':'big'} ${g.done?'done':''} ${late?'late':''}" data-rd="g:${g.id}" style="left:${P(g.due)};--c:${c}" title="Термін: ${rds(g.due)}${late?' — період закінчується пізніше':''}"></div>`;if(!endD||g.due>=endD)endD=g.due}
+  if(endD&&(!wide||(dueIn&&g.due>=endD&&!per)))tr+=lbl(`calc(${P(endD)} + ${dueIn&&g.due===endD?10:4}px)`,esc(g.name),'gl '+(g.done?'done':''));
+  if(!endD){const f=per?per.from:g.due;if(f&&f>=b)tr+=after(f,c,bg);else if(f)tr+=before(per?per.to:g.due,c,bg)}
+  rows+=`<div class="rrow g ${ex?'ex':''}"><div class="rl"><button class="rtg" data-act="rexp" data-id="${g.id}" aria-expanded="${!!ex}" aria-label="${ex?'Згорнути':'Показати задачі'}: ${esc(g.name)}" style="transform:rotate(${ex?90:0}deg)">${ic('right')}</button><button class="rnm ${g.done?'done':''}" data-act="editgoal" data-id="${g.id}">${esc(g.name)}</button><span class="rn">${ts.length||''}</span></div><div class="rt">${tr}</div></div>`;
+  if(!ex)return;
+  open.forEach(t=>{let tt='';let e2=null;const L2=t.lim;let lb=null;
+   if(L2&&L2.k==='week'){const w=limW(t);lb=[w,addDays(w,6)]}else if(L2&&L2.k==='per')lb=[L2.from,L2.to];
+   if(lb&&lb[1]>=a&&lb[0]<b){const [x,y]=clip(lb[0],lb[1]);tt+=`<div class="rlim" style="left:${P(x)};width:${W(x,y)};--c:${c};--bg:${bg}"></div>`;e2=y}
+   if(t.due&&inR(t.due)){tt+=`<div class="rdot ${t.due<T?'late':''}" data-rd="t:${t.id}" style="left:${P(t.due)};--c:${c}" title="${rds(t.due)}"></div>`;const d2=addDays(t.due,0);if(!e2||d2>=e2)e2=d2}
+   const when=t.due?rds(t.due):lb?rds(lb[0])+' – '+rds(lb[1]):'';
+   if(e2)tt+=lbl(`calc(${P(e2)} + 4px)`,`${esc(t.name)} <em>· ${when}</em>`,'tl');else if(t.due&&t.due>=b)tt+=after(t.due,c,bg);else if(t.due)tt+=before(t.due,c,bg);
+   rows+=`<div class="rrow t"><div class="rl"><button class="pck" data-act="toggle" data-id="${t.id}" aria-label="Позначити виконаною: ${esc(t.name)}"><span></span></button><button class="rnm" data-act="ptask" data-id="${t.id}">${esc(t.name)}</button>${t.due||lb?'':'<span class="rbd">без дати</span>'}</div><div class="rt">${tt}</div></div>`});
+  if(ui.raddt===g.id)rows+=`<div class="rrow t"><div class="rl"><form data-form="raddt" data-g="${g.id}" class="radf"><input class="in" placeholder="Нова задача — Enter" aria-label="Нова задача" data-keep="raddt"></form></div><div class="rt"></div></div>`;
+  if(ui.rdone&&ui.rdone[g.id])dn.forEach(t=>{rows+=`<div class="rrow t"><div class="rl"><button class="pck on" data-act="toggle" data-id="${t.id}" aria-label="Позначити невиконаною: ${esc(t.name)}"><span>${ic('check',3)}</span></button><button class="rnm done" data-act="ptask" data-id="${t.id}">${esc(t.name)}</button></div><div class="rt">${t.due&&inR(t.due)?`<div class="rdot done" style="left:${P(t.due)};--c:${c}"></div>`:''}</div></div>`});
+  rows+=`<div class="rrow t foot"><div class="rl"><button class="radd" data-act="raddt" data-g="${g.id}">${ic('plus')}Задача</button>${dn.length?`<button class="radd r" data-act="rdone" data-g="${g.id}">${ui.rdone&&ui.rdone[g.id]?'Сховати виконані':'✓ '+dn.length+' виконан'+(dn.length===1?'а':dn.length<5?'і':'их')}</button>`:''}</div><div class="rt"></div></div>`};
+ const progs=L('programs').map(p=>['p',p]).concat([['n',null]]);
+ progs.forEach(([k,p])=>{const pid=p?p.id:'';const gs=L('goals').filter(g=>(prgOf(g)?g.programId:'')===pid).sort((x,y)=>(((gPer(x)||{}).from||x.due||'9')+x.name).localeCompare(((gPer(y)||{}).from||y.due||'9')+y.name));
+  if(!p&&!gs.length)return;const c=p?rColor(p):'#6B7280',bg=`color-mix(in srgb,${c} 18%,var(--card))`;const col=ui.rcol&&ui.rcol[pid||'_np'];
+  let tr='';if(p&&p.start&&p.end&&p.end>=a&&p.start<b){const [x,y]=clip(p.start,p.end);tr=`<div class="rbar p" data-rb="p:${p.id}" style="left:${P(x)};width:${W(x,y)};--c:${c};--bg:${bg}" title="${esc(p.name)}: ${rds(p.start)} — ${rds(p.end)}">${p.start<a?'':'<i class="re l"></i>'}<span>${esc(p.name)}</span>${p.end>=b?'':'<i class="re r"></i>'}</div>`;if(dd(x,y)/span<.16)tr+=lbl(P(y),esc(p.name),'pl')}
+  else if(p&&p.start&&p.start>=b)tr=after(p.start,c,bg);else if(p&&p.end&&p.end<a)tr=before(p.end,c,bg);
+  rows+=`<div class="rrow p"><div class="rl"><button class="rtg" data-act="rcol" data-id="${pid||'_np'}" aria-expanded="${!col}" aria-label="${col?'Розгорнути':'Згорнути'}: ${esc(p?p.name:'Без програми')}" style="transform:rotate(${col?0:90}deg)">${ic('right')}</button><span class="rsw" style="background:${c}"></span>${p?`<button class="rnm b" data-act="editprog" data-id="${p.id}">${esc(p.name)}</button>${p.start?'':'<span class="rbd">без дат</span>'}`:'<span class="rnm b mut">Без програми</span>'}<span class="rn">${gs.length||''}</span></div><div class="rt">${tr}</div></div>`;
+  if(col)return;gs.forEach(g=>goalRows(g,c,bg));
+  const ad=ui.radd&&ui.radd.p===(pid||'_np')?ui.radd:null;
+  if(ad)rows+=`<div class="rrow g"><div class="rl"><form data-form="radd" data-p="${pid}" class="radf"><input class="in" placeholder="Нова ціль — Enter" aria-label="Нова ціль" data-keep="radd"></form></div><div class="rt">${ad.from?`<div class="rbar g ghost" style="left:${P(ad.from<a?a:ad.from)};width:${W(ad.from<a?a:ad.from,addDays(ad.to,1))};--c:${c};--bg:${bg}"></div>${lbl(P(addDays(ad.to,1)),'період '+rds(ad.from)+' — '+rds(ad.to)+' · Enter — додати, Esc — скасувати','hint')}`:''}</div></div>`;
+  else rows+=`<div class="rrow add"><div class="rl"><button class="radd" data-act="radd" data-p="${pid||'_np'}">${ic('plus')}Ціль</button></div><div class="rt rhov" data-act="raddat" data-p="${pid||'_np'}" title="Клік — нова ціль на цей ${ui.rmode==='m'?'місяць':'тиждень'}" style="--c:${c}"><i class="rhc"></i></div></div>`});
+ const und=[...L('programs').filter(p=>!p.start).map(p=>['p',p]),...L('goals').filter(g=>!g.done&&!gPer(g)&&!g.due).map(g=>['g',g])];
+ const tray=`<div class="rtray"><b>Без дат · ${und.length}</b>${und.length?und.map(([k,o])=>{const c=k==='p'?rColor(o):rColor(prgOf(o));return `<span class="rchip" data-rt="${k}:${o.id}" style="--c:${c}" title="Перетягни на шкалу">${ic('grip')}<b>${esc(o.name)}</b>${k==='p'?'<em>· програма</em>':''}</span>`}).join(''):'<span class="sub">усе має дати</span>'}<span class="rleg"><i class="lp"></i>період<i class="ld"></i>термін</span></div>`;
+ return `${demoNote()}<div class="row between" style="align-items:flex-end;gap:16px;flex-wrap:wrap"><div><p class="sub">${esc(dShortL(a))} — ${esc(dShortL(addDays(b,-1)))}</p><h1>Дорожня карта</h1></div>
+ <div class="row" style="gap:8px"><div class="segc" role="radiogroup" aria-label="Масштаб" style="grid-template-columns:repeat(2,minmax(0,1fr));width:300px;margin:0">${[['m','Місяці · рік'],['w','Тижні · квартал']].map(([k,l])=>`<button class="segb ${ui.rmode===k?'on':''}" role="radio" aria-checked="${ui.rmode===k}" data-act="rmode" data-m="${k}">${l}</button>`).join('')}</div>
+ <button class="ib bd" data-act="rnav" data-d="-1" aria-label="Раніше">${ic('left')}</button><button class="btn ghost sm" data-act="rnav" data-d="0">Сьогодні</button><button class="ib bd" data-act="rnav" data-d="1" aria-label="Пізніше">${ic('right')}</button>
+ <button class="btn sm" data-act="newprog">${ic('plus')}Програма</button></div></div>
+ <div class="rmap" id="rmap">${head}<div class="rbody">${lines}${rows}</div></div>${tray}`}
+const dShortL=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+/* drag on the roadmap: bars (move / edges), diamonds & task dots (due), tray chips (give dates) */
+let RD=null;
+function rdDown(e){if(ui.tab!=='road'||e.button!==0)return;const el=e.target.closest('[data-rb],[data-rd],[data-rt]');if(!el)return;const trk=el.closest('.rt')||$('.rbody .rrow .rt');const {a,b}=rRange();
+ let mode='due',key,o;if(el.dataset.rb){key=el.dataset.rb;const r=el.getBoundingClientRect();mode=e.clientX-r.left<9&&el.querySelector('.re.l')?'l':r.right-e.clientX<9&&el.querySelector('.re.r')?'r':'move'}else if(el.dataset.rt){key=el.dataset.rt;mode='new'}else key=el.dataset.rd;
+ const [k,id]=key.split(':');o=get(k==='p'?'programs':k==='g'?'goals':'tasks',id);if(!o)return;
+ RD={el,k,o,mode,x0:e.clientX,y0:e.clientY,on:false,tw:(trk||$('.rt')).getBoundingClientRect().width,span:dd(a,b),a,b,snap:{p:o.start,e:o.end,per:o.per?Object.assign({},o.per):null,due:o.due}};e.preventDefault()}
+function rdTip(t,x,y){let tp=$('#rtip');if(!tp){tp=document.createElement('div');tp.id='rtip';document.body.appendChild(tp)}tp.textContent=t;tp.style.left=x+'px';tp.style.top=(y-34)+'px'}
+function rdCalc(dx){const d=RD;const st=ui.rmode==='m'?7:1;let n=Math.round(dx/d.tw*d.span/st)*st;if(d.mode==='due'&&ui.rmode==='m')n=Math.round(dx/d.tw*d.span);return n}
+function rdNew(d,n){const o=d.o,s=d.snap;let f,t;
+ if(d.k==='p'){f=s.p;t=s.e}else if(d.k==='g'&&d.mode!=='due'){f=s.per.from;t=s.per.to}else{return{due:addDays(s.due,n)}}
+ if(d.mode==='move'){f=addDays(f,n);t=addDays(t,n)}else if(d.mode==='l'){f=addDays(f,n);if(f>t)f=t}else if(d.mode==='r'){t=addDays(t,n);if(t<f)t=f}return{f,t}}
+function rdMove(e){const d=RD;if(!d)return;const dx=e.clientX-d.x0;if(!d.on){if(Math.hypot(dx,e.clientY-d.y0)<5)return;d.on=true;document.body.classList.add('rdrag');d.el.classList.add('rdg');if(d.mode==='new'){d.g=d.el.cloneNode(true);d.g.className='rchip rghost';document.body.appendChild(d.g)}}
+ if(d.mode==='new'){d.g.style.transform=`translate(${e.clientX+8}px,${e.clientY+8}px)`;const tr=document.elementFromPoint(e.clientX,e.clientY);const rt=tr&&tr.closest('.rt');if(rt){const r=rt.getBoundingClientRect();const day=addDays(d.a,Math.floor((e.clientX-r.left)/r.width*d.span));const [f,t]=rSpan(day);d.drop=[f,t];rdTip(`${d.k==='p'?'програма':'період'} ${rds(f)} — ${rds(t)}`,e.clientX,e.clientY)}else{d.drop=null;const tp=$('#rtip');if(tp)tp.remove()}return}
+ const n=rdCalc(dx);const v=rdNew(d,n);d.n=n;const px=n/d.span*d.tw;
+ if(d.mode==='move'||d.mode==='due')d.el.style.transform=`translateX(${px}px)`;else{const w=d.el.offsetWidth;if(!d.w0){d.w0=w;d.l0=d.el.offsetLeft}if(d.mode==='r')d.el.style.width=Math.max(8,d.w0+px)+'px';else{d.el.style.left=(d.l0+px)+'px';d.el.style.width=Math.max(8,d.w0-px)+'px'}}
+ let msg;if(v.due!==undefined){msg=(d.k==='t'?'дата ':'термін ')+rds(v.due);if(d.k==='g'&&gPer(d.o)&&gPer(d.o).to>v.due)msg+=' · раніше за кінець періоду'}
+ else{msg=(d.mode==='r'?'кінець ':d.mode==='l'?'початок ':'')+rds(v.f)+' — '+rds(v.t);if(d.mode==='move'&&n)msg+=` · ${n>0?'+':''}${n} дн.`;if(d.k==='g'&&d.o.due&&v.t>d.o.due)msg+=' · термін '+rds(d.o.due)+' не змінюється'}
+ rdTip(msg,e.clientX,e.clientY)}
+function rSpan(day){if(ui.rmode==='m'){const f=day.slice(0,8)+'01';return[f,mEnd(f)]}const f=wkStart(day);return[f,addDays(f,6)]}
+function rdUp(e){const d=RD;RD=null;if(!d)return;document.body.classList.remove('rdrag');const tp=$('#rtip');if(tp)tp.remove();if(d.g)d.g.remove();d.el.classList.remove('rdg');
+ const o=d.o,s=d.snap;
+ if(!d.on){if(d.mode!=='new'){if(d.k==='p')showSheet('prog',o.id);else if(d.k==='g')showSheet('goal',o.id);else showSheet('task',o.id)}return}
+ swallow=Date.now();
+ const undo=()=>{if(d.k==='p'){o.start=s.p;o.end=s.e}else{o.per=s.per;o.due=s.due}touch(o);persist();render()};
+ if(d.mode==='new'){if(!d.drop)return render();const [f,t]=d.drop;if(d.k==='p'){o.start=f;o.end=t}else o.per={from:f,to:t};touch(o);persist();render();utoast(`«${o.name}»: ${rds(f)} — ${rds(t)}`,undo);return}
+ if(!d.n){render();return}const v=rdNew(d,d.n);
+ if(v.due!==undefined)o.due=v.due;else if(d.k==='p'){o.start=v.f;o.end=v.t}else o.per={from:v.f,to:v.t};
+ touch(o);persist();render();utoast(`«${o.name}»: ${v.due!==undefined?rds(v.due):rds(v.f)+' — '+rds(v.t)}`,undo)}
+document.addEventListener('pointerdown',rdDown);document.addEventListener('pointermove',e=>{if(RD)rdMove(e)});document.addEventListener('pointerup',e=>{if(RD)rdUp(e)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.tab==='road'){if(RD){const d=RD;RD=null;document.body.classList.remove('rdrag');const tp=$('#rtip');if(tp)tp.remove();if(d.g)d.g.remove();render()}else if(ui.radd||ui.raddt){ui.radd=null;ui.raddt=null;render()}}});
+document.addEventListener('mousemove',e=>{const h=e.target.closest&&e.target.closest('.rhov');if(!h)return;const c=h.querySelector('.rhc');const {a,b}=rRange();const r=h.getBoundingClientRect();const span=dd(a,b);const day=addDays(a,Math.floor((e.clientX-r.left)/r.width*span));const [f,t]=rSpan(day);c.style.left=(dd(a,f)/span*100)+'%';c.style.width=((dd(f,t)+1)/span*100)+'%';c.textContent='+ ціль'});
+
 /* ---------- render ---------- */
 const demoNote=()=>DEMO&&!ui.noDemo?`<div class="demo">${DEMO_URL?'Демо з прикладами. Твої справжні дані не змінюються.':'Демо з прикладами. Зміни зберігаються лише на цьому пристрої.'}${DEMO_URL?` <a href="${location.pathname}" class="demox">Вийти з демо</a>`:''}</div>`:'';
-function tabsHtml(){const t=[['today','sun','Сьогодні'],['plan','cal','План'],['tasks','list','Задачі'],['goals','target','Цілі'],['programs','layers','Програми']];
+function tabsHtml(){const t=[['today','sun','Сьогодні'],['plan','cal','План'],['tasks','list','Задачі'],['goals','target','Цілі'],['programs','layers','Програми']];if(isDesk())t.push(['road','road','Дорожня карта']);
  $('#tabs').innerHTML=`<div class="dbrand"><span>${ic('target')}</span>Цілі</div>`+t.map(([k,i,l])=>`<button data-act="tab" data-t="${k}" class="${ui.tab===k||(ui.goal&&k==='goals'&&ui.tab==='goals')?'on':''}" aria-current="${ui.tab===k?'page':'false'}">${ic(i)}${l}</button>`).join('')}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function render(){const v=$('#view');const before={};document.querySelectorAll('article[data-key]').forEach(a=>before[a.dataset.key]=[a.offsetHeight,+a.dataset.fin]);
@@ -1314,7 +1448,7 @@ const isDesk=()=>matchMedia('(min-width:1024px)').matches;
 function renderNow(){const ae=document.activeElement;const keep=ae&&ae.dataset&&ae.dataset.keep?{k:ae.dataset.keep,a:ae.selectionStart,b:ae.selectionEnd}:null;const v=$('#view');const st=v.scrollTop;const cs=[...v.querySelectorAll('.dcol')].map(c=>c.scrollTop);tabsHtml();
  const split=isDesk()&&ui.tab==='today';v.classList.toggle('split',split);
  if(split){v.innerHTML=`<section class="dcol" aria-label="Сьогодні">${vToday()}</section><section class="dcol" aria-label="Задачі">${(()=>{ui.noDemo=true;try{return vTasks()}finally{ui.noDemo=false}})()}</section>`;v.querySelectorAll('.dcol').forEach((c,i)=>{if(cs[i]!=null)c.scrollTop=cs[i]})}
- else{v.innerHTML=({today:vToday,plan:vPlan,tasks:vTasks,goals:vGoals,programs:vPrograms,notes:vNotes,wheelstats:vWheelStats}[ui.tab])();v.scrollTop=st;if(ui.tab==='plan'&&ui.pjump){ui.pjump=false;planJump()}if(ui.tab==='plan'&&ui.pmode==='week')bindWeeks()}
+ else{if(ui.tab==='road'&&!isDesk())ui.tab='plan';v.innerHTML=({road:vRoad,today:vToday,plan:vPlan,tasks:vTasks,goals:vGoals,programs:vPrograms,notes:vNotes,wheelstats:vWheelStats}[ui.tab])();v.scrollTop=st;if(ui.tab==='plan'&&ui.pjump){ui.pjump=false;planJump()}if(ui.tab==='plan'&&ui.pmode==='week')bindWeeks()}
  const rc=$('#rcar');if(rc){const w=()=>rc.clientWidth-36+10;ui.rs=Math.min(ui.rs,rc.children.length-1);rc.scrollLeft=ui.rs*w();rc.onscroll=()=>{const i=Math.round(rc.scrollLeft/w());if(i!==ui.rs){ui.rs=i;const l=$('#rsl');if(l)l.textContent=i+1}}}
  bindHills();if(keep){const el=document.querySelector(`[data-keep="${keep.k}"]`);if(el)try{el.focus({preventScroll:true});el.setSelectionRange(keep.a,keep.b)}catch(e){}}}
 function go(tab){if(tab==='plan'&&ui.tab!=='plan')ui.pjump=true;if(tab==='tasks'&&isDesk()&&ui.tab==='today'){const c=document.querySelectorAll('.dcol')[1];if(c){c.scrollTo({top:0,behavior:'smooth'});return}}ui.tab=tab;ui.goal=null;closeSheet();$('#view').scrollTop=0;render()}
@@ -1365,7 +1499,9 @@ goal:(id,pre)=>{const g=id?get('goals',id):{programId:pre||'',hill:true,critIds:
  return `${hdr(id?'Ціль':'Нова ціль')}<form data-form="goal" data-id="${id||''}">
  <label class="f">Назва*<input class="in" id="g_name" value="${esc(g.name||'')}" required></label>
  <label class="f">Опис<textarea class="in" id="g_desc">${esc(g.desc||'')}</textarea></label>
- <label class="f">Дата завершення<input class="in" type="date" id="g_due" value="${esc(g.due||'')}"></label>
+ <div class="f"><span>Період планування <small class="sub" style="display:inline;font-weight:600">· коли працюєш над ціллю</small></span><div class="row" style="gap:8px;align-items:center"><input class="in" type="date" id="g_pf" aria-label="Період з" value="${esc((g.per&&g.per.from)||'')}" style="flex:1;min-width:0"><span class="sub">—</span><input class="in" type="date" id="g_pt" aria-label="Період по" value="${esc((g.per&&g.per.to)||'')}" style="flex:1;min-width:0"><button type="button" class="ib" data-act="gper" data-k="x" aria-label="Прибрати період">${ic('x')}</button></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${[['m0','Цей місяць'],['m1','Наступний місяць'],['q0','Цей квартал'],['q1','Наступний квартал']].map(([k,l])=>`<button type="button" class="btn ghost sm" data-act="gper" data-k="${k}">${l}</button>`).join('')}</div></div>
+ <label class="f">Термін (дата завершення)<span class="dclr"><input class="in" type="date" id="g_due" value="${esc(g.due||'')}"><button type="button" class="ib" data-act="gdue0" aria-label="Прибрати термін">${ic('x')}</button></span></label>
  <label class="f">Програма<select class="in" id="g_prog" data-act="gprog">${['<option value="">Самостійна ціль</option>',...L('programs').map(p=>`<option value="${p.id}"${pid===p.id?' selected':''}>${esc(p.name)}</option>`)].join('')}</select></label>
  <div id="g_crits">${goalCritsHtml(pid,g.critIds||[])}</div>
  <label class="cb"><input type="checkbox" id="g_hill"${g.hill?' checked':''}>Показувати хіл-чарт</label>
@@ -1624,6 +1760,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'ptray':ui.ptc=!ui.ptc;render();break;
  case 'pnd':ui.pnd=!ui.pnd;render();break;
  case 'ptask':showSheet('task',ds.id);break;
+ case 'gper':{if(ds.k==='x'){$('#g_pf').value='';$('#g_pt').value='';break}const T=today();const m0=T.slice(0,8)+'01';let f,t;if(ds.k[0]==='m'){f=mAdd(m0,+ds.k[1]);t=mEnd(f)}else{const q=mAdd(m0,-(pd(T).getMonth()%3));f=mAdd(q,3*+ds.k[1]);t=addDays(mAdd(f,3),-1)}$('#g_pf').value=f;$('#g_pt').value=t;break}
+ case 'gdue0':$('#g_due').value='';break;
+ case 'rmode':ui.rmode=ds.m;render();break;
+ case 'rnav':{const d=+ds.d;rRange();if(!d){ui.ram=null;ui.raw=null}else if(ui.rmode==='m')ui.ram=mAdd(ui.ram,3*d);else ui.raw=addDays(ui.raw,28*d);render();break}
+ case 'rexp':ui.rexp=ui.rexp||{};ui.rexp[ds.id]=!ui.rexp[ds.id];render();break;
+ case 'rcol':ui.rcol=ui.rcol||{};ui.rcol[ds.id]=!ui.rcol[ds.id];render();break;
+ case 'rdone':ui.rdone=ui.rdone||{};ui.rdone[ds.g]=!ui.rdone[ds.g];render();break;
+ case 'radd':ui.radd={p:ds.p};ui.raddt=null;render();setTimeout(()=>{const i=$('[data-form=radd] input');i&&i.focus()},0);break;
+ case 'raddt':ui.raddt=ds.g;ui.radd=null;render();setTimeout(()=>{const i=$('[data-form=raddt] input');i&&i.focus()},0);break;
+ case 'raddat':{const rr=rRange();const r=b.getBoundingClientRect();const day=addDays(rr.a,Math.floor((e.clientX-r.left)/r.width*dd(rr.a,rr.b)));const [f,t]=rSpan(day);ui.radd={p:ds.p,from:f,to:t};ui.raddt=null;render();setTimeout(()=>{const i=$('[data-form=radd] input');i&&i.focus()},0);break}
  case 'newslot':{const a=ds.t||m2hm(Math.min(22*60,Math.ceil((new Date().getHours()*60+new Date().getMinutes())/30)*30));showSheet('slot',null,ds.t||!ds.t?{start:a,end:m2hm(Math.min(hm2m(a)+60,1439))}:null);setTimeout(()=>{const n=$('#sl_name');if(n)try{n.focus({preventScroll:true})}catch(x){}},50);break}
  case 'editslot':showSheet('slot',ds.id);break;
  case 'slskip':{const s=get('slots',ds.id);if(!s)break;s.skip=[...(s.skip||[]),ds.d];touch(s);inSlot(ds.d,s.id).forEach(t=>{t.plan=null;touch(t)});persist();closeSheet();render();toast('Слот прибрано з '+dShort(ds.d));break}
@@ -1686,7 +1832,7 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
    const co={name:cn,min:mn,max:mx,low:q('low').value.trim(),high:q('high').value.trim(),ba:el.querySelector('[data-k=mode]:checked').value==='ba',remind:{on:el.querySelector('[data-k=mode]:checked').value==='time',days:[...el.querySelectorAll('[data-day]:checked')].map(x=>+x.dataset.day),time:q('time').value||'20:00'}};
    const cid=el.dataset.crit;if(cid!=='new'){const c=get('criteria',cid);if(c)Object.assign(c,co),touch(c)}else add('criteria',Object.assign({programId:p.id},co))});
   persist();closeSheet();render();toast('Програму збережено')}
- if(k==='goal'){const name=v('#g_name');if(!name)return;let g=f.dataset.id?get('goals',f.dataset.id):null;const o={name,desc:v('#g_desc'),due:v('#g_due'),programId:v('#g_prog'),critIds:[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc),hill:$('#g_hill').checked};
+ if(k==='goal'){const name=v('#g_name');if(!name)return;let g=f.dataset.id?get('goals',f.dataset.id):null;let pf=v('#g_pf'),pt=v('#g_pt');if(!!pf!==!!pt){toast('Вкажи обидві дати періоду — або очисти обидві');$(pf?'#g_pt':'#g_pf').focus();return}if(pf&&pt<pf)[pf,pt]=[pt,pf];const o={name,per:pf?{from:pf,to:pt}:null,desc:v('#g_desc'),due:v('#g_due'),programId:v('#g_prog'),critIds:[...document.querySelectorAll('[data-gc]:checked')].map(x=>x.dataset.gc),hill:$('#g_hill').checked};
   if(g){const wasTop=!g.programId&&g.sp;Object.assign(g,o);touch(g);const nsp=g.programId?((get('programs',g.programId)||{}).sp||''):(wasTop?g.sp:'');if((g.sp||'')!==nsp)setSp(g,nsp)}else{g=add('goals',o);ui.from=ui.tab;ui.tab='goals';ui.goal=g.id}persist();closeSheet();render();toast('Ціль збережено')}
  if(k==='task'){const t=get('tasks',f.dataset.id);const name=v('#t_name');if(!name)return;const gid=v('#t_goal');const ng=get('goals',gid);
   const rt=v('#t_rep');const rep=rt?{type:rt,days:rt==='weekly'?[...document.querySelectorAll('[data-rday]:checked')].map(x=>+x.dataset.rday):[]}:null;
@@ -1696,6 +1842,8 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
   else if(lk==='week')lim={k:'week',w:v('#t_lw')||wkStart(today())};
   else if(lk==='per'){let a=v('#t_pa'),b=v('#t_pb');if(!a||!b){toast('Вкажи обидві дати періоду');$(a?'#t_pb':'#t_pa').focus();return}if(b<a)[a,b]=[b,a];lim={k:'per',from:a,to:b}}
   Object.assign(t,{name,due,goalId:gid,listId:ng?v('#t_list'):'',rep,lim});if(sl==='@'){const at=v('#t_at');if(!at){toast('Вкажи час');$('#t_at').focus();return}t.plan={d:due,at,dur:+v('#t_dur')||30}}else if(sl){if(!(t.plan&&t.plan.s===sl&&t.plan.d===due))planTask(t,sl,due)}else if(t.plan&&isPlanned(t,t.plan.d))t.plan=null;if(rep&&!t.due)t.due=today();t.sp=ng?(ng.sp||''):'';touch(t);persist();closeSheet();render();toast('Збережено')}
+ if(k==='radd'){const inp=f.querySelector('input');const name=(inp.value||'').trim();if(!name)return;const pid=f.dataset.p||'';const ad=ui.radd||{};const o={name,desc:'',due:'',programId:pid,critIds:[],hill:false};if(ad.from)o.per={from:ad.from,to:ad.to};add('goals',o);persist();render();toast('Ціль додано');setTimeout(()=>{const i=$('[data-form=radd] input');i&&i.focus()},0);return}
+ if(k==='raddt'){const inp=f.querySelector('input');const name=(inp.value||'').trim();if(!name)return;add('tasks',{goalId:f.dataset.g,listId:'',name,due:'',done:false});persist();render();toast('Задачу додано');setTimeout(()=>{const i=$('[data-form=raddt] input');i&&i.focus()},0);return}
  if(k==='sadd'){const inp=f.querySelector('input');const name=(inp.value||'').trim();if(!name)return;const kk=f.dataset.k,pk=f.dataset.p;let focus='';
   if(kk==='prog'){const pp=add('programs',{name,desc:'',start:'',end:''});ui.sx['p'+pp.id]=true;ui.scp=pp.id;ui.scg=null;focus=`[data-form=sadd][data-k=goal][data-p="${pp.id}"] input`;toast('Програму створено')}
   else if(kk==='goal'){const g=add('goals',{name,desc:'',due:'',programId:pk,critIds:[],hill:false});ui.sx['p'+(pk||'_np')]=true;ui.sx['g'+g.id]=true;ui.scg=g.id;focus=`[data-form=sadd][data-k=task][data-p="${g.id}"] input`;toast('Ціль створено')}
@@ -1834,6 +1982,7 @@ function seed(){const D=EMPTY();const T=today();const d=n=>addDays(T,n);let u=no
  const pl=(name,slot,o)=>{const t=D.tasks.find(x=>x.name===name&&x.due===T);if(t&&slot.rep&&(slot.rep.type!=='weekly'||slot.rep.days.includes(isoWd(T))))t.plan={s:slot.id,d:T,o}};
  pl('Присідання й планка',sMorn,0);pl('Розтяжка 5 хвилин',sMorn,1);pl('Скласти пакет документів для Jobcenter',sDeep,0);pl('Нагадати Ausländerbehörde про лист',sCalls,0);pl('Оплатити інтернет',sCalls,1);
  pl('Урок у Duolingo 15 хв',sGer,0);pl('Послухати 1 епізод подкасту',sGer,1);pl('Телефон на зарядку о 22:15',sEve,0);
+ [['Подовжити виплати до червня 2027',-13,27],['Розуміти телефонні розмови',-13,60],['Скласти іспит A2',77,137],['Лягати спати до 23:00',-7,21],['Підготувати кімнату доньки до зими',-9,6]].forEach(([n,f,t])=>{const g=D.goals.find(x=>x.name===n);if(g)g.per={from:d(f),to:d(t)}});
  {const ft=D.tasks.find(t=>t.due===T&&!t.plan&&!t.done&&!t.rep);if(ft)ft.plan={d:T,at:'15:30',dur:45}}
  if(isoWd(T)>4){[sDeep,sCalls].forEach(x=>D.tasks.forEach(t=>{if(t.plan&&t.plan.s===x.id)t.plan=null}))}
  return D}
