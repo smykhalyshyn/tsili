@@ -667,7 +667,7 @@ async function pullCloud(){if(!sb||!user)return;try{const r=await sb.from('goals
  if(r.data){S=merge(Object.assign(EMPTY(),r.data.data||{}),S);ver=r.data.updated_at}local();render();if(!r.data||pending)pushCloud();pullSpaces()}catch(e){console.warn('pull',e);toast('Немає звʼязку з хмарою — працюю локально')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)pullCloud();else if(pending)pushCloud()});
 /* ---------- self-update: a home-screen app on iPhone resumes instead of reloading, so check for a newer build ourselves ---------- */
-const BUILD='20261216223014';
+const BUILD='20261216223908';
 const RELNOTES=[
 {"n":1,"d":"10 грудня","t":"Колесо балансу","i":["Новий екран «Аналітика»: колесо останньої оцінки, теплова карта від червоного (не задоволена) до зеленого (повністю задоволена) і графіки по кожній сфері за місяць, 3 місяці, рік або весь час.","Картка Колеса на «Сьогодні» простіша: одна кнопка «Оцінити», а після оцінки — «Змінити».","Колесо одне на весь застосунок, з 8 сталими сферами й шкалою 1–10."]},
 {"n":2,"d":"10 грудня","t":"Програми — Структура","i":["На екрані «Програми» є перемикач «Картки / Структура»: дерево програма → цілі → задачі.","Ціль можна перетягнути в іншу програму, а задачу — в іншу ціль. Поки тягнеш, видно лише місця, куди можна відпустити.","Швидке створення: набери назву й натисни Enter — і одразу можна додавати наступний рівень.","Після кожного перенесення 5 секунд доступна кнопка «Скасувати»."]},
@@ -1162,28 +1162,26 @@ function adminSheet(){const us=appUsers();const c=appCfg()||{};const e=L('eggs')
  <div class="row" style="gap:8px;margin-top:8px"><input class="in" id="ad_user" type="email" autocomplete="off" placeholder="name@gmail.com" style="flex:1;min-width:0" aria-label="Пошта користувача"><button type="button" class="btn sm" data-act="aduseradd">${ic('plus')}Додати</button></div>
  <p class="sub" style="margin:10px 0 0">${esc(ADMIN)} · адміністратор</p></div>
  <div class="sec">Модель помічника для всіх</div><select class="in" id="ad_model" aria-label="Модель помічника для всіх"><option value="">Кожен обирає сам</option><option value="claude-haiku-5-5"${c.model==='claude-haiku-5-5'?' selected':''}>Haiku — швидко й дешево</option><option value="claude-sonnet-5-5"${c.model==='claude-sonnet-5-5'?' selected':''}>Sonnet — розумніше, дорожче</option></select>
- ${eggBlock(us)}${lotusBlock()}`}
-function lotusBlock(){const r=lotusRow();const st=r&&r.shownAt?`<span style="color:var(--up);font-weight:700">Показано</span> · ${esc(dayLong(ymd(new Date(r.shownAt))))} о ${fTime(r.shownAt)}`:`<span style="color:var(--am);font-weight:700">Чекає</span> · покажеться при наступному вході`;
- return `<div class="sec">Пасхалка з лотосом</div><div class="card"><p class="sub" style="margin:0 0 8px">«${esc(LOTUS.title)}» — один раз, при вході в застосунок. Для ${esc(LOTUS.to)}.</p><div class="row between" style="gap:8px"><div class="sub">${st}</div>${r&&r.shownAt?`<button type="button" class="ib" data-act="lotusrearm" aria-label="Показати ще раз">${ic('rep')}</button>`:''}</div>
- <button type="button" class="link" style="margin-top:10px;padding:0" data-act="lotusprev">Переглянути, як виглядає</button></div>`}
+ ${eggBlock(us)}${eggBlock(us,'lotus')}`}
 /* one egg object per recipient, so each recipient's app marks only its own row as shown */
-const eggRows=()=>L('eggs').filter(e=>e.to&&!e.kind).sort((a,b)=>a.to.localeCompare(b.to));
-function eggBlock(us){const rows=eggRows();const cands=[ADMIN,...us].filter(u=>!rows.some(e=>e.to===u));
+const EGGK={'':{sec:'Пасхалка із серцем',hint:'Покажеться один раз кожному з цих людей — на наступній задачі, яку він закриє.',prev:'eggprev'},lotus:{sec:'Пасхалка з лотосом',hint:'«Ти є і це добре» — покажеться один раз кожному з цих людей при наступному вході в застосунок.',prev:'lotusprev'}};
+const eggRows=(k='')=>L('eggs').filter(e=>e.to&&(e.kind||'')===k).sort((a,b)=>a.to.localeCompare(b.to));
+function eggBlock(us,k=''){const K=EGGK[k];const rows=eggRows(k);const cands=[ADMIN,...us].filter(u=>!rows.some(e=>e.to===u));
  const st=e=>e.shownAt?`<span style="color:var(--up);font-weight:700">${ic('check',3).replace('class="i"','class="i" style="width:13px;height:13px;vertical-align:-2px"')} Показано</span> · ${esc(dayLong(ymd(new Date(e.shownAt))))} о ${fTime(e.shownAt)}`:`<span style="color:var(--am);font-weight:700">Чекає</span> · ще не показувалась`;
- return `<div class="sec">Пасхалка із серцем</div><div class="card"><p class="sub" style="margin:0 0 6px">Покажеться один раз кожному з цих людей — на наступній задачі, яку він закриє.</p>
+ return `<div class="sec">${K.sec}</div><div class="card"><p class="sub" style="margin:0 0 6px">${K.hint}</p>
  <div style="font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 4px">Для кого відкрита · ${rows.length}</div>
  ${rows.length?rows.map(e=>`<div class="row between" style="min-height:52px;gap:8px;border-top:1px solid var(--line)"><div style="min-width:0;padding:6px 0"><div style="font-size:15px;overflow-wrap:anywhere">${esc(e.to)}${e.to===ADMIN?' <span class="sub" style="display:inline">· ти</span>':''}</div><div class="sub" style="margin-top:2px">${st(e)}</div></div>
   <div class="row" style="gap:0;flex:none">${e.shownAt?`<button type="button" class="ib" data-act="eggrearm" data-id="${e.id}" aria-label="Показати ${esc(e.to)} ще раз">${ic('rep')}</button>`:''}<button type="button" class="ib" data-act="eggdel" data-id="${e.id}" aria-label="Прибрати ${esc(e.to)}">${ic('x')}</button></div></div>`).join(''):'<p class="sub" style="margin:0">Поки ні для кого.</p>'}
  <div style="font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 6px">Додати</div>
- ${cands.map(u=>`<label class="cb" style="min-height:40px"><input type="checkbox" data-eggu value="${esc(u)}">${esc(u)}${u===ADMIN?' <span class="sub" style="display:inline">· ти</span>':''}</label>`).join('')}
- <div class="row" style="gap:8px;margin-top:6px"><input class="in" id="egg_new" type="email" autocomplete="off" placeholder="${cands.length?'або інша пошта':'name@gmail.com'}" style="flex:1;min-width:0" aria-label="Пошта, для якої відкрити пасхалку"><button type="button" class="btn sm" data-act="eggadd">${ic('plus')}Додати</button></div>
+ ${cands.map(u=>`<label class="cb" style="min-height:40px"><input type="checkbox" data-eggu="${k}" value="${esc(u)}">${esc(u)}${u===ADMIN?' <span class="sub" style="display:inline">· ти</span>':''}</label>`).join('')}
+ <div class="row" style="gap:8px;margin-top:6px"><input class="in" id="egg_new_${k||'h'}" type="email" autocomplete="off" placeholder="${cands.length?'або інша пошта':'name@gmail.com'}" style="flex:1;min-width:0" aria-label="Пошта, для якої відкрити пасхалку"><button type="button" class="btn sm" data-act="eggadd" data-k="${k}">${ic('plus')}Додати</button></div>
  <p class="sub" style="margin:8px 0 0">Нова пошта автоматично додається й до користувачів.</p>
- <button type="button" class="link" style="margin-top:10px;padding:0" data-act="eggprev">Переглянути, як виглядає</button></div>`}
-async function eggAdd(){const picked=[...document.querySelectorAll('[data-eggu]:checked')].map(x=>x.value);const raw=($('#egg_new').value||'').trim().toLowerCase();
- const extra=raw?raw.split(/[\s,;]+/).filter(Boolean):[];const bad=extra.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(bad.length){toast('Перевір пошту: '+bad[0]);$('#egg_new').focus();return}
- const all=[...new Set([...picked,...extra])].filter(x=>!eggRows().some(e=>e.to===x));if(!all.length){toast('Вибери когось або введи пошту');return}
+ <button type="button" class="link" style="margin-top:10px;padding:0" data-act="${K.prev}">Переглянути, як виглядає</button></div>`}
+async function eggAdd(k=''){const inp=$('#egg_new_'+(k||'h'));const picked=[...document.querySelectorAll(`[data-eggu="${k}"]:checked`)].map(x=>x.value);const raw=(inp.value||'').trim().toLowerCase();
+ const extra=raw?raw.split(/[\s,;]+/).filter(Boolean):[];const bad=extra.filter(x=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));if(bad.length){toast('Перевір пошту: '+bad[0]);inp.focus();return}
+ const all=[...new Set([...picked,...extra])].filter(x=>!eggRows(k).some(e=>e.to===x));if(!all.length){toast('Вибери когось або введи пошту');return}
  try{const newUsers=all.filter(x=>x!==ADMIN&&!appUsers().includes(x));if(newUsers.length)await adminUsers([...appUsers(),...newUsers]);const sp=await ensureAppSp(appUsers());
-  all.forEach(to=>add('eggs',{to,title:EGG.title,text:EGG.text,sign:EGG.sign,shownAt:'',sp}));persist();drawSheet();toast(all.length>1?'Додано: '+all.length:'Додано: '+all[0])}
+  all.forEach(to=>add('eggs',k==='lotus'?{kind:'lotus',key:LOTUS.key,to,title:LOTUS.title,shownAt:'',sp}:{to,title:EGG.title,text:EGG.text,sign:EGG.sign,shownAt:'',sp}));persist();drawSheet();toast(all.length>1?'Додано: '+all.length:'Додано: '+all[0])}
  catch(err){console.warn(err);toast('Не вийшло зберегти. Перевір інтернет і спробуй ще раз')}}
 function showEgg(pv){if(document.getElementById('egg'))return;const eg=pv||eggPreview?null:eggMine();const E=eg||EGG;if(eg){eg.shownAt=now();eg.shownBy=me();touch(eg);add('notes',{qId:'',q:'Пасхалка від Сергія',text:E.title+'\n'+E.text+'\n'+E.sign,date:today(),ts:now(),by:me(),sp:'',egg:eg.id});persist()}
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;const H='M85 148 C40 112 6 86 6 50 C6 24 26 6 50 6 C66 6 78 15 85 28 C92 15 104 6 120 6 C144 6 164 24 164 50 C164 86 130 112 85 148 Z';
@@ -1199,12 +1197,14 @@ function showEgg(pv){if(document.getElementById('egg'))return;const eg=pv||eggPr
  el.addEventListener('click',e=>{if(e.target.closest('[data-egg-close]')||el.querySelector('.em.go'))close()});document.addEventListener('keydown',kd)}
 /* ---------- lotus easter egg: once, for one person, on the first app start after it ships ---------- */
 const LOTUS={key:'lotus1',to:'juliana.k55555@gmail.com',title:'Ти є і це добре'};
-const lotusRow=()=>L('eggs').find(e=>e.kind==='lotus'&&e.key===LOTUS.key&&e.to===LOTUS.to);
+const lotusMineAll=()=>me()?L('eggs').filter(e=>e.kind==='lotus'&&e.to===me()):[];
+/* the first recipient was set in code before the admin list existed: the admin's app writes her row once, so she shows up in the list */
+function lotusSeed(){if(DEMO||me()!==ADMIN||!appSp())return;try{if(localStorage.getItem('tsili-lotus-seeded'))return}catch(e){return}if(!L('eggs').some(e=>e.kind==='lotus'&&e.to===LOTUS.to))add('eggs',{kind:'lotus',key:LOTUS.key,to:LOTUS.to,title:LOTUS.title,shownAt:'',sp:appSp()});try{localStorage.setItem('tsili-lotus-seeded','1')}catch(e){}persist()}
 const lotusLS='tsili-lotus-'+LOTUS.key;
-function lotusDue(){if(DEMO||me()!==LOTUS.to)return false;const r=lotusRow();if(r)return !r.shownAt;try{return !localStorage.getItem(lotusLS)}catch(e){return false}}
-async function lotusOnStart(pc){try{await pc}catch(e){}let n=0;const tick=()=>{if(!lotusDue())return;if(document.getElementById('relov')||document.getElementById('egg')||ui.sheet||ui.wz){if(++n<120)setTimeout(tick,1000);return}showLotus()};setTimeout(tick,600)}
+function lotusDue(){if(DEMO||!me())return false;const rs=lotusMineAll();if(rs.length)return rs.some(e=>!e.shownAt&&e.sp);if(me()!==LOTUS.to)return false;try{return !localStorage.getItem(lotusLS)}catch(e){return false}}
+async function lotusOnStart(pc){try{await pc}catch(e){}lotusSeed();let n=0;const tick=()=>{if(!lotusDue())return;if(document.getElementById('relov')||document.getElementById('egg')||ui.sheet||ui.wz){if(++n<120)setTimeout(tick,1000);return}showLotus()};setTimeout(tick,600)}
 function showLotus(pv){if(document.getElementById('lotus'))return;
- if(!pv){try{localStorage.setItem(lotusLS,now())}catch(e){}let r=lotusRow();if(r){r.shownAt=now();r.shownBy=me();touch(r)}else{const o={kind:'lotus',key:LOTUS.key,to:LOTUS.to,title:LOTUS.title,shownAt:now(),shownBy:me()};const sp=appSp();if(sp)o.sp=sp;add('eggs',o)}
+ if(!pv){try{localStorage.setItem(lotusLS,now())}catch(e){}const rs=lotusMineAll();if(rs.length)rs.filter(r=>!r.shownAt).forEach(r=>{r.shownAt=now();r.shownBy=me();touch(r)});else{const o={kind:'lotus',key:LOTUS.key,to:me(),title:LOTUS.title,shownAt:now(),shownBy:me()};const sp=appSp();if(sp)o.sp=sp;add('eggs',o)}
   add('notes',{qId:'',q:'Пасхалка від Сергія',text:LOTUS.title,date:today(),ts:now(),by:me(),sp:''});persist()}
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const P='M0 0 C-15 -18 -18 -50 0 -80 C18 -50 15 -18 0 0 Z';
@@ -1774,7 +1774,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'ndtog':ui.ndOpen=!ui.ndOpen;render();break;
  case 'tg':ui.tg=ds.k;render();break;
  case 'nqtog':ui.nqo=!ui.nqo;render();break;
- case 'eggadd':eggAdd();break;
+ case 'eggadd':eggAdd(ds.k||'');break;
  case 'eggdel':{const e=get('eggs',ds.id);if(!e)break;ask('Прибрати пасхалку для '+e.to+'?','Прибрати',()=>{e.del=true;touch(e);persist();showSheet('admin')});break}
  case 'admin':showSheet('admin');break;
  case 'aduseradd':{const em=($('#ad_user').value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Введи пошту');$('#ad_user').focus();break}if(em===ADMIN){toast('Це пошта адміністратора');break}if(appUsers().includes(em)){toast('Уже є');break}adminUsers([...appUsers(),em]);break}
@@ -1782,7 +1782,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  case 'eggrearm':{const e=get('eggs',ds.id);if(e){e.shownAt='';e.shownBy='';touch(e);persist();drawSheet();toast('Покажеться ще раз')}break}
  case 'eggprev':closeSheet();setTimeout(()=>showEgg(true),250);break;
  case 'lotusprev':closeSheet();setTimeout(()=>showLotus(true),250);break;
- case 'lotusrearm':{const r=lotusRow();if(r){r.shownAt='';touch(r);persist();drawSheet();toast('Покажеться ще раз при наступному вході')}break}
  case 'notes':ui.nf=ds.f||'';ui.nq='';go('notes');break;
  case 'newnote':showSheet('note');setTimeout(()=>{const t=$('#n_text');t&&t.focus()},60);break;
  case 'editnote':showSheet('note',ds.id);break;
