@@ -1,0 +1,833 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T13:48:47Z"
+ },
+ "title": "Цілі — повний дизайн застосунку",
+ "launch": {
+  "view": "canvas",
+  "page": "today"
+ },
+ "pages": [
+  {
+   "id": "today",
+   "name": "Сьогодні"
+  },
+  {
+   "id": "wheel",
+   "name": "Колесо балансу"
+  },
+  {
+   "id": "plan",
+   "name": "План"
+  },
+  {
+   "id": "tasks",
+   "name": "Задачі"
+  },
+  {
+   "id": "goals",
+   "name": "Цілі"
+  },
+  {
+   "id": "progs",
+   "name": "Програми й Структура"
+  },
+  {
+   "id": "notes",
+   "name": "Нотатки й інше"
+  },
+  {
+   "id": "empty",
+   "name": "Порожні стани"
+  },
+  {
+   "id": "dark",
+   "name": "Темна тема"
+  },
+  {
+   "id": "desk",
+   "name": "Комп’ютер"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Сьогодні — основний стан",
+   "page": "today"
+  },
+  "S-today_q.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Сьогодні — запитання в каруселі",
+   "page": "today"
+  },
+  "S-today_c.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Сьогодні — оцінка критерію",
+   "page": "today"
+  },
+  "S-today_rated.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Сьогодні — Колесо оцінене («Змінити»)",
+   "page": "today"
+  },
+  "S-today_list.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Сьогодні — цілі, Вхідні, «Без дати»",
+   "page": "today"
+  },
+  "S-today_end.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Сьогодні — кінець списку",
+   "page": "today"
+  },
+  "S-wiz1.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Колесо — візард, перша сфера",
+   "page": "wheel"
+  },
+  "S-wiz2.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Колесо — візард, сфера з оцінкою",
+   "page": "wheel"
+  },
+  "S-wiz3.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Колесо — підсумок оцінки",
+   "page": "wheel"
+  },
+  "S-ws1.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Аналітика Колеса — вгорі",
+   "page": "wheel"
+  },
+  "S-ws2.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Аналітика — період, теплова карта",
+   "page": "wheel"
+  },
+  "S-ws3.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Аналітика — тенденції й графік сфери",
+   "page": "wheel"
+  },
+  "S-progs_wheel.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Програми — Колесо балансу",
+   "page": "wheel"
+  },
+  "S-wheel_sheet.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Шторка Колеса (налаштування)",
+   "page": "wheel"
+  },
+  "S-plan_day.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "План — День",
+   "page": "plan"
+  },
+  "S-pmenu.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "План — меню дня ⋯",
+   "page": "plan"
+  },
+  "S-pslots.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "План — усі слоти",
+   "page": "plan"
+  },
+  "S-slot.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "План — шторка слоту",
+   "page": "plan"
+  },
+  "S-plan_week.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "План — Тижні",
+   "page": "plan"
+  },
+  "S-plan_month.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "План — Місяці",
+   "page": "plan"
+  },
+  "S-plan_month2.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "План — Місяці, прокручено",
+   "page": "plan"
+  },
+  "S-plan_year.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "План — Роки",
+   "page": "plan"
+  },
+  "S-tasks_d.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Задачі — за датою",
+   "page": "tasks"
+  },
+  "S-tasks_g.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Задачі — за цілями",
+   "page": "tasks"
+  },
+  "S-tasks_p.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Задачі — за програмами",
+   "page": "tasks"
+  },
+  "S-tasks_done.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Задачі — виконані за 7 днів",
+   "page": "tasks"
+  },
+  "S-task_sheet.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Шторка задачі",
+   "page": "tasks"
+  },
+  "S-goals.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Цілі — список",
+   "page": "goals"
+  },
+  "S-goal.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Ціль — детально",
+   "page": "goals"
+  },
+  "S-goal_sheet.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Шторка цілі",
+   "page": "goals"
+  },
+  "S-progs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Програми — картки",
+   "page": "progs"
+  },
+  "S-prog_sheet.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Шторка програми",
+   "page": "progs"
+  },
+  "S-st1.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Програми — Структура",
+   "page": "progs"
+  },
+  "S-st2.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Структура — розгорнуто до задач",
+   "page": "progs"
+  },
+  "S-st_drag.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Структура — перетягування цілі (лише програми)",
+   "page": "progs"
+  },
+  "S-st_move.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Структура — «Перемістити в…»",
+   "page": "progs"
+  },
+  "S-st_undo.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Структура — після переносу («Скасувати»)",
+   "page": "progs"
+  },
+  "S-notes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Нотатки",
+   "page": "notes"
+  },
+  "S-note_sheet.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Шторка нотатки",
+   "page": "notes"
+  },
+  "S-q_sheet.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Шторка запитання",
+   "page": "notes"
+  },
+  "S-voice.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Голосовий помічник",
+   "page": "notes"
+  },
+  "S-settings.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Налаштування",
+   "page": "notes"
+  },
+  "S-admin.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Адмін-панель",
+   "page": "notes"
+  },
+  "S-egg.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Пасхалка — серце",
+   "page": "notes"
+  },
+  "S-e_today.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Порожній — Сьогодні",
+   "page": "empty"
+  },
+  "S-e_plan.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Порожній — План, Тижні",
+   "page": "empty"
+  },
+  "S-e_tasks.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Порожній — Задачі",
+   "page": "empty"
+  },
+  "S-e_goals.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Порожній — Цілі",
+   "page": "empty"
+  },
+  "S-e_progs.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Порожній — Програми",
+   "page": "empty"
+  },
+  "S-e_notes.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Порожній — Нотатки",
+   "page": "empty"
+  },
+  "S-d_today.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — Сьогодні",
+   "page": "dark"
+  },
+  "S-d_wiz.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — візард Колеса",
+   "page": "dark"
+  },
+  "S-d_ws.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — аналітика Колеса",
+   "page": "dark"
+  },
+  "S-d_week.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — План, Тижні",
+   "page": "dark"
+  },
+  "S-d_year.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — План, Роки",
+   "page": "dark"
+  },
+  "S-d_st.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — Структура",
+   "page": "dark"
+  },
+  "S-d_task.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "Темна — шторка задачі",
+   "page": "dark"
+  },
+  "S-w_today.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — Сьогодні",
+   "page": "desk"
+  },
+  "S-w_day.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — План, День",
+   "page": "desk"
+  },
+  "S-w_week.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — План, Тижні",
+   "page": "desk"
+  },
+  "S-w_month.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — План, Місяці",
+   "page": "desk"
+  },
+  "S-w_year.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — План, Роки",
+   "page": "desk"
+  },
+  "S-w_tasks.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — Задачі",
+   "page": "desk"
+  },
+  "S-w_goal.dc.html": {
+   "x": 0,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — Ціль, зміна порядку задач",
+   "page": "desk"
+  },
+  "S-w_progs.dc.html": {
+   "x": 1520,
+   "y": 3060,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — Програми, картки",
+   "page": "desk"
+  },
+  "S-w_st.dc.html": {
+   "x": 0,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — Структура",
+   "page": "desk"
+  },
+  "S-w_ws.dc.html": {
+   "x": 1520,
+   "y": 4080,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — аналітика Колеса",
+   "page": "desk"
+  },
+  "S-w_notes.dc.html": {
+   "x": 0,
+   "y": 5100,
+   "w": 1440,
+   "h": 900,
+   "title": "Комп’ютер — Нотатки",
+   "page": "desk"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "S-today_q.dc.html",
+  "S-today_c.dc.html",
+  "S-today_rated.dc.html",
+  "S-today_list.dc.html",
+  "S-today_end.dc.html",
+  "S-wiz1.dc.html",
+  "S-wiz2.dc.html",
+  "S-wiz3.dc.html",
+  "S-ws1.dc.html",
+  "S-ws2.dc.html",
+  "S-ws3.dc.html",
+  "S-progs_wheel.dc.html",
+  "S-wheel_sheet.dc.html",
+  "S-plan_day.dc.html",
+  "S-pmenu.dc.html",
+  "S-pslots.dc.html",
+  "S-slot.dc.html",
+  "S-plan_week.dc.html",
+  "S-plan_month.dc.html",
+  "S-plan_month2.dc.html",
+  "S-plan_year.dc.html",
+  "S-tasks_d.dc.html",
+  "S-tasks_g.dc.html",
+  "S-tasks_p.dc.html",
+  "S-tasks_done.dc.html",
+  "S-task_sheet.dc.html",
+  "S-goals.dc.html",
+  "S-goal.dc.html",
+  "S-goal_sheet.dc.html",
+  "S-progs.dc.html",
+  "S-prog_sheet.dc.html",
+  "S-st1.dc.html",
+  "S-st2.dc.html",
+  "S-st_drag.dc.html",
+  "S-st_move.dc.html",
+  "S-st_undo.dc.html",
+  "S-notes.dc.html",
+  "S-note_sheet.dc.html",
+  "S-q_sheet.dc.html",
+  "S-voice.dc.html",
+  "S-settings.dc.html",
+  "S-admin.dc.html",
+  "S-egg.dc.html",
+  "S-e_today.dc.html",
+  "S-e_plan.dc.html",
+  "S-e_tasks.dc.html",
+  "S-e_goals.dc.html",
+  "S-e_progs.dc.html",
+  "S-e_notes.dc.html",
+  "S-d_today.dc.html",
+  "S-d_wiz.dc.html",
+  "S-d_ws.dc.html",
+  "S-d_week.dc.html",
+  "S-d_year.dc.html",
+  "S-d_st.dc.html",
+  "S-d_task.dc.html",
+  "S-w_today.dc.html",
+  "S-w_day.dc.html",
+  "S-w_week.dc.html",
+  "S-w_month.dc.html",
+  "S-w_year.dc.html",
+  "S-w_tasks.dc.html",
+  "S-w_goal.dc.html",
+  "S-w_progs.dc.html",
+  "S-w_st.dc.html",
+  "S-w_ws.dc.html",
+  "S-w_notes.dc.html"
+ ],
+ "notes": {
+  "t_today": {
+   "x": 0,
+   "y": -320,
+   "text": "Сьогодні",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "today"
+  },
+  "n_today": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Сьогодні\n\nГоловний екран. Вгорі — карусель заміру дня: Колесо балансу, запитання з відповіддю, критерії зі шкалою 1–10. Нижче — цілі із задачами на сьогодні, Вхідні, «Без дати». Картка Колеса: «Оцінити», після оцінки — ✓ і «Змінити».",
+   "page": "today"
+  },
+  "t_wheel": {
+   "x": 0,
+   "y": -320,
+   "text": "Колесо балансу",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "wheel"
+  },
+  "n_wheel": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Колесо балансу\n\nВізард: спіраль заповнюється за пальцем, кроки по 0,5, підсумок з колесом. Аналітика: колесо останнього заміру, період, теплова карта червоний→зелений, тенденції, графік сфери. Сфери й шкала 1–10 фіксовані; налаштовуються лише дні й час.",
+   "page": "wheel"
+  },
+  "t_plan": {
+   "x": 0,
+   "y": -320,
+   "text": "План",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "plan"
+  },
+  "n_plan": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "План\n\nДень / Тиждень / Місяць / Рік. День — слоти й лоток «Не заплановано», меню ⋯. Тиждень — календар із неділі, кольори місяців за порами року. Місяць і Рік — цілі й програми; перетягування записує «план».",
+   "page": "plan"
+  },
+  "t_tasks": {
+   "x": 0,
+   "y": -320,
+   "text": "Задачі",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "tasks"
+  },
+  "n_tasks": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Задачі\n\nГрупування: Дата / Цілі / Програми. У «Цілях» задачі можна перетягувати — порядок і перенесення в іншу ціль. Шторка задачі: день, термін (до дати / тиждень / період), ціль, список, слот, повтор.",
+   "page": "tasks"
+  },
+  "t_goals": {
+   "x": 0,
+   "y": -320,
+   "text": "Цілі",
+   "kind": "title1",
+   "maxW": 1330,
+   "page": "goals"
+  },
+  "n_goals": {
+   "x": 1450,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Цілі\n\nСписок цілей, сторінка цілі з задачами, списками й хіл-чартом, шторка цілі зі спільним доступом.",
+   "page": "goals"
+  },
+  "t_progs": {
+   "x": 0,
+   "y": -320,
+   "text": "Програми й Структура",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "progs"
+  },
+  "n_progs": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Програми й Структура\n\nКартки або Структура: програма → цілі → задачі. Швидке створення Enter-ланцюжком, дотик на назву — повна форма, ⋮⋮ — перетягування (лише допустимі місця) або «Перемістити в…», 5 с на «Скасувати».",
+   "page": "progs"
+  },
+  "t_notes": {
+   "x": 0,
+   "y": -320,
+   "text": "Нотатки й інше",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "notes"
+  },
+  "n_notes": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Нотатки й інше\n\nНотатки з пошуком і запитаннями в каруселі, голосовий помічник, налаштування, адмін-панель (модель, користувачі, пасхалка) і сама пасхалка-серце.",
+   "page": "notes"
+  },
+  "t_empty": {
+   "x": 0,
+   "y": -320,
+   "text": "Порожні стани",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "empty"
+  },
+  "n_empty": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Порожні стани\n\nЯк виглядає застосунок без жодних даних — перший запуск.",
+   "page": "empty"
+  },
+  "t_dark": {
+   "x": 0,
+   "y": -320,
+   "text": "Темна тема",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "dark"
+  },
+  "n_dark": {
+   "x": 2390,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Темна тема\n\nСистемна темна тема iPhone.",
+   "page": "dark"
+  },
+  "t_desk": {
+   "x": 0,
+   "y": -320,
+   "text": "Комп’ютер",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "desk"
+  },
+  "n_desk": {
+   "x": 3080,
+   "y": 0,
+   "w": 380,
+   "fill": "teal",
+   "text": "Комп’ютер\n\nШирина 1440: бічне меню, колонки. План Місяць — сітка, Структура — три колонки, задачі в цілі перетягуються з лінією вставки.",
+   "page": "desk"
+  }
+ },
+ "designSystems": []
+}

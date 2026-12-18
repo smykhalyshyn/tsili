@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+await p.tap('[data-t=tasks]');await p.waitForTimeout(300);
+const opn=async i=>{await p.locator('#view .task:not(.done) .tt').nth(i).tap();await p.waitForTimeout(300)};
+await opn(0);await p.tap('.segc label:has(input[value=week])');await p.waitForTimeout(150);
+console.log('weeks:',(await p.locator('#t_lw option').allInnerTexts()).slice(0,5).join(' | '));
+await p.locator('#t_lw').scrollIntoViewIfNeeded();await p.screenshot({path:'__SHOTS__/l1.png'});
+await p.selectOption('#t_lw',{index:3});await p.tap('form[data-form=task] button[type=submit]');await p.waitForTimeout(300);
+await opn(1);await p.tap('.segc label:has(input[value=date])');await p.fill('#t_lto','2026-12-08');await p.tap('form[data-form=task] button[type=submit]');await p.waitForTimeout(300);
+await opn(2);await p.tap('.segc label:has(input[value=per])');await p.fill('#t_pa','2026-12-20');await p.fill('#t_pb','2027-01-05');await p.tap('form[data-form=task] button[type=submit]');await p.waitForTimeout(300);
+console.log('badges:',(await p.locator('.due.lim').allInnerTexts()).join(' | '),'late:',await p.locator('.due.lim.late').count());
+await p.screenshot({path:'__SHOTS__/l2.png'});
+await opn(0);console.log('reopen kind:',await p.locator('input[name=t_lk]:checked').getAttribute('value'),await p.locator('#t_lw').inputValue());
+console.log('errors',JSON.stringify(errs));await b.close()})();

@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+const A=()=>p.$('article:has-text("Гуляти 30 хвилин")');
+await (await (await A()).$('.chk:not(.on)')).click();await p.waitForTimeout(900);
+console.log('after task only, collapsed?',!!(await (await A()).$('[data-act=cexp]')));
+await (await (await A()).$('[data-act=meas][data-k=before][data-v="4"]')).click();await p.waitForTimeout(300);
+console.log('with before, collapsed?',!!(await (await A()).$('[data-act=cexp]')));
+await (await (await A()).$('[data-act=meas][data-k=after][data-v="7"]')).click();await p.waitForTimeout(600);
+console.log('with after, collapsed?',!!(await (await A()).$('[data-act=cexp]')));
+console.log('demo finished goal still collapsed?',!!(await (await p.$('article:has-text("Розуміти телефонні")')).$('[data-act=cexp]')));
+console.log('errors',JSON.stringify(errs));await b.close()})();

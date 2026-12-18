@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});p.on('pageerror',e=>errs.push(e.message));
+const src=fs.readFileSync('__APP__','utf8');
+const A=src.replace("const BUILD='__BUILD__'","const BUILD='20261211100000'");
+const B=src.replace("const BUILD='__BUILD__'","const BUILD='20261211120000'").replace('{"n":5,','{"n":6,"d":"12 грудня","t":"Тестова зміна","i":["Перевірка опису нової версії."]},\n{"n":5,');
+let served=[];
+await p.route('https://smykhalyshyn.github.io/**',r=>{const u=r.request().url();served.push(u);const body=/check=|v=20261211120000/.test(u)?B:A;r.fulfill({status:200,contentType:'text/html',body})});
+await p.goto('https://smykhalyshyn.github.io/tsili/');await p.waitForTimeout(5500);
+console.log('overlay:',await p.locator('#relov').count());console.log((await p.locator('#relov').innerText().catch(()=>'')).replace(/\n/g,' | '));
+await p.screenshot({path:'shots/relnotes.png'});
+await p.click('.relgo');await p.waitForTimeout(1500);console.log('url:',p.url());console.log('seen:',await p.evaluate(()=>localStorage.getItem('tsili-notes-seen')));
+console.log('overlay after reload:',await p.locator('#relov').count());
+console.log('errors',JSON.stringify(errs));await b.close()})();

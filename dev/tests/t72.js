@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+await p.tap('[data-t=programs]');await p.waitForTimeout(200);await p.tap('[data-act=settings]');await p.waitForTimeout(300);
+await p.locator('[data-act=admin]').scrollIntoViewIfNeeded();await p.tap('[data-act=admin]');await p.waitForTimeout(300);await p.screenshot({path:'__SHOTS__/a1.png'});
+await p.fill('#ad_user','wife@example.com');await p.tap('[data-act=aduseradd]');await p.waitForTimeout(400);
+await p.selectOption('#egg_to','wife@example.com');await p.tap('[data-act=eggsave]');await p.waitForTimeout(400);
+await p.selectOption('#ad_model','claude-sonnet-5-5');await p.waitForTimeout(400);
+await p.screenshot({path:'__SHOTS__/a2.png'});console.log('status',await p.locator('[aria-live=polite]').last().innerText().catch(()=>'none'));
+await p.tap('.sheet [data-act=close], [data-act=close]').catch(()=>{});await p.waitForTimeout(300);
+await p.tap('[data-act=settings]');await p.waitForTimeout(300);console.log('user model select shown',await p.locator('#s_model').count());
+console.log('errors',JSON.stringify(errs));await b.close()})();

@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+const pay=await p.$('article:has-text("Подовжити виплати")');await (await pay.$('.chk:not(.on)')).click();await p.waitForTimeout(300);
+let art=await p.$('article:has-text("Подовжити виплати")');const hs=await art.$('svg[data-hill]');await hs.scrollIntoViewIfNeeded();const bb=await hs.boundingBox();await p.mouse.click(bb.x+bb.width*0.6,bb.y+bb.height*0.3);
+art=await p.$('article:has-text("Подовжити виплати")');await (await art.$('textarea')).fill('Пакет документів готовий');await (await art.$('[data-act=savehill]')).click();await p.waitForTimeout(300);
+art=await p.$('article:has-text("Подовжити виплати")');await art.screenshot({path:'__SHOTS__/n1.png'});
+await (await art.$('[data-act=hilledit]')).click();await p.waitForTimeout(200);art=await p.$('article:has-text("Подовжити виплати")');await (await art.$('textarea')).fill('Пакет готовий, несу завтра');await (await art.$('[data-act=savehill]')).click();await p.waitForTimeout(300);
+art=await p.$('article:has-text("Подовжити виплати")');const n=await p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage)[0])).hills.length);console.log('hills',n);
+await art.screenshot({path:'__SHOTS__/n2.png'});console.log('errors',JSON.stringify(errs));await b.close()})();

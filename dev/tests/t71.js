@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+await p.tap('[data-t=programs]');await p.waitForTimeout(200);await p.tap('[data-act=settings]');await p.waitForTimeout(300);
+await p.locator('#egg_to').scrollIntoViewIfNeeded();await p.fill('#egg_to','wife@example.com');await p.tap('[data-act=eggsave]');await p.waitForTimeout(400);
+await p.locator('#egg_to').scrollIntoViewIfNeeded();await p.screenshot({path:'__SHOTS__/g1.png'});
+console.log('status',await p.locator('[aria-live=polite]').last().innerText());
+await p.tap('[data-act=eggprev]');await p.waitForTimeout(1200);console.log('preview',await p.locator('#egg').count());await p.waitForTimeout(2000);await p.tap('[data-egg-close]');await p.waitForTimeout(400);
+await p.tap('[data-t=today]');await p.waitForTimeout(300);await p.locator('.task:not(.done) [data-act=toggle]').first().tap();await p.waitForTimeout(1000);console.log('egg on toggle in demo',await p.locator('#egg').count());
+console.log('errors',JSON.stringify(errs));await b.close()})();

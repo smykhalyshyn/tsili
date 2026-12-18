@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.waitForTimeout(500);
+console.log('reminders',await p.$$eval('.rslide',x=>x.map(e=>e.querySelector('div[style*="17px"]').textContent)));
+await p.click('[data-t=programs]');await p.click('[data-act=editprog] >> nth=1');await p.waitForTimeout(200);
+const c=await p.$('[data-crit]');await c.scrollIntoViewIfNeeded();await c.screenshot({path:'__SHOTS__/bb1.png'});
+const r=await c.$('[data-k=mode][value=time]');await r.check();await p.waitForTimeout(100);await c.screenshot({path:'__SHOTS__/bb2.png'});
+await p.click('form[data-form=prog] button[type=submit]');await p.waitForTimeout(200);
+const st=await p.evaluate(()=>{const S=JSON.parse(localStorage.getItem('tsili-v2-demo-11'));const c=S.criteria.find(x=>x.name==='Енергія вдень');return {ba:c.ba,on:c.remind.on}});console.log(JSON.stringify(st));
+console.log('errors',JSON.stringify(errs));await b.close()})();

@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+const A=()=>p.$('article:has-text("Подовжити виплати")');
+const vis=async()=>p.evaluate(()=>{const a=[...document.querySelectorAll('article')].find(x=>x.textContent.includes('Подовжити виплати'));const v=document.querySelector('#view').getBoundingClientRect(),r=a.getBoundingClientRect();return {top:Math.round(r.top-v.top),bottom:Math.round(r.bottom-v.top),vh:Math.round(v.height)}});
+await (await (await A()).$('[data-act=meas][data-k=before][data-v="4"]')).click();await p.waitForTimeout(150);
+await (await (await A()).$('.chk:not(.on)')).click();await p.waitForTimeout(300);
+await (await (await A()).$('[data-act=meas][data-k=after][data-v="7"]')).click();await p.waitForTimeout(150);
+const last=await (await A()).$('.chk:not(.on)');await last.scrollIntoViewIfNeeded();console.log('before fold',await vis());await last.click();await p.waitForTimeout(1300);
+console.log('stage1',await vis());await p.screenshot({path:'__SHOTS__/s1.png'});
+let a=await A();const hs=await a.$('svg[data-hill]');const bb=await hs.boundingBox();await p.mouse.click(bb.x+bb.width*0.62,bb.y+bb.height*0.3);
+a=await A();await (await a.$('textarea')).fill('Готово');await (await a.$('[data-act=savehill]')).click();await p.waitForTimeout(900);
+console.log('stage2',await vis());console.log('errors',JSON.stringify(errs));await b.close()})();

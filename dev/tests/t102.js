@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});p.on('pageerror',e=>errs.push(e.message));
+const html=fs.readFileSync('__APP__','utf8');
+await p.route('https://smykhalyshyn.github.io/**',r=>r.fulfill({status:200,contentType:'text/html',body:html}));
+await p.goto('https://smykhalyshyn.github.io/tsili/?demo');await p.waitForTimeout(800);
+console.log('banner:',await p.locator('.demo').first().innerText());console.log('tabs ok:',await p.locator('[data-t=programs]').count());
+await p.screenshot({path:'shots/proddemo.png'});
+await p.click('[data-t=programs]');await p.click('[data-act=settings]');await p.waitForTimeout(300);console.log('settings:',(await p.locator('#pane').innerText()).slice(0,300).replace(/\n/g,' | '));
+console.log('admin btn:',await p.locator('[data-act=admin]').count());
+await p.goto('https://smykhalyshyn.github.io/tsili/');await p.waitForTimeout(800);console.log('no-demo view:',(await p.locator('body').innerText()).slice(0,160).replace(/\n/g,' | '));
+console.log('errors',JSON.stringify(errs));await b.close()})();

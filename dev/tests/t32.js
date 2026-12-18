@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://__APP__');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
+const D='__SHOTS__/';
+await p.screenshot({path:D+'d1.png'});
+await p.click('[data-t=goals]');await p.waitForTimeout(200);await p.screenshot({path:D+'d2.png'});
+await p.click('text=Подовжити виплати до червня 2027');await p.waitForTimeout(200);await p.screenshot({path:D+'d3.png'});
+await p.click('[data-t=programs]');await p.waitForTimeout(200);await p.screenshot({path:D+'d4.png'});
+await p.click('[data-act=editprog] >> nth=0');await p.waitForTimeout(200);await p.screenshot({path:D+'d5.png'});
+await p.keyboard.press('Escape');await p.setViewportSize({width:390,height:844});await p.waitForTimeout(800);await p.click('[data-t=today]');await p.waitForTimeout(200);await p.screenshot({path:D+'d6.png'});
+console.log('errors',JSON.stringify(errs));await b.close()})();
